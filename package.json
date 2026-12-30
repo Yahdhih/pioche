@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node tests/contenu.mjs && node tests/generateurs.mjs && node tests/moteur.mjs && node outils/horsligne.mjs --verifier",
-    "version": "node outils/horsligne.mjs"
+    "version": "node outils/horsligne.mjs",
+    "bloqueurs": "node outils/bloqueurs.mjs"
   }
 }

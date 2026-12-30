@@ -89,6 +89,8 @@ Ils vérifient la forme de chaque question et de chaque formule, tirent des cent
 
 Après toute modification, relancer `npm run version` : il met à jour la liste des fichiers dans `index.html`, `sw.js`, qui garde le site hors ligne, et `css/repli.css`, les couleurs pour les navigateurs d'avant 2024.
 
+Après avoir ajouté ou renommé un fichier, lancer `npm run bloqueurs` : il cherche son nom dans les listes des bloqueurs de publicité. Un fichier appelé `quant.js`, comme le mouchard de Quantcast, a déjà empêché le jeu de démarrer.
+
 Si un fichier se perd en route, la garde écrite dans `index.html` recharge la page, puis refait la copie hors ligne, puis dit ce qui bloque. Elle ne touche jamais à la progression.
 
 ## Merci à

@@ -78,7 +78,7 @@
       });
     }
     function expliquer(t, cause) {
-      dire('Le jeu n\'a pas pu démarrer. Ta progression n\'est pas touchée.', t.length ? (t.length > 3 ? t.length + ' fichiers n\'arrivent pas, dont ' : 'Ce qui n\'arrive pas : ') + t.slice(0, 3).join(', ') + '. Un bloqueur de publicité, un VPN ou une connexion instable peut en être la cause.' : 'Détail : ' + cause, true);
+      dire('Le jeu n\'a pas pu démarrer. Ta progression n\'est pas touchée.', !t.length ? 'Détail : ' + cause : t.length > 3 ? t.length + ' fichiers n\'arrivent pas, dont ' + t.slice(0, 3).join(', ') + '. La connexion ou un VPN peut en être la cause.' : 'Ce qui n\'arrive pas : ' + t.join(', ') + '. Un bloqueur de publicité l\'arrête sans doute : autorise ce site, puis relance.', true);
     }
 
     addEventListener('error', function (ev) {
@@ -130,7 +130,7 @@
 <link rel="modulepreload" href="js/gen/outils.js">
 <link rel="modulepreload" href="js/gen/par.js">
 <link rel="modulepreload" href="js/gen/ppcs.js">
-<link rel="modulepreload" href="js/gen/quant.js">
+<link rel="modulepreload" href="js/gen/qubits.js">
 <link rel="modulepreload" href="js/graphes.js">
 <link rel="modulepreload" href="js/jeu.js">
 <link rel="modulepreload" href="js/main.js">

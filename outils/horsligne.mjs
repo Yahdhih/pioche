@@ -16,6 +16,10 @@ const parcourir = d => { for (const f of readdirSync(new URL(d, racine), { withF
 ['cours/', 'css/', 'icones/', 'js/', 'lib/katex/', 'polices/'].forEach(parcourir);
 const garder = fichiers.filter(f => !/LICENSE$/.test(f)).sort();
 
+// Les noms les plus souvent arrêtés par les bloqueurs de publicité ; le contrôle complet est dans outils/bloqueurs.mjs.
+const risque = garder.filter(f => /(^|\/)(ads?|analytics?|banners?|beacon|collect(or)?|counter|ga|gtm|log(ger)?|metrics?|pixel|pub|quant(cast)?|stats?|telemetry|track(er|ing)?|visit(or)?s?)\.js$/i.test(f));
+if (risque.length) { console.log(`nom arrêté par les bloqueurs de publicité, à changer : ${risque.join(', ')}`); process.exit(1); }
+
 // Le navigateur demande tous les fichiers d'un coup, et la garde du démarrage sait lesquels vérifier.
 const liens = garder.flatMap(f => f.startsWith('js/') ? `<link rel="modulepreload" href="${f}">` : f.startsWith('cours/') ? `<link rel="preload" href="${f}" as="fetch" crossorigin>` : []);
 const page = readFileSync(new URL('index.html', racine), 'utf8'), bloc = /(<!-- fichiers du jeu[^>]*-->\n)[\s\S]*?(<!-- fin des fichiers du jeu -->)/;

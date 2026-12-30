@@ -2,7 +2,7 @@ import compil from './compil.js';
 import mpna from './mpna.js';
 import ppcs from './ppcs.js';
 import aoc from './aoc.js';
-import quant from './quant.js';
+import quant from './qubits.js';   // surtout pas « quant.js » : les bloqueurs de publicité l'arrêtent
 import ism from './ism.js';
 import par from './par.js';
 import dda from './dda.js';
