@@ -33,7 +33,14 @@
     // Ouvert depuis le disque, un navigateur refuse les modules : on va sur le site.
     if (location.protocol === 'file:') { fini = true; location.replace('https://yahdhih.github.io/pioche/' + location.hash); }
 
-    function essais(n) { try { if (n === undefined) return +sessionStorage.getItem(CLE) || 0; if (n) sessionStorage.setItem(CLE, n); else sessionStorage.removeItem(CLE); } catch (e) { return 2; } }
+    // Nombre d'essais déjà faits dans cet onglet ; repart de zéro à chaque version publiée.
+    function essais(n) {
+      var m = document.querySelector('meta[name=version]'), v = (m ? m.content : '') + ':', x;
+      try {
+        if (n === undefined) { x = sessionStorage.getItem(CLE) || ''; return x.indexOf(v) === 0 ? +x.slice(v.length) || 0 : 0; }
+        if (n) sessionStorage.setItem(CLE, v + n); else sessionStorage.removeItem(CLE);
+      } catch (e) { return 2; }
+    }
     function fichiers() { return [].map.call(document.querySelectorAll('link[rel=stylesheet], link[rel=modulepreload], link[as=fetch], script[src]'), function (x) { return x.href || x.src; }); }
     function pret() { fini = true; clearInterval(montre); essais(0); }
 
@@ -100,6 +107,7 @@
   })();
 </script>
 <!-- fichiers du jeu : liste écrite par outils/horsligne.mjs -->
+<meta name="version" content="ec1c818f617c">
 <link rel="preload" href="cours/aoc.txt" as="fetch" crossorigin>
 <link rel="preload" href="cours/compil.txt" as="fetch" crossorigin>
 <link rel="preload" href="cours/csc.txt" as="fetch" crossorigin>

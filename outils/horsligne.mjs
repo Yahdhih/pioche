@@ -21,13 +21,13 @@ const risque = garder.filter(f => /(^|\/)(ads?|analytics?|banners?|beacon|collec
 if (risque.length) { console.log(`nom arrêté par les bloqueurs de publicité, à changer : ${risque.join(', ')}`); process.exit(1); }
 
 // Le navigateur demande tous les fichiers d'un coup, et la garde du démarrage sait lesquels vérifier.
-const liens = garder.flatMap(f => f.startsWith('js/') ? `<link rel="modulepreload" href="${f}">` : f.startsWith('cours/') ? `<link rel="preload" href="${f}" as="fetch" crossorigin>` : []);
+const lire = f => readFileSync(new URL(f, racine)), resumer = l => { const h = createHash('sha256'); for (const f of l) h.update(f).update(lire(f)); return h.digest('hex').slice(0, 12); };
+const liens = [`<meta name="version" content="${resumer(garder.filter(f => f !== 'index.html'))}">`, ...garder.flatMap(f => f.startsWith('js/') ? `<link rel="modulepreload" href="${f}">` : f.startsWith('cours/') ? `<link rel="preload" href="${f}" as="fetch" crossorigin>` : [])];
 const page = readFileSync(new URL('index.html', racine), 'utf8'), bloc = /(<!-- fichiers du jeu[^>]*-->\n)[\s\S]*?(<!-- fin des fichiers du jeu -->)/;
 if (!bloc.test(page)) throw new Error('index.html : la zone « fichiers du jeu » a disparu');
 ecrire('index.html', page.replace(bloc, (_, a, b) => a + liens.join('\n') + '\n' + b));
 
-const lire = f => readFileSync(new URL(f, racine)), h = createHash('sha256'); for (const f of garder) h.update(f).update(lire(f));
-const version = h.digest('hex').slice(0, 12), empreintes = Object.fromEntries(garder.map(f => [f, 'sha256-' + createHash('sha256').update(lire(f)).digest('base64')]));
+const version = resumer(garder), empreintes = Object.fromEntries(garder.map(f => [f, 'sha256-' + createHash('sha256').update(lire(f)).digest('base64')]));
 
 ecrire('sw.js', `// Fichier écrit par outils/horsligne.mjs : ne pas modifier à la main.
 const VERSION = 'pioche-${version}';
