@@ -1,0 +1,388 @@
+@@ immc | MMC | Milieux continus | Contraintes, déformations, fluides
+
+# cinematique | Décrire un mouvement
+une: Lagrange suit une particule ($X_i$), Euler regarde passer la matière en un point fixe ($x_i$).
+casse: Un mouvement stationnaire peut accélérer : le terme $(\vec V\cdot\nabla)\vec V$ reste.
+ref: IMMC, chap. 1
+
+% divergenceVitesse
+
+? Dans la dérivée particulaire $\dfrac{D f}{D t} = \dfrac{\partial f}{\partial t} + \vec V\cdot\nabla f$, que représente le second terme ?
++ la variation due au déplacement de la particule (convection)
+- la variation en un point fixe
+- la diffusion
+- une source
+> Une rivière stationnaire qui se resserre accélère quand même l'eau.
+
+! V Si $\mathrm{div}\,\vec V = 0$, le volume de chaque particule reste constant.
+> C'est l'incompressibilité.
+
+? Lister les champs donnés en description eulérienne ($A$ et $B$ sont des constantes).
++ $T(t,\vec M)=Ax_1+Bt$
+- $\vec V(t,\vec M_0)=AX_1\vec e_1+Bt\,\vec e_2$
++ $\vec\Gamma(t,\vec M)=Ax_2\,\vec e_1$
+- $\vec u(t,\vec M_0)=BX_2t\,\vec e_1$
+> Eulérien : le champ dépend du point courant, donc des coordonnées minuscules $x_i$. Les majuscules $X_i$ désignent la position initiale : c'est du lagrangien. Le nom de la grandeur ne compte pas, seule compte la variable.
+
+? Quelles sont les caractéristiques du mouvement décrit par $\vec V(t,M)=\gamma\,x_2\,\vec e_1$, avec $\gamma$ une constante non nulle ?
++ Stationnaire
++ Incompressible
+- Irrotationnel
+- Mouvement de corps rigide
+> Pas de $t$ : stationnaire. $\mathrm{div}\,\vec V=0$ : incompressible. $\vec{\mathrm{rot}}\,\vec V=-\gamma\,\vec e_3\neq\vec 0$ : rotationnel. $D_{12}=\gamma/2\neq 0$ : il y a déformation, donc ce n'est pas un corps rigide.
+
+? Quelles expressions donnent l'accélération d'une particule ?
++ $\vec\Gamma(t,M)=\dfrac{\partial\vec V}{\partial t}+\mathrm{grad}\,\vec V\cdot\vec V$ en eulérien
+- $\vec\Gamma(t,M)=\dfrac{\partial\vec V}{\partial t}$ en eulérien
+- $\vec\Gamma(t,M)=\mathrm{grad}\,\vec V\cdot\vec V$ en eulérien
++ $\vec\Gamma(t,M_0)=\dfrac{\partial^2\vec u}{\partial t^2}$ en lagrangien
+> En eulérien, la dérivée particulaire contient le terme local et le terme convectif, les deux sont nécessaires. En lagrangien, on suit la particule à $M_0$ fixé : on dérive simplement deux fois en temps.
+
+? Pour un mouvement stationnaire, quelles affirmations sont vraies ?
+- L'accélération des particules est forcément nulle.
++ $\dfrac{\partial\vec V}{\partial t}=\vec 0$ en description eulérienne.
++ Les trajectoires sont aussi les lignes de courant.
+- Les particules sont immobiles.
+> Stationnaire veut dire que le champ eulérien ne dépend pas du temps. Le terme convectif reste, donc l'accélération peut être non nulle : pense à une rotation uniforme. Le cours précise aussi que la réciproque est fausse : trajectoires et lignes de courant confondues n'impliquent pas la stationnarité.
+
+? Quels champs sont exprimés en $\mathrm{s}^{-1}$ ?
+- Le gradient de la transformation $\mathbf F$
+- Le tenseur de Green-Lagrange $\mathbf E$
++ Le taux de déformation $\mathbf D$
++ Le taux de rotation $\boldsymbol\Omega$
++ Le gradient des vitesses $\mathrm{grad}\,\vec V$
+> $\mathrm{grad}\,\vec V=\mathbf D+\boldsymbol\Omega$ dérive une vitesse par une longueur, donc des $\mathrm{s}^{-1}$. $\mathbf F$ et $\mathbf E$ sont sans dimension.
+
+? Quelles écritures traduisent la conservation de la masse ?
++ $\dfrac{d\rho}{dt}+\rho\,\mathrm{div}\,\vec V=0$
++ $\dfrac{\partial\rho}{\partial t}+\mathrm{div}(\rho\vec V)=0$
++ $\rho\,\det\mathbf F=\rho_0$
+- $\rho=\rho_0\,\det\mathbf F$
+> Les deux premières sont la même équation écrite avec la dérivée particulaire ou locale. Pour la troisième : si le volume augmente ($\det\mathbf F>1$), la masse volumique diminue. La quatrième dit l'inverse, elle est fausse.
+
+# deformation | Mesurer une déformation
+une: $\varepsilon = \frac12(\nabla u + \nabla u^\top)$ : la partie du mouvement qui change longueurs et angles, sans la rotation.
+casse: La formule linéarisée voit une déformation dans une grande rotation rigide : elle n'est valable qu'en petites perturbations.
+ref: IMMC, chap. 2
+
+? Que valent les termes diagonaux de $\varepsilon$ ?
++ les allongements relatifs dans les directions des axes
+- les rotations
+- les contraintes
+- les variations d'angle
+> Les termes hors diagonale donnent la moitié des variations d'angle.
+
+? Que vaut la trace de $\varepsilon$ en petites perturbations ?
++ la variation relative de volume
+- la rotation moyenne
+- toujours zéro
+- la pression
+> $\mathrm{tr}\,\varepsilon = \mathrm{div}\,\vec u$.
+
+? Un solide subit une rotation rigide d'angle $\theta$ quelconque. Quelles affirmations sont vraies ?
+- $\mathbf F=\mathbf I$
++ $\mathbf E=\mathbf 0$
++ $\det\mathbf F=1$
+- $\boldsymbol\varepsilon=\mathbf 0$ quel que soit $\theta$
++ $\mathbf C=\mathbf F^T\mathbf F=\mathbf I$
+> $\mathbf F$ vaut la matrice de rotation, pas $\mathbf I$. Comme $\mathbf F^T\mathbf F=\mathbf I$, on a $\mathbf E=\mathbf 0$. Le tenseur linéarisé donne $\cos\theta-1$ sur la diagonale : il n'est nul que pour un petit angle, d'où l'hypothèse HPP.
+
+? Une barre de 2 m est étirée jusqu'à 3 m selon son axe. Que valent ses déformations dans cette direction ?
++ $\varepsilon=0{,}5$
++ $\varepsilon=50\ \%$
+- $\varepsilon=1\ \mathrm m$
++ $E=0{,}625$
+- $E=0{,}5$
+> $\varepsilon=\Delta l/l_0=1/2$, sans dimension, soit 50 %. Green-Lagrange : $E=\tfrac12(\lambda^2-1)$ avec $\lambda=1{,}5$, donc $\tfrac12(2{,}25-1)=0{,}625$. Ici le déplacement n'est pas petit, les deux mesures diffèrent.
+
+? Glissement simple : $x_1=X_1+\gamma X_2$, $x_2=X_2$, $x_3=X_3$. Quelles affirmations sont vraies ?
++ $\det\mathbf F=1$
++ $E_{12}=\gamma/2$
++ $E_{22}=\gamma^2/2$
+- $E_{11}=\gamma^2/2$
+- $\varepsilon_{22}=\gamma^2/2$
+> $\mathbf F^T\mathbf F$ a pour termes $1,\ \gamma,\ 1+\gamma^2$. Le terme en $\gamma^2$ tombe en position 22, pas 11. Le tenseur linéarisé ne garde que le gradient symétrisé : $\varepsilon_{22}=0$.
+
+? Dans la formule de variation de longueur, quelles affirmations sont vraies ?
++ $dl^2-dl_0^2=2\,dl_0^2\ \vec\tau\cdot\mathbf E\cdot\vec\tau$
+- $dl-dl_0=2\,dl_0\ \vec\tau\cdot\mathbf E\cdot\vec\tau$
++ $\vec\tau$ est la direction avant déformation.
+- $\vec\tau$ est la direction après déformation.
+> La formule porte sur les carrés des longueurs. Comme $\mathbf E$ est lagrangien, $\vec\tau$ est la direction initiale : c'était le piège de l'exercice des grilles au TD2.
+
+? Sur la variation de volume, quelles affirmations sont vraies ?
++ $dV=\det\mathbf F\ dV_0$
++ Si $\det\mathbf F=1$, le volume est conservé.
++ En HPP, $\dfrac{dV-dV_0}{dV_0}\approx\mathrm{Tr}\,\boldsymbol\varepsilon$
+- $\dfrac{dV-dV_0}{dV_0}=\mathrm{Tr}\,\mathbf E$ exactement
+- Un cube déformé a pour volume $dl^3$.
+> Le volume vient du produit mixte, donc de $\det\mathbf F$. Un cube déformé n'est plus un cube, $dl^3$ est faux : c'est le piège de la question 2.7 du TD2. Le lien avec la trace n'est vrai qu'au premier ordre.
+
+? Quelles conditions ou conséquences correspondent à l'hypothèse des petites perturbations (HPP) ?
++ $\|\vec u\|$ petit devant les dimensions de la structure
++ $\|\mathrm{grad}\,\vec u\|\ll 1$
++ $\mathbf F\approx\mathbf I$
++ $\mathbf E\approx\boldsymbol\varepsilon$
+- Les rotations peuvent être grandes.
+> Le cours donne les deux conditions et leurs conséquences : $\mathbf F\approx\mathbf I$, $\mathbf E\approx\boldsymbol\varepsilon$, $\Omega(t)\approx\Omega_0$. Une grande rotation donne un grand $\mathrm{grad}\,\vec u$, elle sort du cadre.
+
+? Une rosette de jauges à 0°, 45° et 90° lit $a$, $b$ et $c$. Que vaut $\varepsilon_{xy}$ ?
++ $b-\dfrac{a+c}{2}$
+- $b$
+- $2b-a-c$
+- $\dfrac{a+c}{2}$
+> $\varepsilon(\varphi)=\varepsilon_{xx}\cos^2\varphi+\varepsilon_{yy}\sin^2\varphi+2\varepsilon_{xy}\sin\varphi\cos\varphi$. À 45° : $b=\tfrac12(a+c)+\varepsilon_{xy}$. La réponse $2b-a-c$ vaut $2\varepsilon_{xy}$, pas $\varepsilon_{xy}$.
+
+? Quels champs plans sont compatibles, c'est-à-dire dérivent d'un déplacement ? ($a\neq 0$, composantes non citées nulles)
++ $\varepsilon_{11}=a\,x_1^2$
+- $\varepsilon_{11}=a\,x_2^2$
+- $\varepsilon_{12}=a\,x_1x_2$
++ $\varepsilon_{11}=a\,x_2^2,\ \varepsilon_{22}=a\,x_1^2,\ \varepsilon_{12}=2a\,x_1x_2$
+> Condition : $\varepsilon_{11,22}+\varepsilon_{22,11}=2\varepsilon_{12,12}$. Cas 1 : $0=0$. Cas 2 : $2a\neq 0$. Cas 3 : $0\neq 2a$. Cas 4 : $2a+2a=4a$, vérifié.
+
+# contraintes | Le tenseur des contraintes
+une: $\sigma\cdot\vec n$ donne la force par unité de surface sur la facette de normale $\vec n$ : un tableau symétrique pour toutes les facettes.
+casse: La contrainte tangentielle maximale n'est pas sur les facettes principales, mais à 45° d'elles.
+ref: IMMC, chap. 3
+
+% mohr
+
+% mohr
+
+% vonMises
+
+? Pourquoi le tenseur $\sigma$ est-il symétrique ?
++ à cause de l'équilibre des moments
+- à cause de l'équilibre des forces
+- par convention
+- parce que le matériau est isotrope
+> L'équilibre des forces, lui, donne $\mathrm{div}\,\sigma + \vec f = \rho\vec\gamma$.
+
+? Quelles affirmations sont vraies pour $$\sigma=\begin{pmatrix}\alpha&\gamma&0\\\gamma&\beta&0\\0&0&0\end{pmatrix}\ ?$$
++ Sur la facette de normale $\vec e_1$, la contrainte normale vaut $\alpha$.
++ Sur la facette de normale $\vec e_1$, la contrainte tangentielle vaut $\gamma$.
+- Sur la facette de normale $\vec e_2$, la contrainte normale vaut $\alpha$.
++ Sur la facette de normale $\vec e_2$, la contrainte tangentielle vaut $\gamma$.
++ Sur la facette de normale $\vec e_3$, le vecteur contrainte est nul.
+> Chaque colonne de $\sigma$ est le vecteur contrainte sur la facette correspondante. La diagonale donne la contrainte normale : $\beta$ pour $\vec e_2$, pas $\alpha$. La symétrie donne le même cisaillement $\gamma$ sur $\vec e_1$ et $\vec e_2$.
+
+? Que peut-on dire de ce tenseur, avec $\tau$ une constante non nulle ? $$\sigma=\begin{pmatrix}0&\tau&0\\\tau&0&0\\0&0&0\end{pmatrix}$$
++ Il est de cisaillement pur.
++ Il est déviatorique.
++ Il est à divergence nulle.
+- Il est sphérique.
++ Ses contraintes principales sont $\tau,\ 0,\ -\tau$.
+> Trace nulle : déviatorique. Constant : divergence nulle. Sphérique voudrait dire proportionnel à $\mathbf I$. Valeurs propres : $\pm\tau$ et 0, de directions $(\vec e_1\pm\vec e_2)/\sqrt 2$ et $\vec e_3$.
+
+? Pour un chargement en pression hydrostatique $\sigma=-p\,\mathbf I$, quelles affirmations sont vraies ?
++ Le déviateur est nul.
++ $\sigma_{VM}=0$
++ $\sigma_{Tr}=0$
+- Le matériau plastifie dès que $p>\sigma_e$.
++ Le vecteur contrainte est normal à toute facette.
+> $\sigma$ est sphérique, donc $\sigma_D=\mathbf 0$ et tous les écarts entre contraintes principales sont nuls. Ces deux critères ne voient pas la pression : aucune plastification selon eux, quel que soit $p$.
+
+? Traction simple $\sigma=\mathrm{diag}(3,\ 0,\ 0)$ en MPa. Quelles affirmations sont vraies ?
++ $\sigma_D=\mathrm{diag}(2,\ -1,\ -1)$ MPa
++ $\mathrm{Tr}\,\sigma_D=0$
++ $\sigma_{VM}=3$ MPa
+- $\sigma_{VM}=\sqrt 6$ MPa
+- Le déviateur s'obtient en annulant les termes diagonaux.
+> $\sigma_D=\sigma-\tfrac13\mathrm{Tr}(\sigma)\mathbf I$, donc on retire 1 à la diagonale. $\sigma_{VM}=\sqrt{\tfrac32\,\mathrm{Tr}(\sigma_D\sigma_D)}=\sqrt{\tfrac32\times 6}=3$. En traction simple, on retrouve toujours $|\sigma|$ : bon réflexe de vérification.
+
+? En traction-cisaillement $(\sigma,\tau)$, quelles affirmations sont vraies ?
++ $\sigma_{VM}=\sqrt{\sigma^2+3\tau^2}$
++ $\sigma_{Tr}=\sqrt{\sigma^2+4\tau^2}$
+- $\sigma_{VM}=\sqrt{\sigma^2+\tau^2}$
++ Tresca est ici plus strict que von Mises.
+- Von Mises est ici plus strict que Tresca.
+> Le coefficient 4 de Tresca dépasse le coefficient 3 de von Mises : $\sigma_{Tr}\geq\sigma_{VM}$, donc la limite $\sigma_e$ est atteinte plus tôt avec Tresca. C'est ce qu'attend aussi le QCM 2024 du prof en cisaillement pur.
+
+? État biaxial $\sigma=\mathrm{diag}(\sigma_1,\sigma_2,0)$. La facette tourne dans le plan $(\vec e_1,\vec e_2)$, et $\alpha$ va de 0 à $2\pi$. Pour le point $(\sigma_n,\tau)$ :
++ Il décrit un cercle de centre $\left(\dfrac{\sigma_1+\sigma_2}{2},\,0\right)$.
++ Le rayon vaut $\dfrac{|\sigma_1-\sigma_2|}{2}$.
++ Il fait deux tours.
+- Il fait un seul tour.
++ Le cisaillement est maximal à $\alpha=45°$.
+> Les formules font apparaître $\cos 2\alpha$ et $\sin 2\alpha$ : l'angle double donne deux tours. Le cisaillement $\tfrac12(\sigma_2-\sigma_1)\sin 2\alpha$ est maximal en valeur absolue à 45°.
+
+# equilibre | Équilibre et conditions aux limites
+une: À l'intérieur : $\mathrm{div}\,\sigma + \vec f = \rho\vec\gamma$. Au bord : soit le déplacement est imposé, soit $\sigma\cdot\vec n$ l'est.
+casse: La normale sort toujours de la matière : sur une paroi intérieure, elle pointe vers le trou.
+ref: IMMC, chap. 4
+
+? Sur une surface libre, quelle condition écrit-on ?
++ $\sigma\cdot\vec n = \vec 0$
+- $\sigma = 0$
+- $\vec u = \vec 0$
+- $\vec n = \vec 0$
+> Seules les composantes liées à la normale s'annulent : le reste de $\sigma$ peut être non nul.
+
+? Sphère creuse sous pression $p_1$ sur la paroi intérieure $r=r_1$. Quelles écritures sont justes ?
++ $\vec n(r_1)=-\vec e_r$
+- $\vec n(r_1)=\vec e_r$
++ $\sigma\cdot\vec n=-p_1\vec n$
++ $\sigma_r(r_1)=-p_1$
+- $\sigma_r(r_1)=p_1$
+> La normale sort de la matière, donc elle pointe vers le centre sur la paroi intérieure. On obtient $\sigma\cdot(-\vec e_r)=p_1\vec e_r$, soit $\sigma_r(r_1)=-p_1$ : une pression comprime, la contrainte radiale est négative.
+
+? Quelles affirmations sont vraies ?
++ L'équilibre local s'écrit $\vec{\mathrm{div}}\,\sigma+\vec f=\rho\vec\Gamma$.
++ La symétrie de $\sigma$ vient de l'équilibre en moment.
+- La symétrie de $\sigma$ vient de l'équilibre en résultante.
++ $\vec T(M,-\vec n)=-\vec T(M,\vec n)$
++ $\vec T(M,\vec n)=\sigma(M)\cdot\vec n$
+> La résultante donne l'équilibre local, le moment donne la symétrie : c'est l'exercice 4 du TD4. L'action et la réaction donnent le signe, et le tétraèdre de Cauchy donne la relation linéaire avec la normale.
+
+? Quelles affirmations sur les puissances sont vraies ?
++ $\mathcal P_{int}=-\displaystyle\int_\Omega\sigma:\mathbf D\,dV$
+- $\mathcal P_{int}=+\displaystyle\int_\Omega\sigma:\mathbf D\,dV$
++ $\dfrac{d}{dt}E_{cin}=\mathcal P_{ext}+\mathcal P_{int}$
++ Dans un mouvement de corps rigide, $\mathcal P_{int}=0$.
+> Le signe moins fait partie de la définition du cours. Corps rigide : $\mathbf D=\mathbf 0$, donc les efforts intérieurs ne travaillent pas. Le théorème de l'énergie cinétique relie les trois grandeurs.
+
+? En quelles unités peut-on exprimer $\displaystyle\int_{\partial\Omega}\sigma(M)\cdot\vec n(M)\,dS$ ?
++ N
++ MPa · mm²
+- Pa
++ Pa · m²
+- N · m
+> Une contrainte multipliée par une surface donne une force : Pa · m² = N et MPa · mm² = N. Avec en plus le bras de levier $\vec{OM}\wedge$, on obtiendrait un moment en N · m, comme dans les examens du prof.
+
+# elasticite | Loi de Hooke
+une: $\sigma = \lambda\,\mathrm{tr}(\varepsilon)\,I + 2\mu\,\varepsilon$ : deux constantes suffisent pour un matériau isotrope.
+casse: En déformation plane, $\sigma_{33}$ n'est pas nul ; en contrainte plane, c'est $\varepsilon_{33}$ qui ne l'est pas.
+ref: IMMC, chap. 5 et 6
+
+% traction
+
+? Que mesure le coefficient de Poisson $\nu$ ?
++ la contraction latérale rapportée à l'allongement
+- la rigidité
+- la résistance à la rupture
+- la masse volumique
+> $\varepsilon_{22} = -\nu\,\varepsilon_{11}$ en traction simple.
+
+? $\nu = 0{,}5$ correspond à un matériau…
++ incompressible
+- infiniment rigide
+- sans contraction latérale
+- impossible
+> $\mathrm{tr}\,\varepsilon = (1 - 2\nu)\,\sigma/E = 0$. Le caoutchouc en est proche.
+
+? Sur l'élasticité linéaire isotrope, quelles écritures sont justes ?
++ $\sigma=\lambda\,\mathrm{Tr}(\boldsymbol\varepsilon)\,\mathbf I+2\mu\boldsymbol\varepsilon$
++ $\boldsymbol\varepsilon=\dfrac{1+\nu}{E}\sigma-\dfrac{\nu}{E}\mathrm{Tr}(\sigma)\,\mathbf I$
+- $\boldsymbol\varepsilon=\dfrac{1+\nu}{E}\sigma+\dfrac{\nu}{E}\mathrm{Tr}(\sigma)\,\mathbf I$
++ $E$, $\lambda$ et $\mu$ s'expriment en Pa, et $\nu$ est sans dimension.
++ $\nu=1/2$ correspond à un matériau incompressible.
+> Attention au signe moins de la loi inverse : il traduit l'effet Poisson. À $\nu=1/2$, $\mathrm{Tr}\,\boldsymbol\varepsilon=\mathrm{div}\,\vec u=0$.
+
+? Traction simple : seul $\sigma_{11}=\sigma$ est non nul. Quelles affirmations sont vraies en élasticité linéaire isotrope ?
++ $\varepsilon_{11}=\sigma/E$
++ $\varepsilon_{22}=-\nu\sigma/E$
+- $\varepsilon_{22}=0$
++ $\varepsilon_{12}=0$
++ $\mathrm{Tr}\,\boldsymbol\varepsilon=(1-2\nu)\sigma/E$
+> La loi inverse donne directement ces termes. La barre s'allonge selon $\vec e_1$ et se contracte transversalement. Trace : $\sigma/E-2\nu\sigma/E$.
+
+? Sur la résolution d'un problème d'élasticité linéaire, quelles affirmations sont vraies ?
++ Les équations de Navier ont pour inconnue le déplacement $\vec u$.
++ L'équilibre local est inclus dans les équations de Navier.
+- Les conditions aux limites en effort sont automatiquement vérifiées par Navier.
++ En approche directe en déplacement, on commence par supposer la forme de $\vec u$.
+- Le champ de déplacement solution peut être discontinu.
+> Navier combine l'équilibre, Hooke et la définition de $\boldsymbol\varepsilon$ en une équation sur $\vec u$. Il faut ensuite imposer les conditions aux limites pour fixer les constantes. Le QCM 2024 du prof attend un déplacement continu et régulier.
+
+# fluides | Fluides newtoniens
+une: $\sigma = -p\,I + 2\mu D$ pour un fluide incompressible : la contrainte dépend de la *vitesse* de déformation.
+casse: Contre une paroi, un fluide visqueux a la vitesse de la paroi : il ne glisse pas.
+ref: IMMC, chap. 7
+
+% reynolds
+
+? Dans un écoulement de Poiseuille entre deux plaques, quel est le profil de vitesse ?
++ une parabole, nulle aux parois
+- uniforme
+- linéaire
+- maximal aux parois
+> Linéaire, c'est Couette : une plaque bouge, sans gradient de pression.
+
+? Quelles relations et propriétés concernent bien les fluides ?
++ Fluide Newtonien : $\sigma=2\mu_v\mathbf D-p\mathbf I$ (forme incompressible)
++ Fluide parfait : $\sigma=-p\mathbf I$
+- Fluide Newtonien : $\sigma=2\mu\boldsymbol\varepsilon+\lambda\mathrm{Tr}(\boldsymbol\varepsilon)\mathbf I$
++ Fluide incompressible : $\mathrm{div}\,\vec V=0$
+> La loi avec $\boldsymbol\varepsilon$ est celle de Hooke, pour un solide élastique. Un fluide répond au taux de déformation $\mathbf D$, et non à une déformation.
+
+? Sur les conditions aux limites et la résolution en mécanique des fluides, quelles affirmations sont vraies ?
++ Fluide visqueux sur une paroi fixe : $\vec V=\vec 0$ (adhérence).
++ Fluide parfait sur une paroi imperméable : seule la vitesse normale est continue.
+- Fluide parfait sur une paroi fixe : $\vec V=\vec 0$ obligatoirement.
++ Il faut Navier-Stokes, la conservation de la masse et des conditions en vitesse ou en effort.
+- L'équation de Navier suffit à résoudre un écoulement.
+> Le fluide parfait peut glisser le long de la paroi. Navier concerne le déplacement d'un solide élastique, Navier-Stokes concerne le fluide : ne pas les confondre.
+
+? Donne son nom à chaque terme de Navier-Stokes.
+& $\mu\,\Delta\vec V$ => viscosité
+& $-\overrightarrow{\mathrm{grad}}\,p$ => pression
+& $\rho\,\partial\vec V/\partial t$ => évolution dans le temps
+& $\rho\,(\mathbf{grad}\,\vec V)\cdot\vec V$ => convection
+> Le dernier est non linéaire : c'est lui qui rend l'équation difficile (§ 7.1).
+
+? En plus de l'équilibre et de la loi de comportement, quelle équation faut-il pour un fluide ?
++ la conservation de la masse
+- la loi de Hooke
+- la compatibilité des déformations
+- l'équation de la chaleur
+> Pour un fluide incompressible, elle s'écrit $\mathrm{div}\,\vec V = 0$ (introduction du chapitre).
+
+? À l'interface entre deux fluides visqueux qui ne se mélangent pas, qu'est-ce qui est continu ?
++ la vitesse et le vecteur contrainte
+- la pression seulement
+- la vitesse normale seulement
+- la viscosité
+> Adhérence des deux côtés, et équilibre de l'interface (§ 7.2.3).
+
+# energie | Énergie potentielle
+une: Parmi tous les déplacements admissibles, la solution est celui qui rend l'énergie potentielle minimale.
+casse: Cinématiquement admissible ne veut pas dire solution : il manque encore l'équilibre.
+ref: IMMC, chap. 8
+
+? À quoi sert ce principe en calcul numérique ?
++ c'est la base des éléments finis : on minimise sur un sous-espace
+- à calculer la masse
+- à choisir le matériau
+- à mailler automatiquement
+> L'énergie approchée est toujours au-dessus de la vraie.
+
+? Un champ de déplacement est cinématiquement admissible s'il…
++ est assez régulier et vérifie les déplacements imposés
+- vérifie l'équilibre
+- minimise l'énergie
+- est nul au bord
+> Un champ de contraintes est, lui, statiquement admissible s'il vérifie l'équilibre et les efforts imposés.
+
+? Sur les champs admissibles et l'énergie potentielle, quelles affirmations sont vraies ?
++ Un champ de contrainte SA vérifie $\vec{\mathrm{div}}\,\sigma+\vec f_d=\vec 0$ et $\sigma\cdot\vec n=\vec T_d$ sur $\partial\Omega_T$.
+- Un champ SA vérifie forcément $\vec u=\vec u_d$ sur $\partial\Omega_u$.
++ La solution exacte minimise $E_p$ parmi les champs CA.
+- Si $E_p(\vec u)=0$ pour un champ CA, ce champ est la solution exacte.
++ Si $E_p(\vec u)=0$, l'énergie de déformation en déplacement est compensée par le travail des efforts donnés.
+> SA concerne les efforts, CA concerne les déplacements. $E_p$ est l'énergie de déformation moins le travail des efforts donnés : $E_p=0$ dit seulement que ces deux termes sont égaux, pas que le minimum est atteint.
+
+? Range ces énergies de la plus petite à la plus grande.
+1) $-E_c(\sigma)$ pour un champ statiquement admissible
+2) $E_p$ de la solution exacte
+3) $E_p(\vec u)$ pour un champ cinématiquement admissible
+> Un champ de chaque sorte encadre l'énergie exacte sans la connaître (§ 8.4.1).
+
+! V Un déplacement CA et une contrainte SA reliés par la loi de comportement forment la solution.
+> L'erreur en relation de comportement est alors nulle (§ 8.2.2).
+
+? Tu raffines un maillage en gardant les anciens nœuds. Que fait l'énergie potentielle calculée ?
++ elle descend vers l'énergie exacte
+- elle monte vers l'énergie exacte
+- elle oscille autour de l'énergie exacte
+- elle ne change pas
+> Un espace plus grand donne un minimum plus bas, mais jamais sous l'énergie exacte.

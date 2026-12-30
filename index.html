@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pioche</title>
+<meta name="description" content="Une carte à la fois. Compilation, calcul haute performance, quantique, simulation moléculaire : tu ne sais jamais ce qui vient après.">
+<meta name="theme-color" content="#161b1d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#e3e7e1" media="(prefers-color-scheme: light)">
+<meta property="og:title" content="Pioche">
+<meta property="og:description" content="Une carte à la fois, sans jamais savoir ce qui vient après.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yahdhih.github.io/pioche/">
+<meta property="og:image" content="https://yahdhih.github.io/pioche/icones/icone-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/icone-180.png">
+<link rel="preload" href="polices/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="polices/ibm-plex-mono-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="lib/katex/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script>
+  // Thème choisi, posé avant le premier affichage.
+  try { const t = JSON.parse(localStorage.getItem('pioche:v1'))?.reglages?.theme; if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch {}
+</script>
+<script defer src="lib/katex/katex.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="tete">
+  <a class="marque" href="#jouer" aria-label="Pioche, jouer"><svg viewBox="0 0 34 24" aria-hidden="true"><path d="M7 1H33V23H1V7Z"/><path class="trou" d="M13.9 3h2.6v2.4h-2.6zM17.2 3h2.6v2.4h-2.6zM10.6 6.1h2.6v2.4h-2.6zM20.5 6.1h2.6v2.4h-2.6zM20.5 9.2h2.6v2.4h-2.6zM17.2 12.3h2.6v2.4h-2.6zM17.2 18.5h2.6v2.4h-2.6z"/></svg><span>pioche</span></a>
+  <nav class="menu" aria-label="Pages">
+    <a href="#jouer">Jouer</a><a href="#avancement">Avancement</a><a href="#collection">Collection</a><a href="#missions">Missions</a><a href="#reglages">Réglages</a>
+  </nav>
+  <div class="tete-fin"><span id="tete-machine"></span><button type="button" id="bouton-son" class="discret" aria-pressed="false">Son coupé</button></div>
+</header>
+<main id="vue" tabindex="-1"><p class="attente">On bat les cartes…</p></main>
+<div id="avis" role="status" aria-live="polite"></div>
+<noscript><p class="attente">Pioche a besoin de JavaScript.</p></noscript>
+</body>
+</html>

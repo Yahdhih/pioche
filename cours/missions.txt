@@ -1,0 +1,1608 @@
+# c11 | Pourquoi un cours de compilation ? | 7 | video | en | https://www.youtube.com/watch?v=sDLTsroe85E
+de: Pablo de Oliveira Castro, séquence 1.1
+cours: compil
+notions: equiv
+cherche: Que veut dire « le programme traduit est équivalent » ?
+cherche: Quelle différence entre interpréter et compiler ?
+
+# c12 | Le langage Tiger | 11 | video | en | https://www.youtube.com/watch?v=F8sqm9O-NFk
+de: Pablo de Oliveira Castro, séquence 1.2
+cours: compil
+notions: tiger
+cherche: Quelle est la valeur d'un bloc `let … in … end` ?
+cherche: Que peut faire une fonction imbriquée que le C interdit ?
+
+# c13 | Anatomie d'un compilateur | 7 | video | en | https://www.youtube.com/watch?v=VBvnw7jWWk8
+de: Pablo de Oliveira Castro, séquence 1.3
+cours: compil
+notions: pipeline
+cherche: Quelles sont les trois grandes parties, et ce qui passe de l'une à l'autre ?
+cherche: Pourquoi une représentation intermédiaire commune évite-t-elle n × m compilateurs ?
+
+# c14 | Voir LLVM compiler pour de vrai | 6 | video | en | https://www.youtube.com/watch?v=i3jjbfr1wzQ
+de: Pablo de Oliveira Castro, séquence 1.4
+cours: compil
+notions: pipeline, llvm
+cherche: Quels fichiers intermédiaires voit-on passer ?
+cherche: Quelle commande produit l'IR lisible ?
+
+? Quelle commande écrit l'IR de LLVM sous forme lisible ?
++ `clang -S -emit-llvm f.c`
+- `clang -c f.c`
+- `gcc -E f.c`
+- `ld -emit-llvm f.o`
+> `-S` seul donnerait de l'assembleur ; `-emit-llvm` demande l'IR (`f.ll`).
+
+# c21 | L'arbre de syntaxe abstraite | 4 | video | en | https://www.youtube.com/watch?v=z61S2Fm0_gQ
+de: Pablo de Oliveira Castro, séquence 2.1
+cours: compil
+notions: ast
+cherche: Qu'est-ce qui disparaît entre le texte et l'arbre ?
+cherche: Pourquoi les parenthèses n'y sont-elles plus ?
+
+# c22 | Le patron visiteur | 11 | video | en | https://www.youtube.com/watch?v=kwUjeV5i6AY
+de: Pablo de Oliveira Castro, séquence 2.2
+cours: compil
+notions: visiteur
+cherche: Pourquoi faut-il deux appels virtuels ?
+cherche: Qu'est-ce qui devient facile à ajouter, et qu'est-ce qui devient pénible ?
+
+# c23 | L'analyse lexicale | 12 | video | en | https://www.youtube.com/watch?v=9VS1o0MrCjA
+de: Pablo de Oliveira Castro, séquence 2.3
+cours: compil
+notions: lexer
+cherche: Que fait Flex quand deux règles reconnaissent le même texte ?
+cherche: Pourquoi les commentaires imbriqués demandent-ils un compteur ?
+
+# c24 | L'analyse syntaxique | 9 | video | en | https://www.youtube.com/watch?v=MEVWKnskqPw
+de: Pablo de Oliveira Castro, séquence 2.4
+cours: compil
+notions: grammaires, bison
+cherche: Qu'est-ce qu'une grammaire ambiguë ?
+cherche: Comment déclare-t-on la priorité des opérateurs dans Bison ?
+
+# c25 | L'analyseur SLR, pas à pas | 34 | video | en | https://www.youtube.com/watch?v=JqlzkMGI5zM
+de: Pablo de Oliveira Castro, séquence 2.5
+cours: compil
+notions: slr
+cherche: Que contient la pile à chaque étape ?
+cherche: Quand a-t-on le droit de réduire ?
+cherche: D'où viennent les états de l'automate ?
+
+# c31 | Les portées | 11 | video | en | https://www.youtube.com/watch?v=2nhvW7x5O2w
+de: Pablo de Oliveira Castro, séquence 3.1
+cours: compil
+notions: portee
+cherche: Que se passe-t-il quand on redéclare un nom déjà pris ?
+cherche: Quelle structure de données suit l'imbrication ?
+
+# c32 | Le binder | 5 | video | en | https://www.youtube.com/watch?v=tcMLDQeUpV0
+de: Pablo de Oliveira Castro, séquence 3.2
+cours: compil
+notions: portee
+cherche: Qu'est-ce que le binder ajoute à l'arbre ?
+cherche: Comment traite-t-il deux fonctions qui s'appellent l'une l'autre ?
+
+# c33 | Les cadres de pile | 9 | video | en | https://www.youtube.com/watch?v=MCzYErPxbio
+de: Pablo de Oliveira Castro, séquence 3.3
+cours: compil
+notions: cadres
+cherche: À quoi sert le lien statique ?
+cherche: Quelle variable doit absolument vivre dans le cadre ?
+
+# c34 | Les types | 8 | video | en | https://www.youtube.com/watch?v=-E3DM2BDIuQ
+de: Pablo de Oliveira Castro, séquence 3.4
+cours: compil
+notions: types
+cherche: Quel est le type d'un `if` sans `else` ?
+cherche: Pourquoi vérifier les types avant de générer du code ?
+
+# c41 | Les représentations intermédiaires | 8 | video | en | https://www.youtube.com/watch?v=Y5055GUTiJY
+de: Pablo de Oliveira Castro, séquence 4.1
+cours: compil
+notions: ir
+cherche: Quelles sont les formes possibles d'une IR ?
+cherche: Pourquoi le code à trois adresses est-il commode à optimiser ?
+
+# c42 | L'IR de LLVM | 6 | video | en | https://www.youtube.com/watch?v=chv7ao-0bAw
+de: Pablo de Oliveira Castro, séquence 4.2
+cours: compil
+notions: llvm
+cherche: Que veulent dire `%` et `@` ?
+cherche: Combien y a-t-il de registres ?
+
+# c43 | Les blocs de base | 9 | video | en | https://www.youtube.com/watch?v=BJALZ-kxp38
+de: Pablo de Oliveira Castro, séquence 4.3
+cours: compil
+notions: blocs
+cherche: Où commence et où finit un bloc de base ?
+cherche: Que sont les arêtes du graphe de flot de contrôle ?
+
+# c44 | La forme SSA | 9 | video | en | https://www.youtube.com/watch?v=AeuywNhUS5s
+de: Pablo de Oliveira Castro, séquence 4.4
+cours: compil
+notions: ssa
+cherche: Combien de fois écrit-on une variable ?
+cherche: Où faut-il une fonction φ ?
+
+# c45 | Construire de l'IR en C++ | 9 | video | en | https://www.youtube.com/watch?v=v-5ajBUzAAA
+de: Pablo de Oliveira Castro, séquence 4.5
+cours: compil
+notions: llvm, blocs
+cherche: Que règle le « point d'insertion » ?
+cherche: Comment émet-on un `if` ?
+
+# c51 | Les cadres dans LLVM | 8 | video | en | https://www.youtube.com/watch?v=ZCrOneSQ-Xc
+de: Pablo de Oliveira Castro, séquence 5.1
+cours: compil
+notions: gep, cadres
+cherche: Comment une fonction imbriquée atteint-elle la variable de son parent ?
+cherche: Que calcule `getelementptr`, et que ne fait-il pas ?
+
+# c-jit | Compiler pendant l'exécution | 11 | video | en | https://www.youtube.com/watch?v=d7KHAVaX_Rs
+de: Computerphile
+cours: compil
+notions: pipeline, equiv
+cherche: Pourquoi un JIT peut-il battre un compilateur classique ?
+cherche: Quel est son prix au démarrage ?
+
+? Que sait un compilateur JIT qu'un compilateur classique ne sait pas ?
++ ce qui se passe vraiment à l'exécution : types réels, branches chaudes
+- la norme du langage
+- la taille des registres
+- rien de plus
+> Il peut spécialiser le code pour le cas observé, et revenir en arrière si l'hypothèse casse.
+
+# c-regex | Expressions régulières et automates | 17 | video | en | https://www.youtube.com/watch?v=528Jc3q86F8
+de: Computerphile
+cours: compil
+notions: lexer
+cherche: Que peut reconnaître une expression régulière ?
+cherche: Que ne pourra-t-elle jamais reconnaître ?
+
+? Lequel de ces langages n'est PAS reconnaissable par une expression régulière (au sens strict) ?
++ les parenthèses bien équilibrées, de profondeur quelconque
+- les entiers décimaux
+- les identifiants
+- les mots de longueur paire
+> Il faut compter sans limite : un automate fini a un nombre fini d'états.
+
+# c-llvm100 | LLVM en 3 minutes | 3 | video | en | https://www.youtube.com/watch?v=BT2Cv-Tjq7Q
+de: Fireship
+cours: compil
+notions: llvm, pipeline
+cherche: Qui utilise LLVM ?
+cherche: Où se branche un nouveau langage ?
+
+# c-reg | Allouer les registres par coloriage | 18 | video | en | https://www.youtube.com/watch?v=eWp_-XCwN1A
+de: David Broman
+cours: compil
+notions: vivacite, couleur
+cherche: Que veut dire une arête entre deux variables ?
+cherche: Que fait-on quand on manque de couleurs ?
+
+# c-couleur | Le compilateur et la théorie des graphes | 10 | video | en | https://www.youtube.com/watch?v=K3mi2m7ccDQ
+de: Heon Lee
+cours: compil
+notions: couleur
+cherche: Combien de couleurs a-t-on, et pourquoi ?
+cherche: Quel lien avec une carte de géographie ?
+
+? Colorier un graphe quelconque avec $K$ couleurs, pour $K \ge 3$, est un problème…
++ NP-complet : on utilise une heuristique
+- facile, en temps linéaire
+- impossible
+- résolu par un tri
+> D'où l'idée de Chaitin : retirer d'abord les nœuds de degré inférieur à $K$.
+
+# c-godbolt | Qu'a fait mon compilateur pour moi ? | 76 | video | en | https://www.youtube.com/watch?v=bSkpMdDe4g4
+de: Matt Godbolt, CppCon 2017
+cours: compil
+notions: ir, pipeline
+cherche: Quelles astuces surprenantes voit-on dans l'assembleur ?
+cherche: Pourquoi une division par une constante n'utilise-t-elle pas `div` ?
+
+? Tu écris `x / 10` avec `x` non signé. Que génère un bon compilateur ?
++ une multiplication par une constante, puis un décalage
+- une instruction `div`
+- une boucle de soustractions
+- un appel de bibliothèque
+> Une division entière coûte des dizaines de cycles, une multiplication environ 3.
+
+# c-ssago | SSA dans le compilateur Go | 35 | video | en | https://www.youtube.com/watch?v=uTMvKVma5ms
+de: Keith Randall, GopherCon 2017
+cours: compil
+notions: ssa
+cherche: Qu'est-ce que Go a gagné en passant à SSA ?
+cherche: À quoi ressemble une règle de réécriture ?
+
+# c-mcy | Une introduction douce à l'IR de LLVM | 25 | page | en | https://mcyoung.xyz/2023/08/01/llvm-ir/
+de: Miguel Young de la Sota
+cours: compil
+notions: llvm, blocs, ssa
+cherche: Comment s'écrit une boucle avec des blocs et un `phi` ?
+cherche: À quoi sert `alloca` ?
+
+# c-gep | La page « GEP mal compris » | 12 | page | en | https://llvm.org/docs/GetElementPtr.html
+de: Documentation de LLVM
+cours: compil
+notions: gep
+cherche: Pourquoi le premier indice est-il souvent 0 ?
+cherche: Est-ce que GEP lit la mémoire ?
+
+# c-labo-godbolt | Labo : espionne ton compilateur | 10 | labo | fr | https://godbolt.org/
+de: Compiler Explorer
+cours: compil
+notions: ir, llvm
+cherche: Colle `int f(int x){ return x*8; }` et compare `-O0` et `-O2`.
+cherche: Ajoute l'option `-emit-llvm` avec clang : reconnais-tu l'IR ?
+cherche: Remplace `x*8` par `x/8`, puis par `x/10`.
+
+? En `-O2`, que devient `x * 8` ?
++ un décalage de 3 bits à gauche (ou un `lea`)
+- une multiplication `imul`
+- trois additions en mémoire
+- un appel à `mul8`
+> $8 = 2^3$.
+
+? Pour un `int` signé, `x / 8` demande plus d'instructions que `x * 8`. Pourquoi ?
++ la division du C arrondit vers zéro, le décalage arrondit vers $-\infty$ : il faut corriger les négatifs
+- la division est interdite
+- 8 n'est pas une puissance de 2
+- le compilateur est moins bon en division
+> Avec `unsigned`, un seul décalage suffit.
+
+# c-labo-regex | Labo : écris les jetons de Tiger | 10 | labo | fr | https://regex101.com/
+de: regex101
+cours: compil
+notions: lexer
+cherche: Écris une expression pour un identifiant, puis pour un entier sans zéro de tête.
+cherche: Teste-la sur `let var x1 := 007 in x1 end`.
+
+? Quelle expression reconnaît un entier sans zéro inutile en tête ?
++ `0|[1-9][0-9]*`
+- `[0-9]+`
+- `[1-9]+`
+- `0*[0-9]`
+> `0` seul est permis ; sinon on commence par un chiffre non nul.
+
+# c-labo-gram | Labo : ta grammaire est-elle ambiguë ? | 12 | labo | en | https://smlweb.cpsc.ucalgary.ca/
+de: Université de Calgary, Context-Free Grammar Tool
+cours: compil
+notions: grammaires, slr
+cherche: Entre `E -> E + E | id.` : que dit l'outil ?
+cherche: Réécris-la avec une récursivité à gauche et compare.
+
+? Quelle grammaire donne un `+` associatif à gauche, sans ambiguïté ?
++ `E -> E + T | T`
+- `E -> E + E | T`
+- `E -> T + E | T`
+- `E -> + E E`
+> La récursivité à gauche regroupe à gauche : `(1+2)+3`.
+
+# c-pdf-slr | Lis la trace du cours au crayon | 15 | pdf | en | compilation/site-cours/lexical-and-syntax-analysis/8-slr.pdf, p. 10 à 18
+de: Cours de compilation, 2.5
+cours: compil
+notions: slr
+cherche: Refais la trace de la page 17 sans regarder la colonne « action ».
+cherche: Où FOLLOW intervient-il dans la table ?
+
+# c-pdf-reg | Vivacité puis coloriage | 20 | pdf | en | compilation/site-cours/code-generation/3-reg-alloc.pdf, p. 4 à 27
+de: Cours de compilation, 5.4
+cours: compil
+notions: vivacite, couleur
+cherche: Dans quel sens parcourt-on le code pour la vivacité ?
+cherche: Qu'est-ce qu'un sommet « débordé » (*spill*) ?
+
+# m-vp | Vecteurs propres, en images | 17 | video | en | https://www.youtube.com/watch?v=PFDu9oVAE-g
+de: 3Blue1Brown
+cours: mpna
+notions: spectre
+cherche: Que devient un vecteur propre quand on applique la matrice ?
+cherche: Pourquoi annule-t-on un déterminant ?
+
+? Une rotation du plan de 90° n'a aucun vecteur propre réel. Pourquoi ?
++ aucun vecteur ne garde sa direction
+- la matrice n'est pas carrée
+- son déterminant est nul
+- elle est symétrique
+> Ses valeurs propres sont $\pm i$.
+
+# m-truc | Valeurs propres 2×2 de tête | 13 | video | en | https://www.youtube.com/watch?v=e50Bj7jn9IQ
+de: 3Blue1Brown
+cours: mpna
+notions: spectre
+cherche: Quels deux nombres suffisent pour une matrice 2×2 ?
+cherche: Quelle est la formule avec $m$ et $p$ ?
+
+? Matrice 2×2 de moyenne diagonale $m = 5$ et de déterminant $p = 9$. Quelle est la plus grande valeur propre ?
+= 9
+> $m \pm \sqrt{m^2 - p} = 5 \pm 4$.
+
+? Et la plus petite ?
+= 1
+> La somme vaut 10 (la trace), le produit 9 (le déterminant).
+
+# m-puis | La méthode de la puissance | 15 | video | en | https://www.youtube.com/watch?v=DTbPct9B3yU
+de: Mohamed Omar
+cours: mpna
+notions: puissance
+cherche: Pourquoi le vecteur s'aligne-t-il sur le vecteur propre dominant ?
+cherche: Qu'est-ce qui règle la vitesse ?
+
+# m-svd1 | La SVD en 7 minutes | 7 | video | en | https://www.youtube.com/watch?v=gXbThCXjZFM
+de: Steve Brunton
+cours: mpna
+notions: svd
+cherche: Que contiennent U, Σ et V ?
+cherche: À quoi sert-elle en pratique ?
+
+# m-svd2 | La SVD, mathématiquement | 13 | video | en | https://www.youtube.com/watch?v=nbBvuuNVfco
+de: Steve Brunton
+cours: mpna
+notions: svd
+cherche: Que veut dire « matrices unitaires » ?
+cherche: Dans quel ordre sont rangées les valeurs singulières ?
+
+? Une matrice de 1 000 000 × 1 000 : combien de valeurs singulières non nulles, au maximum ?
+= 1000
+> Au plus $\min(m,n)$ : d'où la version « économique » de la SVD.
+
+# m-rsvd | La SVD aléatoire | 13 | video | en | https://www.youtube.com/watch?v=fJ2EyvR85ro
+de: Steve Brunton
+cours: mpna
+notions: svd
+cherche: Que fait la matrice aléatoire ?
+cherche: Pourquoi prend-on quelques colonnes de plus que le rang voulu ?
+
+# m-pagerank | L'algorithme à mille milliards | 25 | video | en | https://www.youtube.com/watch?v=JGQe4kiPnrU
+de: Reducible
+cours: mpna
+notions: pagerank, puissance
+cherche: Que représente le vecteur stationnaire ?
+cherche: Pourquoi faut-il un surfeur qui se téléporte ?
+
+# m-graphe | La théorie spectrale des graphes | 28 | video | en | https://www.youtube.com/watch?v=uTUVhsxdGS8
+de: Fun of Thinking
+cours: mpna
+notions: graphes, fiedler
+cherche: Comment lit-on le nombre de composantes connexes dans le spectre ?
+cherche: Que dit la deuxième valeur propre ?
+
+# m-arnoldi | Arnoldi et Lanczos | 28 | video | en | https://www.youtube.com/watch?v=2Y1ZDQw_2zw
+de: Chris Rycroft, Harvard AM205
+cours: mpna
+notions: krylov
+cherche: Pourquoi la base $b, Ab, A^2b…$ est-elle mauvaise telle quelle ?
+cherche: Pourquoi Lanczos n'a-t-il besoin que de deux vecteurs ?
+
+# m-krylov | Les sous-espaces de Krylov | 36 | video | en | https://www.youtube.com/watch?v=NjdwyQG7-OI
+de: Daniel An
+cours: mpna
+notions: krylov
+cherche: Pourquoi la solution se trouve-t-elle dans cet espace ?
+cherche: De quelle seule opération sur $A$ a-t-on besoin ?
+
+? De quoi une méthode de Krylov a-t-elle besoin sur la matrice $A$ ?
++ seulement de savoir calculer $A v$
+- de sa factorisation LU
+- de son inverse
+- de ses valeurs propres
+> C'est pour cela qu'elles conviennent aux matrices creuses, et même aux matrices jamais stockées.
+
+# m-cg | Le gradient conjugué en 10 minutes | 10 | video | en | https://www.youtube.com/watch?v=eAYohMUpPMA
+de: Tom Carlone
+cours: mpna
+notions: krylov
+cherche: Que veut dire « directions conjuguées » ?
+cherche: En combien d'étapes au plus trouve-t-on la solution exacte ?
+
+? En arithmétique exacte, combien d'itérations au plus pour une matrice SDP de taille $n$ ?
++ $n$
+- $n^2$
+- $\log n$
+- une infinité
+> En pratique, on s'arrête bien avant : environ $\sqrt{\kappa}$ itérations.
+
+# m-mit | Calculer valeurs propres et singulières | 49 | video | en | https://www.youtube.com/watch?v=d32WV1rKoVk
+de: Gilbert Strang, MIT 18.065
+cours: mpna
+notions: qr, svd
+cherche: Pourquoi réduit-on d'abord la matrice à une forme presque triangulaire ?
+cherche: Que change un décalage (*shift*) ?
+
+# m-qr | L'algorithme QR | 7 | video | en | https://www.youtube.com/watch?v=McHW221J3UM
+de: Nick Space Cowboy
+cours: mpna
+notions: qr
+cherche: Pourquoi $RQ$ a-t-elle les mêmes valeurs propres que $QR$ ?
+cherche: Vers quoi converge la suite ?
+
+# m-qrs | QR avec décalages | 14 | video | en | https://www.youtube.com/watch?v=2Z-ZnGx1Cz8
+de: Nick Space Cowboy
+cours: mpna
+notions: qr
+cherche: Quel décalage choisit-on ?
+cherche: Combien d'itérations gagne-t-on ?
+
+# m-roof | Le modèle roofline, version courte | 19 | video | en | https://www.youtube.com/watch?v=IrkNZG8MJ64
+de: NHR@FAU
+cours: mpna
+notions: intensite, roofline
+cherche: Que valent les deux « toits » ?
+cherche: Que veut dire être à gauche du coude ?
+
+# m-csr | Le format CSR, codé en C | 28 | video | en | https://www.youtube.com/watch?v=a2LXVFmGH_Q
+de: Machine Learning & Simulation
+cours: mpna
+notions: csr, spmv
+cherche: Que contient `row_ptr[i+1] - row_ptr[i]` ?
+cherche: Comment s'écrit la boucle du produit ?
+
+# m-gersh1 | Une minute de disques | 1 | video | en | https://www.youtube.com/watch?v=RToYtIOYK8A
+de: Frank Nielsen
+cours: mpna
+notions: spectre
+cherche: Que font les points quand les disques bougent ?
+
+# m-gersh2 | Gershgorin, la preuve en images | 12 | video | en | https://www.youtube.com/watch?v=rZ9zgssPDmo
+de: sparkle twilight (#SoME2)
+cours: mpna
+notions: spectre
+cherche: Quel est le centre, quel est le rayon ?
+cherche: Quelle composante du vecteur propre choisit-on dans la preuve ?
+
+? Dans la preuve de Gershgorin, quelle ligne regarde-t-on ?
++ celle où le vecteur propre a sa plus grande composante en valeur absolue
+- la première
+- celle de plus petite norme
+- une ligne au hasard
+> On divise par cette composante : tous les rapports sont alors $\le 1$.
+
+# m-block | Le blocage de cache, mesuré | 12 | video | en | https://www.youtube.com/watch?v=G92BCtfTwOE
+de: Creel
+cours: mpna
+notions: blocage, boucles
+cherche: Quel gain mesure-t-il ?
+cherche: Comment choisit-il la taille du bloc ?
+
+# m-goto | L'animation de GEMM | 3 | video | en | https://www.youtube.com/watch?v=JzNpKDW07rw
+de: LAFF, université du Texas à Austin
+cours: mpna
+notions: goto
+cherche: Quel morceau est rangé dans quel cache ?
+cherche: Où sont les copies (*packing*) ?
+
+# m-hpcg | HPCG expliqué par Jack Dongarra | 8 | video | en | https://www.youtube.com/watch?v=5a_ojzQDhG8
+de: ISC 2015
+cours: mpna
+notions: top500
+cherche: Que mesure HPCG que HPL ne mesure pas ?
+cherche: Quel pourcentage de la crête atteint-on ?
+
+# m-isc26 | Le HPC en transition | 46 | video | en | https://www.youtube.com/watch?v=DTRCpQPD9Jw
+de: Jack Dongarra, ISC 2026
+cours: mpna
+notions: top500
+cherche: Quelle évolution du matériel l'inquiète ?
+cherche: Quelle place prend l'IA ?
+
+# m-top500 | Lis le dernier TOP500 | 5 | page | en | https://www.top500.org/lists/top500/2026/11/
+de: top500.org, novembre 2026
+cours: mpna
+notions: top500
+cherche: Quelle est la première machine, et avec combien de cœurs ?
+cherche: Compare son Rmax et son Rpeak.
+
+? Rmax / Rpeak s'appelle…
++ l'efficacité HPL
+- l'intensité opérationnelle
+- l'accélération
+- la scalabilité
+> Souvent entre 60 et 80 % pour HPL ; de l'ordre de 1 % pour HPCG.
+
+# m-algo | Multiplier des matrices 50 fois plus vite | 25 | page | en | https://en.algorithmica.org/hpc/algorithms/matmul/
+de: Algorithmica, Sergey Slotin
+cours: mpna
+notions: goto, blocage, boucles
+cherche: Quel est le gain de chaque étape : transposer, vectoriser, noyau, blocs ?
+cherche: Pourquoi le noyau a-t-il cette forme précise ?
+
+# m-setosa | Joue avec un vecteur propre | 6 | labo | en | https://setosa.io/ev/eigenvectors-and-eigenvalues/
+de: Explained Visually
+cours: mpna
+notions: spectre, puissance
+cherche: Déplace les colonnes : quand les deux axes propres se confondent-ils ?
+cherche: Regarde l'exemple des populations : que donne $A^k v$ ?
+
+# m-markov | Chaînes de Markov animées | 6 | labo | en | https://setosa.io/ev/markov-chains/
+de: Explained Visually
+cours: mpna
+notions: pagerank
+cherche: Règle les probabilités : quelle proportion du temps dans chaque état ?
+cherche: Quel lien avec PageRank ?
+
+# m-pdf1 | Séance 1 : du cache au noyau | 20 | pdf | en | methodes_programmation_numeriques_avancees/depot-prof/session1/session1.pdf, p. 13 à 30
+de: Cours MPNA
+cours: mpna
+notions: octets, roofline, blocage, goto
+cherche: Quelle hypothèse de cache donne la borne $\Omega(n^3/\sqrt C)$ ?
+cherche: Quel panneau vit dans L2, lequel dans L1 ?
+
+# m-pdf2 | Séance 2 : ranger une matrice creuse | 20 | pdf | en | methodes_programmation_numeriques_avancees/depot-prof/session2/session2.pdf, p. 10 à 31
+de: Cours MPNA
+cours: mpna
+notions: csr, ell, spmv
+cherche: Quel format pour un GPU, et pourquoi ?
+cherche: Combien d'octets coûte un élément en CSR ?
+
+# m-pdf3 | Séance 3 : spectres et graphes | 25 | pdf | en | methodes_programmation_numeriques_avancees/depot-prof/session3/session3.pdf, p. 10 à 40
+de: Cours MPNA
+cours: mpna
+notions: puissance, krylov, fiedler
+cherche: Pourquoi Lanczos perd-il l'orthogonalité ?
+cherche: Comment Fiedler coupe-t-il un graphe en deux ?
+
+# p-cont | Un conteneur codé à la main | 43 | video | en | https://www.youtube.com/watch?v=8fi7uSYlOdc
+de: Liz Rice, GOTO 2018
+cours: ppcs
+notions: docker
+cherche: Quels appels système créent l'isolation ?
+cherche: Pourquoi `ps` montre-t-il encore les processus de l'hôte au début ?
+
+? Dans un conteneur écrit à la main, `ps` affiche encore tous les processus de la machine. Que manque-t-il ?
++ monter un nouveau `/proc` dans le namespace
+- un cgroup
+- un réseau
+- une image plus petite
+> `ps` lit `/proc` : tant que c'est celui de l'hôte, il voit tout.
+
+# p-dock | Docker en 2 minutes | 2 | video | en | https://www.youtube.com/watch?v=Gjnup-PuquQ
+de: Fireship
+cours: ppcs
+notions: docker, dockerfile
+cherche: Quelle différence entre Dockerfile, image et conteneur ?
+
+? Remets dans l'ordre, du texte au processus.
+1) Dockerfile
+2) docker build
+3) image
+4) docker run
+5) conteneur
+> L'image est figée ; le conteneur est une exécution de l'image.
+
+# p-k8s | Kubernetes en 2 minutes | 2 | video | en | https://www.youtube.com/watch?v=PziYflu8cB8
+de: Fireship
+cours: ppcs
+notions: orchestre
+cherche: Que fait le plan de contrôle ?
+cherche: Que veut dire « état désiré » ?
+
+? Dans Kubernetes, tu demandes 3 répliques et un nœud tombe. Que se passe-t-il ?
++ le système relance ailleurs les pods manquants pour revenir à l'état désiré
+- rien, il faut intervenir
+- tout s'arrête
+- il passe à 2 répliques définitivement
+> On décrit un but, pas une suite de commandes.
+
+# p-go100 | Go en 2 minutes | 2 | video | en | https://www.youtube.com/watch?v=446E-r0rXHI
+de: Fireship
+cours: ppcs
+notions: gobases
+cherche: Pourquoi compile-t-il si vite ?
+cherche: Que veut dire `:=` ?
+
+# p-pike | La concurrence n'est pas le parallélisme | 31 | video | en | https://www.youtube.com/watch?v=oV9rvDllKEg
+de: Rob Pike
+cours: ppcs
+notions: goroutines, csp
+cherche: Que montrent les gophers et leurs brouettes ?
+cherche: Combien de cœurs faut-il pour qu'un programme soit concurrent ?
+
+? Selon Rob Pike, la concurrence consiste à…
++ structurer un programme en activités indépendantes
+- exécuter plusieurs calculs au même instant
+- utiliser tous les cœurs
+- supprimer les verrous
+> Le parallélisme en est une conséquence possible, pas un synonyme.
+
+# p-chan | L'intérieur d'un channel | 22 | video | en | https://www.youtube.com/watch?v=KBZlN0izeiY
+de: Kavya Joshi, GopherCon 2017
+cours: ppcs
+notions: channels, goroutines
+cherche: Que contient la structure `hchan` ?
+cherche: Que devient une goroutine bloquée sur un envoi ?
+
+? Une goroutine envoie dans un channel plein. Que fait l'exécutif ?
++ il endort la *goroutine* et donne son thread à une autre
+- il bloque le thread du système
+- il agrandit le tampon
+- il jette la valeur
+> C'est ce qui permet des milliers d'attentes sans milliers de threads.
+
+# p-sched | La saga de l'ordonnanceur | 31 | video | en | https://www.youtube.com/watch?v=YHRO5WQGh0k
+de: Kavya Joshi, GopherCon 2018
+cours: ppcs
+notions: goroutines
+cherche: Pourquoi une file par processeur plutôt qu'une file globale ?
+cherche: Que fait un processeur dont la file est vide ?
+
+? La file locale d'un processeur Go est vide. Que fait-il ?
++ il vole la moitié de la file d'un autre
+- il s'arrête
+- il attend une seconde
+- il crée des goroutines
+> *Work stealing* : le même principe que TBB ou Cilk.
+
+# p-prof | Un programme Go, trois profils | 43 | video | en | https://www.youtube.com/watch?v=nok0aYiGiYA
+de: Dave Cheney, GopherCon 2019
+cours: ppcs
+notions: workers
+cherche: Quels sont les trois outils ?
+cherche: Lequel montre que des goroutines attendent ?
+
+# p-trust | Faire confiance au compilateur ? | 12 | video | en | https://www.youtube.com/watch?v=SJ7lOus1FzQ
+de: Computerphile, professeur Brailsford
+cours: ppcs
+notions: confiance
+cherche: Comment le piège survit-il à une recompilation ?
+cherche: Pourquoi le code source ne montre-t-il rien ?
+
+# p-nih | Le vrai code de Thompson, ligne par ligne | 20 | page | en | https://research.swtch.com/nih
+de: Russ Cox, 2023
+cours: ppcs
+notions: confiance
+cherche: Combien de lignes fait la porte dérobée ?
+cherche: Quelle ruse permet au programme de se reproduire lui-même ?
+
+? Comment appelle-t-on un programme qui affiche son propre code source ?
+~ quine | un quine | une quine
+> La porte dérobée de Thompson en contient un : elle doit réinsérer son propre texte dans le compilateur.
+
+# p-thompson | L'article original, 3 pages | 15 | pdf | en | logiciel_pour_HPC/tps_prof/PPCS-CM1-2026/support-bibliographique/confiance-acm_1984_ken_thomson.pdf
+de: Ken Thompson, CACM 1984
+cours: ppcs
+notions: confiance
+cherche: Quelles sont les trois étapes de la démonstration ?
+cherche: Quelle est sa morale, dans la dernière partie ?
+
+# p-csp | Hoare 1978, les premières pages | 20 | pdf | en | logiciel_pour_HPC/tps_prof/PPCS-CM2-2026/support-bibliographique/tony_hoare-CSP1978.pdf
+de: C. A. R. Hoare, CACM 1978
+cours: ppcs
+notions: csp
+cherche: Que veulent dire `?` et `!` ?
+cherche: Les processus partagent-ils des variables ?
+
+? Dans la notation CSP de 1978, que veut dire `ouest?c` ?
++ recevoir une valeur du processus `ouest` et la mettre dans `c`
+- envoyer `c` à `ouest`
+- tester si `ouest` existe
+- créer un processus
+> `?` reçoit, `!` envoie : `est!c` envoie `c` au processus `est`.
+
+# p-goact | Pourquoi Go a réussi | 25 | pdf | en | logiciel_pour_HPC/tps_prof/PPCS-CM2-2026/support-bibliographique/The Go Programming Language and Environment - May2022.pdf
+de: Cox, Griesemer, Pike, Taylor, Thompson, CACM 2022
+cours: ppcs
+notions: gobases, goroutines
+cherche: Qu'est-ce qui a compté plus que le langage lui-même ?
+cherche: Quels choix ont-ils faits sur les paquets et la sécurité ?
+
+# p-slurm | Slurm en 9 minutes | 9 | video | en | https://www.youtube.com/watch?v=U42qlYkzP9k
+de: BYU Supercomputing
+cours: ppcs
+notions: slurm, slurmcmd
+cherche: Quelles commandes pour voir, soumettre, annuler ?
+cherche: Que veut dire l'état `PD` ?
+
+? Dans `squeue`, que veut dire l'état `PD` ?
++ *pending* : le job attend
+- *paused*
+- *done*
+- *preempted*
+> `R` : en cours ; `CG` : fin en cours de nettoyage.
+
+# p-slurmprio | Comment Slurm calcule une priorité | 12 | page | en | https://slurm.schedmd.com/priority_multifactor.html
+de: Documentation de Slurm
+cours: ppcs
+notions: ordonnancement
+cherche: Quels sont les facteurs ?
+cherche: Entre quelles valeurs varie chacun ?
+
+? Dans Slurm, chaque facteur de priorité vaut…
++ un nombre entre 0 et 1, multiplié par un poids
+- un entier entre 1 et 100
+- un nombre de secondes
+- le nombre de nœuds demandés
+> La somme pondérée donne la priorité : les poids sont choisis par l'administrateur.
+
+# p-bf | Le backfilling, dans la doc | 10 | page | en | https://slurm.schedmd.com/sched_config.html
+de: Documentation de Slurm
+cours: ppcs
+notions: ordonnancement
+cherche: Pourquoi la durée demandée est-elle si importante ?
+cherche: Que se passe-t-il si tout le monde demande la durée maximale ?
+
+# p-appt | Conteneurs et images Apptainer | 14 | video | en | https://www.youtube.com/watch?v=puSbnD415Ow
+de: HEP Software Foundation
+cours: ppcs
+notions: orchestre, docker
+cherche: Comment lance-t-on une image Docker avec Apptainer ?
+cherche: Qui es-tu dans le conteneur ?
+
+? Une image Apptainer se présente sous quelle forme ?
++ un seul fichier `.sif`
+- une pile de couches dans `/var/lib`
+- un dépôt git
+- une machine virtuelle
+> Pratique sur un système de fichiers partagé : un fichier, pas des milliers.
+
+# p-c4 | Le modèle C4 par son auteur | 36 | video | en | https://www.youtube.com/watch?v=x2-rSnhpw0g
+de: Simon Brown, 2019
+cours: ppcs
+notions: uml
+cherche: Pourquoi compare-t-il ses niveaux à une carte ?
+cherche: Que doit toujours porter une flèche ?
+
+# p-fact | Le patron factory | 27 | video | en | https://www.youtube.com/watch?v=EcFVTgRHJLM
+de: Christopher Okhravi
+cours: ppcs
+notions: patrons
+cherche: Que cache-t-on à l'appelant ?
+cherche: Quand un simple `new` suffit-il ?
+
+# p-fac | Le patron façade | 16 | video | en | https://www.youtube.com/watch?v=K4FkHVO5iac
+de: Christopher Okhravi
+cours: ppcs
+notions: patrons
+cherche: Quel problème de couplage résout-il ?
+cherche: L'accès direct au sous-système reste-t-il possible ?
+
+# p-tour | Labo : les goroutines dans le navigateur | 15 | labo | en | https://go.dev/tour/concurrency/1
+de: A Tour of Go
+cours: ppcs
+notions: goroutines, channels
+cherche: Fais les pages 1 à 5, en prédisant chaque sortie avant de lancer.
+cherche: Enlève le `close` de la page 4 : que se passe-t-il ?
+
+? Dans le Tour of Go, on enlève `close(c)` et on garde `for i := range c`. Que voit-on ?
++ `fatal error: all goroutines are asleep - deadlock!`
+- une boucle infinie silencieuse
+- des zéros sans fin
+- rien de spécial
+> `range` attend une valeur qui ne viendra jamais ; l'exécutif détecte que plus personne ne peut avancer.
+
+# p-pipe | Pipelines et annulation | 20 | page | en | https://go.dev/blog/pipelines
+de: Blog officiel de Go
+cours: ppcs
+notions: workers, channels
+cherche: Comment réunit-on plusieurs channels en un seul ?
+cherche: Pourquoi une goroutine peut-elle fuir ?
+
+# p-seq | Labo : dessine un échange MPI | 10 | labo | en | https://plantuml.com/sequence-diagram
+de: PlantUML
+cours: ppcs
+notions: uml
+cherche: Dessine `mpihead` qui envoie à deux `mpinode` et reçoit leurs réponses.
+cherche: Quelle flèche pour une réponse ?
+
+? Dans PlantUML, quelle flèche dessine-t-on d'habitude pour une réponse ?
++ `-->` (en pointillés)
+- `==>`
+- `<<`
+- `~~`
+> `->` est un trait plein, `-->` des pointillés.
+
+# a-perf | Les performances comptent | 42 | video | en | https://www.youtube.com/watch?v=r-TLSBdHe1A
+de: Emery Berger, Strange Loop 2019
+cours: aoc
+notions: mesure, stabilite
+cherche: Quel détail absurde peut changer un temps d'exécution ?
+cherche: Comment fait-il pour neutraliser la disposition en mémoire ?
+
+? Selon Berger, qu'est-ce qui peut fausser une comparaison entre deux versions d'un code ?
++ la disposition en mémoire, changée par exemple par la taille des variables d'environnement
+- la couleur du terminal
+- le langage des commentaires
+- l'ordre alphabétique des fonctions seulement
+> Même le nom de l'utilisateur peut déplacer la pile. D'où l'outil Stabilizer, qui la rend aléatoire.
+
+# a-meyers | Les caches, et pourquoi tu devrais t'en soucier | 77 | video | en | https://www.youtube.com/watch?v=WDIkqP4JbkE
+de: Scott Meyers, code::dive 2014
+cours: aoc
+notions: localite
+cherche: Pourquoi parcourir une matrice par colonnes est-il si lent ?
+cherche: Qu'est-ce que le faux partage ?
+
+# a-branch | La prédiction de branchement | 26 | video | en | https://www.youtube.com/watch?v=nczJ58WvtYo
+de: Matt Godbolt, Computerphile
+cours: aoc
+notions: ilp
+cherche: Que fait le processeur en attendant de connaître le résultat d'un test ?
+cherche: Que coûte une erreur ?
+
+? Une mauvaise prédiction de branchement coûte environ…
++ 15 à 20 cycles
+- 1 cycle
+- 200 cycles
+- 1 µs
+> On vide le pipeline et on recommence sur la bonne branche.
+
+# a-ooo | L'exécution dans le désordre | 24 | video | en | https://www.youtube.com/watch?v=jNC9LPc3BI0
+de: Matt Godbolt, Computerphile
+cours: aoc
+notions: ilp
+cherche: Comment le processeur sait-il quelles instructions sont indépendantes ?
+cherche: Dans quel ordre les résultats deviennent-ils visibles ?
+
+? Les instructions s'exécutent dans le désordre. Dans quel ordre sont-elles validées (*retired*) ?
++ dans l'ordre du programme
+- dans l'ordre d'exécution
+- au hasard
+- par taille
+> C'est ce qui permet de tout annuler proprement après une exception ou une mauvaise prédiction.
+
+# a-false | 100 fois plus lent | 10 | video | en | https://www.youtube.com/watch?v=WIZf-Doc8Bk
+de: Keifer
+cours: aoc
+notions: omp
+cherche: Quelles deux variables sont trop proches ?
+cherche: Quelle correction applique-t-il ?
+
+# a-false2 | Le faux partage en 5 minutes | 5 | video | en | https://www.youtube.com/watch?v=3lZD5b5SBcM
+de: SysSketch
+cours: aoc
+notions: omp, localite
+cherche: Qui voyage entre les cœurs : la variable, ou la ligne ?
+cherche: Combien d'octets faut-il entre deux compteurs ?
+
+# a-simd | SIMD pour débuter | 9 | video | en | https://www.youtube.com/watch?v=ee932A3iJwc
+de: Nick
+cours: aoc
+notions: simd, asm
+cherche: Que contient un `__m256` ?
+cherche: Que veut dire le `u` de `loadu` ?
+
+# a-simd5 | La vectorisation en 5 minutes | 5 | video | en | https://www.youtube.com/watch?v=afWqyGdKcsk
+de: CodeLucky
+cours: aoc
+notions: simd
+cherche: Qu'est-ce qui empêche une boucle d'être vectorisée ?
+
+# a-float | Les nombres à virgule flottante | 9 | video | en | https://www.youtube.com/watch?v=PZRI1IfStY0
+de: Computerphile
+cours: aoc
+notions: fastmath
+cherche: Pourquoi 0,1 + 0,2 ne donne-t-il pas 0,3 ?
+cherche: Quel est l'équivalent décimal du problème ?
+
+? Pourquoi $0{,}1$ n'est-il pas exact en `double` ?
++ son développement en base 2 est infini, comme $1/3$ en base 10
+- il est trop petit
+- le processeur arrondit au hasard
+- c'est un bug de Python
+> On garde 53 bits : le reste est perdu.
+
+# a-dram | Comment marche la mémoire | 36 | video | en | https://www.youtube.com/watch?v=7J7X7aZvMXQ
+de: Branch Education
+cours: aoc
+notions: localite
+cherche: Pourquoi lit-on toute une rangée pour quelques bits ?
+cherche: Pourquoi faut-il la rafraîchir ?
+
+? De quoi est faite une cellule de DRAM ?
++ un transistor et un condensateur
+- six transistors
+- une bobine
+- deux diodes
+> Le condensateur fuit : d'où le rafraîchissement. Six transistors, c'est la SRAM des caches.
+
+# a-omp1 | OpenMP avec Tim Mattson, module 1 | 8 | video | en | https://www.youtube.com/watch?v=cMWGeJyrc9w
+de: OpenMP ARB
+cours: par
+notions: openmp, lois
+cherche: Pourquoi la fréquence des processeurs a-t-elle cessé de monter ?
+cherche: Quelle différence entre concurrence et parallélisme ?
+
+# a-omp3 | OpenMP avec Tim Mattson, module 3 | 11 | video | en | https://www.youtube.com/watch?v=FQ1k_YpyG_A
+de: OpenMP ARB
+cours: par
+notions: openmp
+cherche: Combien de threads exécutent un bloc `parallel` ?
+cherche: Quelles variables sont partagées, lesquelles sont privées ?
+
+# a-cachejeu | La galerie des effets de cache | 15 | page | en | https://igoro.com/archive/gallery-of-processor-cache-effects/
+de: Igor Ostrovsky
+cours: aoc
+notions: localite, ilp
+cherche: Pourquoi modifier un élément sur 16 prend-il autant de temps que les modifier tous ?
+cherche: Dans quel exemple voit-on l'associativité ?
+
+? Un tableau d'`int` : la boucle avec un pas de 16 fait 16 fois moins de travail, mais prend presque le même temps. Pourquoi ?
++ les deux boucles lisent les mêmes lignes de cache, et c'est la mémoire qui coûte
+- le processeur devine le pas
+- la multiplication est gratuite
+- le compilateur annule la boucle
+> 16 `int` = 64 octets = une ligne.
+
+# a-assoc | Le pas qui tue le cache | 10 | page | en | https://en.algorithmica.org/hpc/cpu-cache/associativity/
+de: Algorithmica, Sergey Slotin
+cours: aoc
+notions: localite
+cherche: Pourquoi un pas de 256 est-il bien pire qu'un pas de 257 ?
+cherche: Que faut-il éviter pour la taille d'une matrice ?
+
+? Pourquoi éviter une matrice dont la ligne fait exactement une grande puissance de 2 octets ?
++ les éléments d'une colonne tombent tous dans le même ensemble du cache
+- la mémoire est alors plus lente
+- le compilateur refuse
+- les entiers débordent
+> Conflits d'associativité : le cache est presque vide, et pourtant on manque.
+
+# a-red | Vectoriser une somme | 10 | page | en | https://en.algorithmica.org/hpc/simd/reduction/
+de: Algorithmica, Sergey Slotin
+cours: aoc
+notions: simd, ilp, fastmath
+cherche: Pourquoi un seul accumulateur vectoriel ne suffit-il pas ?
+cherche: Combien en faut-il ?
+
+# a-br2 | Le prix d'un branchement | 10 | page | en | https://en.algorithmica.org/hpc/pipelining/branching/
+de: Algorithmica, Sergey Slotin
+cours: aoc
+notions: ilp
+cherche: À quelle probabilité un test est-il le plus cher ?
+cherche: Pourquoi trier le tableau accélère-t-il la boucle ?
+
+? Pour quelle probabilité de prendre la branche un test coûte-t-il le plus cher ?
++ 50 %
+- 0 %
+- 100 %
+- 5 %
+> C'est là que le prédicteur se trompe le plus souvent.
+
+# a-pdf | Les transformations de boucles | 20 | pdf | fr | programmation_pour_microprocesseur/intro_AOC_nov26.pdf, p. 20 à 36
+de: Cours AOC
+cours: aoc
+notions: boucles1, boucles2
+cherche: Laquelle change l'ordre des accès mémoire ?
+cherche: Dans quel cas la fission bat-elle la fusion ?
+
+# a-labo-vec | Labo : ta boucle est-elle vectorisée ? | 12 | labo | fr | https://godbolt.org/
+de: Compiler Explorer
+cours: aoc
+notions: asm, options, fastmath
+cherche: Colle `float s(float*a,int n){float r=0;for(int i=0;i<n;i++)r+=a[i];return r;}` avec x86-64 gcc.
+cherche: Compare `-O3`, puis `-O3 -march=haswell`, puis `-Ofast -march=haswell`.
+cherche: Cherche `addss` et `addps`.
+
+? Avec `-O3` seul, quelle addition voit-on dans la réduction de `float` ?
++ des additions scalaires (`addss`)
+- `vaddps` sur `ymm`
+- aucune addition
+- des additions entières
+> Changer l'ordre changerait le résultat. `-Ofast` lève l'interdiction.
+
+# q-3b1b | Ce qu'est vraiment le calcul quantique | 37 | video | en | https://www.youtube.com/watch?v=RQWpF2Gb-gU
+de: 3Blue1Brown
+cours: quant
+notions: grover, etat
+cherche: Quelle idée fausse attaque-t-il en premier ?
+cherche: Que devient l'état à chaque itération, géométriquement ?
+
+? Géométriquement, une itération de Grover est…
++ une petite rotation vers la solution, faite de deux symétries
+- une projection
+- un tirage au sort
+- une copie de l'état
+> D'où l'effet de dépassement si on continue trop longtemps.
+
+# q-shor | L'algorithme de Shor | 18 | video | en | https://www.youtube.com/watch?v=lvTqbM5Dq4Q
+de: minutephysics
+cours: quant
+notions: grover
+cherche: Comment une période donne-t-elle un facteur ?
+cherche: Quelle étape est quantique, et laquelle est classique ?
+
+? Dans Shor, on connaît la période $p$ de $g^x \bmod N$, et $p$ est pair. Que calcule-t-on ensuite ?
++ le PGCD de $g^{p/2} \pm 1$ avec $N$
+- la racine carrée de $N$
+- $N / p$
+- une transformée de Fourier de $N$
+> Car $(g^{p/2}-1)(g^{p/2}+1)$ est un multiple de $N$. Et un PGCD se calcule vite, sans rien de quantique.
+
+# q-verita | D'où vient leur puissance ? | 24 | video | en | https://www.youtube.com/watch?v=-UrdExQW0cs
+de: Veritasium
+cours: quant
+notions: grover
+cherche: Pourquoi garde-t-on aujourd'hui des messages qu'on ne sait pas lire ?
+cherche: Combien de qubits faudrait-il ?
+
+# q-watrous | Un seul système | 70 | video | en | https://www.youtube.com/watch?v=3-c4xJa7Flk
+de: John Watrous, IBM Quantum, leçon 1
+cours: quant
+notions: etat, portes
+cherche: Quelle différence entre un vecteur de probabilités et un vecteur d'état ?
+cherche: Pourquoi les opérations sont-elles unitaires ?
+
+# q-prim | Les primitives V2 | 44 | video | en | https://www.youtube.com/watch?v=OuYz02clnx4
+de: Chris Wood, Qiskit Summer School 2024
+cours: quant
+notions: sampler, estimator, resultats
+cherche: Que contient un PUB ?
+cherche: Pourquoi le résultat a-t-il la forme d'un tableau ?
+
+# q-lanes | Primitives, en codant | 47 | video | en | https://www.youtube.com/watch?v=35ykEg3fG4c
+de: Qiskit, « Coding with Qiskit 1.x »
+cours: quant
+notions: sampler, estimator
+cherche: Quand choisir Estimator plutôt que Sampler ?
+cherche: Où règle-t-on l'atténuation d'erreurs ?
+
+# q-certif | Préparer la certification | 2 | video | en | https://www.youtube.com/watch?v=FbSvk2krtSk
+de: Qiskit
+cours: quant
+notions: patron
+cherche: Quelles ressources officielles sont citées ?
+
+# q-bell | Les 4 états de Bell | 11 | video | en | https://www.youtube.com/watch?v=F1ZihsaAvfM
+de: Chicken Puck
+cours: quant
+notions: etat, portes
+cherche: Quelle porte ajoute-t-on pour passer d'un état à l'autre ?
+
+? En partant de $\lvert\Phi^+\rangle$, quelle porte sur un qubit donne $\lvert\Phi^-\rangle = (\lvert00\rangle - \lvert11\rangle)/\sqrt2$ ?
++ Z
+- X
+- H
+- CX
+> X donnerait $\lvert\Psi^+\rangle$, et les deux ensemble $\lvert\Psi^-\rangle$ à une phase près.
+
+# q-tele | La téléportation, vraiment | 15 | video | en | https://www.youtube.com/watch?v=jxqnzltpDdE
+de: Qiskit
+cours: quant
+notions: dynamique
+cherche: Combien de bits classiques Alice doit-elle envoyer ?
+cherche: Pourquoi est-ce que rien ne va plus vite que la lumière ?
+
+? Pour téléporter un qubit, combien de bits classiques faut-il envoyer ?
+= 2
+> Sans eux, Bob ne sait pas quelle correction appliquer : l'information ne dépasse pas la vitesse de la lumière.
+
+# q-bloch | Les portes sont des rotations | 6 | video | en | https://www.youtube.com/watch?v=jkns7_fezk0
+de: The Quantum Explainer
+cours: quant
+notions: portes
+cherche: Autour de quel axe tourne X ? Et Z ?
+cherche: Où est $\lvert+\rangle$ sur la sphère ?
+
+? Sur la sphère de Bloch, la porte X est une rotation de 180° autour de…
++ l'axe x
+- l'axe z
+- l'axe y
+- aucun axe
+> Elle échange les deux pôles $\lvert0\rangle$ et $\lvert1\rangle$, et laisse $\lvert+\rangle$ sur place.
+
+# q-qec | Corriger les erreurs en grossissant | 17 | video | en | https://www.youtube.com/watch?v=dVkLNwSTBU0
+de: Google Quantum AI
+cours: quant
+notions: transpiler, taille
+cherche: Qu'est-ce qu'un qubit logique ?
+cherche: Pourquoi un plus grand code n'est-il pas toujours meilleur ?
+
+? Ajouter des qubits physiques à un code de surface réduit l'erreur logique seulement si…
++ l'erreur physique est sous un certain seuil
+- on a plus de 1000 qubits
+- la température est nulle
+- on n'utilise pas de portes à deux qubits
+> Au-dessus du seuil, chaque qubit de plus apporte plus d'erreurs qu'il n'en corrige.
+
+# q-fr | Un premier circuit quantique | 8 | video | fr | https://www.youtube.com/watch?v=yGzmA98D0eU
+de: Quantum
+cours: quant
+notions: registres, mesurer
+cherche: Dans quel état partent les qubits ?
+cherche: À quel moment le hasard apparaît-il ?
+
+# q-chat | Chats de Schrödinger et décohérence | 30 | video | fr | https://www.youtube.com/watch?v=1hVm_SyUcwE
+de: ScienceEtonnante, David Louapre
+cours: quant
+notions: etat
+cherche: Qui « mesure » un gros objet en permanence ?
+cherche: Pourquoi ne voit-on jamais de superposition à notre échelle ?
+
+? Qu'est-ce que la décohérence ?
++ la perte de la superposition quand un système s'intrique avec son environnement
+- une panne de réfrigérateur
+- l'effondrement voulu par l'observateur
+- une erreur de calcul
+> C'est l'ennemi numéro un d'un ordinateur quantique : d'où des circuits courts.
+
+# q-doc-pub | Doc : entrées et sorties des primitives | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/primitive-input-output
+de: IBM Quantum
+cours: quant
+notions: resultats, sampler, estimator
+cherche: Quelle est la forme du résultat quand on balaie un paramètre ?
+cherche: Comment lit-on deux registres classiques ?
+
+# q-doc-bits | Doc : l'ordre des bits | 6 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/bit-ordering
+de: IBM Quantum
+cours: quant
+notions: endian
+cherche: Où est le qubit 0 dans une chaîne ? Dans un dessin ? Dans une matrice ?
+
+# q-doc-trans | Doc : les étapes du transpileur | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/transpiler-stages
+de: IBM Quantum
+cours: quant
+notions: transpiler
+cherche: Quelles sont les six étapes ?
+cherche: Pourquoi minimiser les SWAP ?
+
+? Un SWAP se décompose en combien de CNOT ?
+= 3
+> D'où l'importance d'un bon placement initial : chaque SWAP évité économise 3 portes bruitées.
+
+# q-labo-quirk | Labo : un circuit dans le navigateur | 10 | labo | en | https://algassert.com/quirk
+de: Quirk, Craig Gidney
+cours: quant
+notions: etat, portes
+cherche: Fabrique une paire de Bell : H sur le premier, puis un contrôle.
+cherche: Ajoute un deuxième H : retrouves-tu l'état de départ ?
+
+? H, puis H sur le même qubit : qu'obtient-on ?
++ l'état de départ, à coup sûr
+- 50 % / 50 %
+- $\lvert1\rangle$
+- un état mélangé
+> Les deux chemins vers $\lvert1\rangle$ s'annulent : c'est l'interférence, ce qu'une pièce lancée deux fois ne fait jamais.
+
+# i-md1 | La dynamique moléculaire, l'essentiel | 12 | video | en | https://www.youtube.com/watch?v=IlwC3PSyZ0Q
+de: The Computational Chemist
+cours: ism
+notions: md, champs
+cherche: Quelles sont les étapes de la boucle ?
+cherche: D'où viennent les forces ?
+
+# i-md2 | Coder une dynamique moléculaire de zéro | 33 | video | en | https://www.youtube.com/watch?v=ChQbBqndwIA
+de: Polymer Theory
+cours: ism
+notions: md, lj, pbc
+cherche: Comment traite-t-il les bords ?
+cherche: Quel intégrateur choisit-il ?
+
+? Changer toutes les vitesses d'un même facteur à chaque pas pour fixer $T$ : quel défaut ?
++ on n'échantillonne pas la bonne distribution canonique
+- l'énergie devient négative
+- les atomes s'arrêtent
+- c'est trop lent
+> Le thermostat de Berendsen a ce défaut ; Nosé-Hoover ou Langevin sont corrects.
+
+# i-pbc | Conditions périodiques, température, pression | 32 | video | en | https://www.youtube.com/watch?v=IpdTtx98AWQ
+de: MoBioChem
+cours: ism
+notions: pbc, coupure
+cherche: Pourquoi le rayon de coupure est-il limité par la boîte ?
+cherche: Comment mesure-t-on la température ?
+
+? Comment lit-on la température dans une simulation ?
++ dans l'énergie cinétique moyenne : $\langle K\rangle = \frac{3}{2} N k_BT$
+- dans l'énergie potentielle
+- avec un thermomètre virtuel
+- dans la pression
+> $\frac12 k_BT$ par degré de liberté.
+
+# i-ewald | Ewald, PME et compagnie | 21 | video | en | https://www.youtube.com/watch?v=SSmIMof0KvA
+de: The Computational Chemist
+cours: ism
+notions: ewald, coulomb
+cherche: Pourquoi ajoute-t-on puis retire-t-on des nuages de charge ?
+cherche: Que fait la grille ?
+
+# i-esp | Les solveurs électrostatiques | 39 | video | en | https://www.youtube.com/watch?v=G2mYBIAe7e4
+de: ESPResSo
+cours: ism
+notions: ewald
+cherche: Quelle différence entre Ewald et P3M ?
+cherche: Que règle le paramètre α ?
+
+# i-verlet | Un moteur physique, de zéro | 9 | video | en | https://www.youtube.com/watch?v=lS_qeBy3aQI
+de: Pezzza's Work
+cours: ism
+notions: md
+cherche: Où est rangée la vitesse ?
+cherche: Pourquoi cette méthode est-elle si stable ?
+
+? Dans l'intégration de Verlet (positions), de quoi a-t-on besoin pour avancer ?
++ des positions actuelle et précédente, et de l'accélération
+- de la vitesse seulement
+- de la masse volumique
+- de trois forces successives
+> $x_{n+1} = 2x_n - x_{n-1} + a_n \Delta t^2$ : la vitesse est cachée dans la différence.
+
+# i-entro | Une meilleure image de l'entropie | 12 | video | en | https://www.youtube.com/watch?v=w2iTCm0xpDc
+de: Steve Mould
+cours: ism
+notions: entropie
+cherche: Pourquoi « désordre » est-il un mauvais mot ?
+cherche: Que devient l'énergie quand l'entropie augmente ?
+
+# i-entro2 | Le concept le plus mal compris de la physique | 27 | video | en | https://www.youtube.com/watch?v=DxL2HoqLbyA
+de: Veritasium
+cours: ism
+notions: entropie
+cherche: Que reçoit vraiment la Terre du Soleil ?
+cherche: Pourquoi le chaud va-t-il vers le froid ?
+
+? Pourquoi la chaleur va-t-elle du chaud vers le froid ?
++ il y a immensément plus de façons de répartir l'énergie que de la concentrer
+- les atomes chauds sont attirés
+- la conservation de l'énergie l'impose
+- la gravité
+> C'est une question de comptage, pas une force.
+
+# i-mh | Metropolis-Hastings | 18 | video | en | https://www.youtube.com/watch?v=yCv2N7wGDCw
+de: ritvikmath
+cours: ism
+notions: mc
+cherche: Pourquoi n'a-t-on pas besoin de la constante de normalisation ?
+cherche: Que veut dire « bilan détaillé » ?
+
+# i-mh2 | La marche aléatoire de Metropolis | 11 | video | en | https://www.youtube.com/watch?v=U561HGMWjcw
+de: Ben Lambert
+cours: ism
+notions: mc
+cherche: Que fait-on d'un point refusé ?
+cherche: Que se passe-t-il si les pas sont trop grands ?
+
+# i-chaos | L'effet papillon | 13 | video | en | https://www.youtube.com/watch?v=fDek6cYijxI
+de: Veritasium
+cours: ism
+notions: experience, md
+cherche: Qu'a découvert Lorenz en tapant trois décimales au lieu de six ?
+cherche: Que peut-on quand même prédire ?
+
+? Un système est chaotique. Que peut-on encore prévoir ?
++ ses propriétés statistiques
+- la position exacte à long terme
+- rien du tout
+- seulement le premier pas
+> C'est pour cela qu'une simulation moléculaire reste utile alors que ses trajectoires sont « fausses ».
+
+# i-alpha | AlphaFold | 25 | video | en | https://www.youtube.com/watch?v=P_fHJIYENdI
+de: Veritasium
+cours: ism
+notions: experience
+cherche: Combien de structures connaissait-on avant ? Et après ?
+cherche: Sur quelles données a-t-il appris ?
+
+? AlphaFold remplace-t-il la dynamique moléculaire ?
++ non : il prédit une structure, pas le mouvement ni les énergies libres
+- oui, complètement
+- oui, sauf pour l'eau
+- non, il ne marche pas
+> Les deux se complètent : on part souvent d'une structure prédite pour simuler.
+
+# i-anton | Anton, une machine pour les protéines | 81 | video | en | https://www.youtube.com/watch?v=PGqCeSjNuTY
+de: NC State
+cours: ism
+notions: cout, md
+cherche: Qu'est-ce qui est câblé dans la puce ?
+cherche: Pourquoi le réseau compte-t-il autant que le calcul ?
+
+# i-ising | Le modèle d'Ising en Python | 40 | video | en | https://www.youtube.com/watch?v=K--1hlv9yv0
+de: Mr. P Solver
+cours: ism
+notions: mc, boltzmann
+cherche: Que propose-t-on à chaque pas ?
+cherche: Que se passe-t-il autour de la température critique ?
+
+# i-phet | Labo : tire sur deux atomes | 8 | labo | fr | https://phet.colorado.edu/fr/simulations/atomic-interactions
+de: PhET, université du Colorado
+cours: ism
+notions: lj
+cherche: Approche les deux atomes : où la force change-t-elle de signe ?
+cherche: Lâche l'atome loin du minimum : que fait-il ?
+
+? Au minimum du potentiel de Lennard-Jones, la force vaut…
+= 0
+> $F = -dU/dr$ : pente nulle au fond du puits. À gauche elle repousse, à droite elle attire.
+
+# i-pdf | Ewald au crayon | 20 | pdf | fr | simulation_moleculaire/ISM3.pdf, p. 19 à 26
+de: Cours ISM
+cours: ism
+notions: ewald
+cherche: Quelle partie utilise un rayon de coupure ?
+cherche: Où apparaît la FFT ?
+
+# i-pdf2 | Les termes d'un champ de force | 20 | pdf | fr | simulation_moleculaire/ISM2.pdf, p. 8 à 18
+de: Cours ISM
+cours: ism
+notions: lies, lj, coulomb
+cherche: Lequel n'est pas en $O(N)$ sans coupure ?
+cherche: Pourquoi n'a-t-on pas besoin de la racine carrée ?
+
+# g-jones | Comment marche la programmation CUDA | 41 | video | en | https://www.youtube.com/watch?v=QQceTDjA4f4
+de: Stephen Jones, architecte de CUDA, GTC 2022
+cours: cuda
+notions: simt, grille, occupation
+cherche: Pourquoi tout est-il une question de débit mémoire ?
+cherche: Que veut dire « sursouscrire » un GPU en threads ?
+
+# g-comp | Qu'est-ce que CUDA ? | 12 | video | en | https://www.youtube.com/watch?v=K9anz4aB0S0
+de: Computerphile
+cours: cuda
+notions: simt, grille
+cherche: Qui lance le noyau, et qui l'exécute ?
+cherche: Pourquoi les graphismes et les matrices se ressemblent-ils ?
+
+# g-gtc25 | Penser en parallèle | 42 | video | en | https://www.youtube.com/watch?v=GmNkYayuaA4
+de: NVIDIA, GTC 2025
+cours: cuda
+notions: grille, memoires
+cherche: Quels motifs de calcul parallèle cite-t-il ?
+cherche: Comment découpe-t-il un problème en blocs indépendants ?
+
+# g-carte | Une carte graphique, démontée | 28 | video | en | https://www.youtube.com/watch?v=h9Z4oGN89MU
+de: Branch Education
+cours: cuda
+notions: simt
+cherche: Comment sont regroupés les cœurs ?
+cherche: Quelle différence entre SIMD et SIMT ?
+
+# g-intro | Une introduction encore plus facile à CUDA | 20 | page | en | https://developer.nvidia.com/blog/even-easier-introduction-cuda/
+de: NVIDIA
+cours: cuda
+notions: grille, memoires
+cherche: Pourquoi la première version GPU n'est-elle pas plus rapide ?
+cherche: Que change la mémoire unifiée ?
+
+# s-tas | La pile et le tas | 17 | video | en | https://www.youtube.com/watch?v=_8-ht2AKyH4
+de: mycodeschool
+cours: csc
+notions: pile
+cherche: Quand une variable locale disparaît-elle ?
+cherche: Qui libère un bloc du tas ?
+
+# s-tutor | Labo : regarde tes pointeurs | 10 | labo | en | https://pythontutor.com/c.html
+de: Python Tutor (C)
+cours: csc
+notions: etoiles, copie, tableaux
+cherche: Écris un `swap(int a, int b)` faux et regarde les cadres de pile.
+cherche: Corrige-le avec des pointeurs : vois-tu les flèches ?
+
+? Un `swap(int a, int b)` ne change rien chez l'appelant. Pourquoi ?
++ il échange des copies locales
+- `int` est constant
+- il manque un `return`
+- le compilateur l'ignore
+> On passe `&x, &y` et on échange `*a` et `*b`.
+
+# s-ub | Un guide du comportement indéfini | 20 | page | en | https://blog.regehr.org/archives/213
+de: John Regehr
+cours: csc
+notions: indefini
+cherche: Pourquoi le langage laisse-t-il des cas indéfinis ?
+cherche: Quels sont les trois types de fonctions qu'il décrit ?
+
+# s-lockfree | Qu'est-ce que la programmation sans verrou ? | 15 | page | en | https://preshing.com/20120612/an-introduction-to-lock-free-programming/
+de: Jeff Preshing
+cours: csc
+notions: sansverrou
+cherche: « Sans mutex » suffit-il pour être *lock-free* ?
+cherche: Quels outils cite-t-il ?
+
+? « Lock-free » veut dire…
++ à tout moment, au moins un thread finit par progresser
+- le code n'utilise pas `mutex`
+- tous les threads progressent
+- il n'y a pas d'atomiques
+> Si on peut bloquer tout le monde en endormant un thread, ce n'est pas *lock-free*, même sans mutex.
+
+# s-acqrel | Acquire et release | 12 | page | en | https://preshing.com/20120913/acquire-and-release-semantics/
+de: Jeff Preshing
+cours: csc
+notions: verrous
+cherche: Quelles écritures sont visibles après un *acquire* réussi ?
+cherche: Pourquoi faut-il les deux moitiés ?
+
+# s-model | Le modèle mémoire de C++, par l'intuition | 26 | video | en | https://www.youtube.com/watch?v=OyNG4qiWnmU
+de: Arvid Norberg, SwedenCpp
+cours: csc
+notions: verrous, sansverrou
+cherche: Que garantit `relaxed`, et que ne garantit-il pas ?
+cherche: Quelle image propose-t-il pour raisonner ?
+
+# s-hard | Le multithreading est difficile | 26 | video | en | https://www.youtube.com/watch?v=JYo_4wXFdJc
+de: Valigo
+cours: csc
+notions: threads
+cherche: Quel bug apparaît en premier ?
+cherche: Quel prix paie-t-on pour le corriger ?
+
+# s-many | Trop de threads ralentit tout | 9 | video | en | https://www.youtube.com/watch?v=O66BVbLhosQ
+de: ML Guy
+cours: csc
+notions: threads, octets
+cherche: Quelle ligne de cache est disputée ?
+cherche: Combien d'octets sépare-t-on ?
+
+# r-mpi | Les bases de MPI | 46 | video | en | https://www.youtube.com/watch?v=tm8M5H1OZmw
+de: Jan Verschelde
+cours: par
+notions: envoi, collectives
+cherche: Quel est le programme minimal ?
+cherche: Comment chaque processus sait-il quoi faire ?
+
+# r-coll | Les collectives en 4 minutes | 4 | video | en | https://www.youtube.com/watch?v=m9RByFuvar8
+de: ADACS Learning
+cours: par
+notions: collectives
+cherche: Qui doit appeler `MPI_Bcast` ?
+
+# r-tuto | Diffuser mieux qu'avec une boucle | 12 | page | en | https://mpitutorial.com/tutorials/mpi-broadcast-and-collective-communication/
+de: MPI Tutorial
+cours: par
+notions: diffusion, collectives
+cherche: Combien de fois `MPI_Bcast` bat-il la boucle naïve à 16 processus ?
+cherche: Quel dessin de l'arbre montre-t-il ?
+
+# r-llnl | OpenMP, le tutoriel de Livermore | 25 | page | en | https://hpc-tutorials.llnl.gov/openmp/
+de: LLNL
+cours: par
+notions: openmp
+cherche: Lis la partie sur la portée des variables.
+cherche: Que vaut une variable `private` à l'entrée ?
+
+# r-pdf | Le même code, 2 étapes ou P étapes | 10 | pdf | en | OpenMP-MPI-Ensiie/PP-C8.pdf, p. 3 à 18
+de: Cours PP-C8
+cours: par
+notions: anneau
+cherche: Quelle seule ligne change entre les deux versions ?
+cherche: Pourquoi la deuxième ne se bloque-t-elle pas ?
+
+# e-use | La méthode USE | 10 | page | en | https://www.brendangregg.com/usemethod.html
+de: Brendan Gregg
+cours: edp
+notions: metriques, mesure
+cherche: Que veulent dire les trois lettres ?
+cherche: Dans quel ordre les regarde-t-on ?
+
+? Que veulent dire les lettres de la méthode USE ?
++ utilisation, saturation, erreurs
+- unité, seconde, énergie
+- usage, service, exécution
+- utilisateur, système, événement
+> Pour chaque ressource : est-elle occupée, a-t-elle une file d'attente, produit-elle des erreurs ?
+
+# e-flame | Les flame graphs | 62 | video | en | https://www.youtube.com/watch?v=D53T1Ejig1Q
+de: Brendan Gregg, USENIX ATC 2017
+cours: edp
+notions: mesure
+cherche: Que veut dire la largeur d'une boîte ?
+cherche: L'axe horizontal est-il le temps ?
+
+? Dans un *flame graph*, que montre l'axe horizontal ?
++ la part des échantillons, triée par ordre alphabétique
+- le temps qui passe
+- la profondeur de pile
+- les adresses mémoire
+> Une boîte large = beaucoup de temps passé là. La position gauche/droite ne veut rien dire.
+
+# x-tens | Tenseurs pour la mécanique | 89 | video | fr | https://www.youtube.com/watch?v=8tqKmTPcBTg
+de: Jean Garrigues
+cours: immc
+notions: contraintes, deformation
+cherche: Qu'est-ce qui ne change pas quand on change de base ?
+cherche: Que veut dire « contracter » deux tenseurs ?
+
+# x-contr | Le tenseur des contraintes | 88 | video | fr | https://www.youtube.com/watch?v=vUeEkm0QXDg
+de: Guechichi Hocine
+cours: immc
+notions: contraintes
+cherche: Pourquoi faut-il neuf nombres et pas trois ?
+cherche: Comment obtient-on la contrainte sur une facette inclinée ?
+
+# d-nn | Qu'est-ce qu'un réseau de neurones ? | 19 | video | en | https://www.youtube.com/watch?v=aircAruvnKk
+de: 3Blue1Brown
+cours: dda
+notions: profond
+cherche: Combien de paramètres a le petit réseau de l'exemple ?
+cherche: À quoi sert la fonction d'activation ?
+
+? Le réseau de la vidéo a 784 entrées, deux couches cachées de 16 et 10 sorties. Combien de paramètres ?
+= 13002
+> $784 \cdot 16 + 16 + 16 \cdot 16 + 16 + 16 \cdot 10 + 10 = 13\,002$.
+
+# d-gd | La descente de gradient | 21 | video | en | https://www.youtube.com/watch?v=IHZwWFHWa-w
+de: 3Blue1Brown
+cours: dda
+notions: profond
+cherche: Que mesure la fonction de coût ?
+cherche: Que veut dire le signe d'une composante du gradient ?
+
+# d-bp | La rétropropagation, par l'intuition | 13 | video | en | https://www.youtube.com/watch?v=Ilg3gGewQ5U
+de: 3Blue1Brown
+cours: dda
+notions: profond
+cherche: Quels poids faut-il changer en priorité ?
+cherche: Pourquoi travaille-t-on par petits lots ?
+
+# d-pca | L'ACP pas à pas | 22 | video | en | https://www.youtube.com/watch?v=FgakZw6K1QQ
+de: StatQuest
+cours: dda
+notions: acp
+cherche: Quelle distance maximise-t-on, laquelle minimise-t-on ?
+cherche: Que montre l'éboulis des valeurs propres (*scree plot*) ?
+
+# d-tree | Les arbres de décision | 18 | video | en | https://www.youtube.com/watch?v=_L39rN6gz7Y
+de: StatQuest
+cours: dda
+notions: arbres
+cherche: Comment calcule-t-il l'impureté d'une coupure ?
+cherche: Que fait-il d'une variable numérique ?
+
+# d-km | Les k-moyennes | 8 | video | en | https://www.youtube.com/watch?v=4b5d3muPQmA
+de: StatQuest
+cours: dda
+notions: kmeans
+cherche: Pourquoi recommencer plusieurs fois ?
+cherche: Comment choisit-il k ?
+
+# d-bv | Biais et variance | 7 | video | en | https://www.youtube.com/watch?v=EuBBz3bI-aA
+de: StatQuest
+cours: dda
+notions: biais
+cherche: Quelle courbe a le plus de variance ?
+cherche: Laquelle prédit le mieux les nouvelles données ?
+
+# d-cv | La validation croisée | 6 | video | en | https://www.youtube.com/watch?v=fSytzGwwBVw
+de: StatQuest
+cours: dda
+notions: validation
+cherche: Combien de fois chaque donnée sert-elle de test ?
+
+# d-svm | Les machines à vecteurs de support | 21 | video | en | https://www.youtube.com/watch?v=efR1C6CvhmE
+de: StatQuest
+cours: dda
+notions: svm
+cherche: Que veut dire « marge souple » ?
+cherche: Pourquoi passer à une dimension de plus ?
+
+# d-rf | Les forêts aléatoires | 10 | video | en | https://www.youtube.com/watch?v=J4Wdy0Wc_xQ
+de: StatQuest
+cours: dda
+notions: ensembles
+cherche: Quels sont les deux hasards ?
+cherche: À quoi servent les données laissées de côté ?
+
+# d-kmlab | Labo : regarde k-means travailler | 8 | labo | en | https://www.naftaliharris.com/blog/visualizing-k-means-clustering/
+de: Naftali Harris
+cours: dda
+notions: kmeans
+cherche: Choisis « Smiley Face » : pourquoi échoue-t-il ?
+cherche: Trouve un départ qui donne un mauvais résultat final.
+
+# d-play | Labo : dresse un réseau de neurones | 10 | labo | en | https://playground.tensorflow.org/
+de: TensorFlow Playground
+cours: dda
+notions: profond, biais
+cherche: Résous la spirale avec le moins de neurones possible.
+cherche: Remplace l'activation par « Linear » : que devient la frontière ?
+
+? Avec une activation linéaire, quelle frontière peut apprendre un réseau de 5 couches ?
++ une droite, rien d'autre
+- une spirale
+- un cercle
+- n'importe laquelle
+> Une composition de fonctions linéaires est linéaire.
+
+# d-ols | Labo : tire sur la droite | 5 | labo | en | https://setosa.io/ev/ordinary-least-squares-regression/
+de: Explained Visually
+cours: dda
+notions: regression, ransac
+cherche: Déplace un seul point très loin : que fait la droite ?
+
+# d-roc | La courbe ROC, à la souris | 8 | labo | en | https://mlu-explain.github.io/roc-auc/
+de: MLU-Explain
+cours: dda
+notions: validation
+cherche: Déplace le seuil : quel point de la courbe parcours-tu ?
+cherche: À quoi ressemble un classifieur au hasard ?

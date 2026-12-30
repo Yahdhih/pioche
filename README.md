@@ -1,0 +1,88 @@
+# Pioche
+
+Une carte à la fois, sans jamais savoir ce qui vient après.
+
+**Jouer : https://yahdhih.github.io/pioche/**
+
+Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des tâches de quelques secondes, tirées au hasard, qui s'adaptent à ce que tu sais. Il couvre douze cours du master de calcul haute performance : compilation, méthodes numériques, paradigmes de programmation, optimisation de code, quantique, simulation moléculaire, GPU, parallélisme, C et concurrence, évaluation de performance, données et apprentissage, milieux continus.
+
+166 notions, 1 085 questions écrites, 121 générateurs d'exercices et 173 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
+
+## Les règles
+
+- **La carte suivante est cachée.** On ne voit que le cours, jamais la notion. Le hasard mélange trois sources : les notions en cours, les rappels du jour et les vieux souvenirs.
+- **Trois notions en cours.** Quand l'une est sue, une inconnue prend sa place. À la première rencontre, on devine avant d'apprendre.
+- **Le pari.** À chaque réponse, on dit si on est sûr. Se tromper en étant sûr coûte plus que cela ne rapporte : le mieux est d'être honnête.
+- **Les rappels.** Une notion sue revient le lendemain, puis à 3, 7, 21 et 45 jours. Retrouvée trois jours différents, elle est acquise.
+- **Les surprises.** Coffres, quitte ou double, éclairs de 45 secondes, examen de la semaine, et des missions scellées : partir lire ou regarder quelque chose, puis revenir répondre à des questions dessus.
+- **L'arrêt.** Un objectif de temps par jour et un couvre-feu réglable. Le jeu ne pousse pas à veiller.
+
+La page *Avancement* montre la progression par cours, la justesse et la vitesse dans le temps, le calendrier, les rappels à venir, et si les « sûr » sont mérités.
+
+## Les données
+
+Tout reste dans le navigateur : pas de compte, pas de serveur, pas de mesure d'audience. La sauvegarde s'exporte et s'importe dans *Réglages*. Le site marche hors ligne après la première visite et s'installe sur un téléphone.
+
+## Le contenu
+
+Les questions sont rédigées à partir de cours de master ; chaque notion cite sa source. Les supports de cours eux-mêmes ne sont pas dans ce dépôt : les missions « passage de ton cours » donnent seulement un nom de fichier et des pages. Une erreur ? Ouvre une *issue*.
+
+Ajouter une question, c'est ajouter quelques lignes dans `cours/<cours>.txt` :
+
+```text
+# ident | Nom de la notion
+une: L'idée en une phrase.
+casse: Le cas où elle ne marche plus.
+ref: Cours 3, p. 12-18
+
+? Une question à choix. Le premier signe dit si l'option est juste.
++ la bonne réponse
+- une mauvaise réponse
+- une autre
+> L'explication, montrée après la réponse. Formules en $\LaTeX$, code entre `accents graves`.
+
+? Une réponse en nombre.
+= 0,125 ; tol=0.02 ; u=flop/octet
+
+! V Une affirmation vraie.
+! F Une affirmation fausse.
+
+% nomDuGenerateur
+```
+
+Les autres formes :
+
+| Forme | Écriture |
+|---|---|
+| Plusieurs bonnes réponses | plusieurs lignes `+` |
+| Texte court | `~ réponse \| autre réponse acceptée` |
+| Remettre dans l'ordre | `1) …`, `2) …`, dans le bon ordre |
+| Associer | `& gauche => droite` |
+| Trouver la ligne fautive | `\| ligne de code` et `\|> ligne fautive` |
+| Réciter | `* point à retrouver` |
+
+Les missions sont dans `cours/missions.txt`, les anecdotes des coffres dans `cours/eclats.txt`, et les exercices calculés dans `js/gen/`.
+
+## Le code
+
+HTML, CSS et JavaScript, sans outil de construction. Pour l'essayer chez soi :
+
+```bash
+python3 -m http.server 8000
+```
+
+Les tests demandent Node 20 ou plus :
+
+```bash
+npm test
+```
+
+Ils vérifient la forme de chaque question et de chaque formule, tirent des centaines de variantes de chaque générateur et simulent trois joueurs pendant 60 jours.
+
+Après toute modification, relancer `npm run version` : il met à jour `sw.js`, qui garde le site hors ligne.
+
+## Merci à
+
+- [KaTeX](https://katex.org) pour les formules (licence MIT, dans `lib/katex/`)
+- [IBM Plex](https://github.com/IBM/plex) pour les caractères (licence OFL, dans `polices/`)
+- [keybr](https://www.keybr.com) pour l'idée des petites tâches qui s'adaptent

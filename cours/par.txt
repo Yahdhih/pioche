@@ -1,0 +1,520 @@
+@@ par | PAR | Parallélisme | OpenMP et MPI
+
+# lois | Jusqu'où peut-on accélérer ?
+une: Amdahl : la partie séquentielle borne l'accélération. Gustafson : si le problème grandit avec la machine, la borne recule.
+casse: Attendre un autre processus, c'est du temps séquentiel déguisé : une synchronisation compte dans la partie d'Amdahl.
+ref: PP-C3, p. 24-27
+
+% amdahl
+
+% amdahl
+
+% gustafson
+
+? 90 % du temps est parallélisé. Quelle est l'accélération maximale, avec une infinité de cœurs ?
+= 10
+> $1/(1 - 0{,}9)$ (p. 24).
+
+? Associe chaque étude à son protocole.
+& scalabilité forte => taille totale fixe, plus de processus
+& scalabilité faible => taille fixe par processus, le total grandit
+> Parfait en fort : temps divisé par 2. Parfait en faible : temps constant (p. 27).
+
+% karpFlatt
+
+? Au tableau : énonce la loi d'Amdahl et sa limite.
+* $S(p) = \dfrac{1}{s + (1-s)/p}$, avec $s$ la part séquentielle.
+* Quand $p \to \infty$ : $S \to 1/s$.
+* Exemple : $s = 5\,\%$ donne au plus 20, même avec un million de cœurs.
+
+? Un programme dure 100 s, dont 20 s impossibles à paralléliser. Combien de secondes sur 8 cœurs ?
+= 30 ; u=s
+> $20 + 80/8$. Même avec une infinité de cœurs : 20 s.
+
+? Pourquoi une attente entre processus compte-t-elle comme du séquentiel ?
++ pendant ce temps, un seul travaille
+- le système arrête tout le nœud
+- elle utilise le réseau
+- elle est plus longue que le calcul
+> C'est la définition même du séquentiel (p. 26).
+
+? Scalabilité faible parfaite : tu passes de 1 à 64 processus. Que fait le temps ?
++ il ne bouge pas
+- il est divisé par 64
+- il double
+- il est multiplié par 64
+> Chacun garde la même charge, et le problème total grandit (p. 27).
+
+# envoi | Send et Recv
+une: Un message = une adresse, un nombre d'éléments, un type, un rang, une étiquette, un communicateur ; il faut le même couple étiquette/communicateur des deux côtés.
+casse: `count` se donne en nombre d'éléments, pas en octets ; à la réception, c'est un *maximum*.
+ref: PP-C1, p. 74-86
+
+? Ce code se bloque parfois, pas toujours. Pourquoi ?
+```c
+MPI_Send(a, n, MPI_INT, autre, 0, comm);
+MPI_Recv(b, n, MPI_INT, autre, 0, comm, &st);
+```
++ chacun envoie d'abord : ça passe tant que MPI met les petits messages en tampon
+- les étiquettes sont fausses
+- il manque `MPI_Barrier`
+- `n` est trop petit
+> Petit message : protocole *eager*, tampon. Gros message : *rendez-vous*, donc interblocage.
+
+? Associe chaque protocole à sa situation.
+& eager => petit message, copié dans un tampon du récepteur
+& rendez-vous => gros message, on attend que le récepteur soit prêt
+> D'où la marche dans la courbe de latence quand la taille dépasse le seuil (p. 87 et suivantes).
+
+? `MPI_Send` est revenu. Que sais-tu de façon certaine ?
++ je peux réutiliser mon tampon
+- le message est arrivé
+- le récepteur a appelé `MPI_Recv`
+- le message est parti sur le réseau
+> C'est la définition d'un appel bloquant. `MPI_Ssend`, lui, garantit que la réception a commencé (p. 78).
+
+? Tu reçois avec `MPI_ANY_SOURCE`. Comment connaître l'expéditeur ?
++ `status.MPI_SOURCE`
+- `MPI_Comm_rank`
+- `status.MPI_ERROR`
+- c'est impossible
+> Et `MPI_Get_count` donne la taille réelle (p. 84).
+
+? Tu as reçu un message de taille inconnue, avec un `count` trop grand. Quelle fonction donne le nombre réel d'éléments ?
++ `MPI_Get_count`
+- `MPI_Comm_size`
+- `MPI_Type_size`
+- `MPI_Wtime`
+> Pour connaître la taille *avant* de recevoir : `MPI_Probe`.
+
+# nonbloquant | Communications non bloquantes
+une: `MPI_Isend`/`MPI_Irecv` démarrent, `MPI_Wait` termine : entre les deux, on calcule et on ne touche pas au tampon.
+casse: Modifier le tampon entre `MPI_Isend` et `MPI_Wait` est interdit : le message peut partir après ta modification.
+ref: PP-C3, p. 37-49
+
+? Trouve la ligne interdite.
+| MPI_Isend(buf, n, MPI_INT, 1, 0, comm, &req);
+| calcul_sur_autre_chose();
+|> buf[0] = 42;
+| MPI_Wait(&req, &st);
+> Le tampon appartient à MPI jusqu'au `Wait` (p. 39-42).
+
+? Que vaut `req` après un `MPI_Wait` réussi ?
++ `MPI_REQUEST_NULL`
+- le rang de l'expéditeur
+- 0
+- elle ne change pas
+> (p. 41)
+
+? Remets un échange de halos efficace dans l'ordre.
+1) MPI_Irecv des halos
+2) MPI_Isend des bords
+3) calculer l'intérieur du domaine
+4) MPI_Waitall
+5) calculer les bords
+> On poste les réceptions d'abord et on recouvre les communications par du calcul.
+
+? Quelle différence entre `MPI_Wait` et `MPI_Test` ?
++ `Wait` bloque jusqu'à la fin, `Test` répond tout de suite par vrai ou faux
+- `Test` est plus précis
+- `Wait` ne marche qu'avec `Isend`
+- aucune
+> (p. 41-44)
+
+? $\mathrm{MPI\_Send} \approx$ …
++ `MPI_Isend` + `MPI_Wait`
+- `MPI_Bcast`
+- `MPI_Put`
+- `MPI_Irecv` + `MPI_Test`
+> (p. 41)
+
+# collectives | Les opérations collectives
+une: Tous les processus du communicateur appellent la même fonction, dans le même ordre : diffuser, distribuer, rassembler, réduire.
+casse: Un `if (rank == 0) MPI_Bcast(...)` bloque tout : les autres doivent appeler aussi.
+ref: PP-C2, p. 3-46
+
+? Associe chaque collective à son effet.
+& Bcast => un vers tous, la même donnée
+& Scatter => un vers tous, un morceau chacun
+& Gather => tous vers un, bout à bout
+& Reduce => tous vers un, combinés par une opération
+& Allgather => tous vers tous, bout à bout
+> Le préfixe `All` veut dire : tout le monde a le résultat.
+
+% collectiveQuelle
+
+% collectiveQuelle
+
+? Chaque processus calcule une norme locale au carré. Quelle collective donne la norme globale à tous ?
++ `MPI_Allreduce` avec `MPI_SUM`
+- `MPI_Reduce` avec `MPI_MAX`
+- `MPI_Gather`
+- `MPI_Alltoall`
+> C'est l'appel qui limite HPCG à grande échelle : un produit scalaire = une synchronisation de tous.
+
+? Quelle collective correspond à une transposition de matrice distribuée ?
++ `MPI_Alltoall`
+- `MPI_Bcast`
+- `MPI_Scan`
+- `MPI_Gather`
+> Chacun envoie un morceau différent à chacun (p. 31).
+
+? `MPI_Scan` avec `MPI_SUM`, chaque rang apporte 1. Que reçoit le rang 3 ?
+= 4
+> Réduction partielle : la somme des rangs 0 à 3 inclus (p. 43).
+
+! F Une collective autre que `MPI_Barrier` garantit que tous les processus en sortent en même temps.
+> Elle ne garantit que ses propres données. On ne doit pas s'en servir comme barrière.
+
+# diffusion | Comment marche un Bcast
+une: Linéaire : $p - 1$ étapes. En arbre : $\lceil\log_2 p\rceil$ étapes, car à chaque étape le nombre de ceux qui savent double.
+casse: Deux arbres de même profondeur ne se valent pas : l'un traverse le réseau une fois, l'autre huit fois en même temps.
+ref: PP-C3, p. 28-36
+
+% arbreDiffusion
+
+% arbreDiffusion
+
+? 16 processus sur 2 nœuds. Quel arbre binaire faut-il préférer ?
++ celui qui traverse le réseau à la *première* étape : un seul message entre nœuds
+- celui qui traverse à la dernière étape : 8 messages en même temps
+- ils sont équivalents
+- l'algorithme linéaire
+> Même nombre d'étapes, mais 1 communication sur le réseau contre 8 (p. 32-35).
+
+? Pour un très gros message, quel schéma bat l'arbre binaire ?
++ découper le message : *scatter* puis *allgather*
+- l'envoi linéaire
+- un seul processus qui relit le fichier
+- aucun
+> L'arbre envoie tout le message à chaque étape ; le découpage occupe tous les liens. MPI change d'algorithme selon la taille (p. 36).
+
+? Diffusion *linéaire* depuis la racine sur 64 processus : combien d'étapes ?
+= 63
+> La racine envoie à chacun, l'un après l'autre (p. 29). En arbre : 6.
+
+? Qui choisit l'algorithme derrière `MPI_Bcast` ?
++ la bibliothèque MPI, selon la taille du message et le nombre de processus
+- le compilateur
+- personne : c'est toujours l'arbre binaire
+- le système d'exploitation
+> On peut le forcer par une option de lancement ou une variable d'environnement (p. 36).
+
+! F Dans une diffusion en arbre, la racine envoie elle-même le message à tous les autres.
+> Elle n'envoie qu'une fois par étape ; ceux qui ont déjà le message le relaient (p. 30).
+
+# anneau | Un petit changement, un grand effet
+une: Faire passer un jeton de rang en rang prend $P$ étapes ; alterner pairs et impairs n'en prend que 2.
+casse: Un code juste peut être totalement séquentiel : la dépendance entre messages compte autant que leur nombre.
+ref: PP-C8, p. 3-18
+
+? Chaque rang fait `Recv` puis `Ssend`, sauf le rang 0 qui commence par `Ssend`. Combien d'étapes pour $P$ processus ?
++ $P$ : chacun attend le précédent
+- 1
+- 2
+- $\log_2 P$
+> Une chaîne de dépendances : un seul message à la fois (p. 3-10).
+
+? Et si les rangs pairs envoient d'abord et les impairs reçoivent d'abord, avec $P$ pair ?
++ 2 étapes, même pour 10 000 processus
+- $P/2$ étapes
+- $\log_2 P$ étapes
+- un interblocage
+> Même nombre de messages, mais presque tous en parallèle (p. 12-16). Avec $P$ impair, il en faut 3 : le dernier rang et le rang 0, voisins, sont tous deux pairs.
+
+? Pourquoi le cours utilise-t-il `MPI_Ssend` et pas `MPI_Send` dans cet exemple ?
++ `Ssend` attend la réception : on voit la vraie dépendance, sans tampon
+- il est plus rapide
+- il évite les étiquettes
+- il est obligatoire en anneau
+> Un `Send` *eager* cacherait le problème pour de petits messages.
+
+? L'envoi d'un message prend 2 µs. Combien de temps dure l'anneau *en chaîne* sur 128 processus ?
+= 256 ; u=µs
+> $128 \times 2$. La version alternée : 4 µs.
+
+? Tous les rangs font d'abord `MPI_Ssend` vers la droite, puis `MPI_Recv`. Que se passe-t-il ?
++ un interblocage : chacun attend que son voisin reçoive
+- tout passe en une étape
+- le rang 0 reçoit tout
+- MPI remet les appels dans le bon ordre
+> Personne n'arrive jamais à son `Recv`.
+
+? Quel appel unique évite ce piège, sans se soucier de pair ou impair ?
++ `MPI_Sendrecv`
+- `MPI_Barrier`
+- `MPI_Bcast`
+- `MPI_Wait`
+> Il envoie et reçoit en même temps.
+
+# decomposition | Découper un domaine
+une: On donne un morceau du maillage à chaque processus et on échange les cellules fantômes du bord : le calcul croît avec le volume, la communication avec la surface.
+casse: Découper en bandes est simple, mais à grand $P$ les bords ne rétrécissent plus.
+ref: PP-C8, p. 20-39
+
+% halo
+
+? En 2D, $N \times N$ points et $P$ processus. Combien de points envoie un processus intérieur, en blocs carrés ?
++ $4N/\sqrt P$
+- $2N$
+- $N^2/P$
+- $4N$
+> En bandes : $2N$, quel que soit $P$.
+
+? En C, quel bord peut-on envoyer sans type dérivé ?
++ une ligne : ses éléments sont contigus
+- une colonne
+- les deux
+- aucun
+> Pour une colonne : `MPI_Type_vector`.
+
+? Et sur un maillage non structuré ?
++ un partitionneur de graphe comme METIS ou Scotch
+- toujours des bandes
+- un découpage au hasard
+- un seul processus
+> Il équilibre les tailles et minimise les arêtes coupées (p. 39).
+
+? Tableau C de 100 × 100, coupé en 4 bandes de lignes, stencil à 5 points. Combien de nombres envoie une bande *intérieure* à chaque échange ?
+= 200
+> Deux bords de 100 éléments contigus, donc deux messages.
+
+? Qu'est-ce qu'une cellule fantôme ?
++ la copie locale d'une valeur calculée par le voisin
+- une cellule vide du maillage
+- une cellule que personne ne lit
+- une erreur d'arrondi sur le bord
+> On la rafraîchit avant chaque itération (p. 20).
+
+? De quoi dépend le coût des échanges, selon le cours ?
++ du nombre de messages
++ de la taille des messages
++ du total des octets échangés
+- du nombre de fichiers ouverts
+> D'où l'intérêt d'envoyer une ligne entière d'un coup (p. 36).
+
+# types | Types dérivés et communicateurs
+une: `MPI_Type_vector` décrit des blocs espacés ; `MPI_Comm_split` découpe un communicateur par couleur.
+casse: Un type dérivé doit être validé par `MPI_Type_commit` avant tout envoi.
+ref: PP-C4, p. 5-48
+
+? Matrice C de 100 lignes × 50 colonnes. Quel type décrit une colonne ?
++ `MPI_Type_vector(100, 1, 50, …)`
+- `MPI_Type_vector(50, 1, 100, …)`
+- `MPI_Type_contiguous(100, …)`
+- `MPI_Type_vector(1, 100, 50, …)`
+> 100 blocs d'un élément, espacés d'une ligne entière : 50 éléments (p. 24-30).
+
+% commSplit
+
+? À quoi sert `MPI_Comm_dup` dans une bibliothèque ?
++ à isoler ses messages de ceux du programme
+- à doubler la vitesse
+- à créer de nouveaux processus
+- à sauvegarder les données
+> Un autre contexte : une étiquette 0 de la bibliothèque ne peut pas être reçue par l'application (p. 8).
+
+! F Un processus a le même rang dans tous les communicateurs.
+> Le rang n'a de sens que dans un communicateur donné (p. 7).
+
+? `MPI_Type_vector(3, 4, 5, MPI_DOUBLE, &t)` : combien de `double` envoie un élément de ce type ?
+= 12
+> Trois blocs de quatre. Le pas de 5 laisse un trou d'un élément entre deux blocs (p. 25-30).
+
+? Le même type : du premier au dernier `double` envoyé, trous compris, combien de cases parcourt-on ?
+= 14
+> $2 \times 5 + 4$ : deux pas complets, puis le dernier bloc.
+
+? Des blocs de longueurs différentes, à des positions irrégulières. Quel constructeur ?
++ `MPI_Type_indexed`
+- `MPI_Type_contiguous`
+- `MPI_Type_vector`
+- `MPI_Comm_split`
+> On lui donne deux tableaux : longueurs et positions (p. 33).
+
+# rma | Communications unilatérales
+une: On ouvre une fenêtre sur une partie de sa mémoire ; les autres y lisent (`MPI_Get`) ou y écrivent (`MPI_Put`) sans que la cible n'appelle rien.
+casse: Lire une donnée avant la fin de l'époque ne garantit rien : `MPI_Get` ne fait que lancer la lecture.
+ref: PP-C6, p. 3-112
+
+? Que fait vraiment gagner RDMA ?
++ la carte réseau écrit directement en mémoire, sans copie dans le noyau
+- la compression des messages
+- un réseau plus long
+- moins de processus
+> (p. 15-17)
+
+? Associe chaque synchronisation à son type.
+& MPI_Win_fence => active et collective
+& Post / Start / Complete / Wait => active, entre paires
+& MPI_Win_lock / unlock => passive
+> Active : la cible participe. Passive : elle ne fait rien.
+
+? Trouve la ligne qui utilise la donnée trop tôt.
+| MPI_Win_fence(0, win);
+| MPI_Get(&x, 1, MPI_INT, 1, 0, 1, MPI_INT, win);
+|> printf("%d\n", x);
+| MPI_Win_fence(0, win);
+> `x` n'est sûr qu'après le second `fence`, qui ferme l'époque.
+
+? Une fenêtre MPI, c'est…
++ une zone de mémoire que les autres rangs peuvent lire et écrire
+- un tampon caché de `MPI_Send`
+- une connexion entre deux nœuds
+- une copie de toute la mémoire
+> On ne montre que ce qu'on veut bien exposer (p. 25).
+
+? Associe chaque appel à son effet.
+& `MPI_Get` => lire chez l'autre
+& `MPI_Put` => écrire chez l'autre
+& `MPI_Accumulate` => combiner avec la valeur de l'autre
+& `MPI_Compare_and_swap` => remplacer si la valeur est celle qu'on attend
+> (p. 35-83)
+
+? Tous les rangs incrémentent un même compteur distant. Quel appel ?
++ `MPI_Fetch_and_op`
+- `MPI_Get`, puis `MPI_Put`
+- `MPI_Bcast`
+- `MPI_Win_fence`
+> Entre un `Get` et un `Put`, un autre rang peut passer : un incrément se perd (p. 79).
+
+? Côté cible, que fait `MPI_Win_wait` ?
++ elle attend que toutes les origines aient appelé `MPI_Win_complete`
+- elle ouvre la fenêtre
+- elle lit les données
+- elle libère la fenêtre
+> Elle ferme l'époque ouverte par `MPI_Win_post` (p. 99-100).
+
+# entrees | Écrire un fichier à plusieurs
+une: Un fichier par processus, un seul écrivain, ou un fichier partagé avec une *vue* par processus : seul le dernier passe à l'échelle et reste lisible.
+casse: 10 000 processus qui créent 10 000 fichiers écrasent le serveur de métadonnées.
+ref: PP-C7, p. 5-60
+
+? Qu'est-ce qu'une vue MPI-IO ?
++ la partie du fichier que ce processus voit : déplacement, type élémentaire, type de fichier
+- un aperçu graphique
+- une copie du fichier
+- un droit d'accès
+> `MPI_File_set_view` (p. 29-48).
+
+? Quelle différence entre `MPI_File_write_at` et `MPI_File_write_at_all` ?
++ la seconde est collective : MPI regroupe les petits accès
+- la première est plus rapide
+- la seconde n'écrit que sur le rang 0
+- aucune
+> Regrouper transforme des milliers de petites écritures en quelques grosses.
+
+? Quel est le défaut du schéma « tout envoyer au rang 0 qui écrit » ?
++ le rang 0 devient le goulot, en mémoire et en débit
+- le fichier est illisible
+- il faut trop de fichiers
+- MPI l'interdit
+> Un seul fichier facile à relire, mais aucun parallélisme (p. 15-17).
+
+? Associe chaque schéma à son défaut.
+& un seul processus écrit pour tous => il devient le goulot
+& un fichier par processus => des milliers de fichiers, durs à relire
+& tous dans le même fichier => deux processus peuvent viser la même adresse
+> Les vues MPI-IO règlent le troisième (p. 15-29).
+
+? Pourquoi une grande simulation écrit-elle des points de reprise ?
++ une panne peut arriver avant la fin du calcul
+- pour aller plus vite
+- pour vider la mémoire
+- MPI l'exige
+> Sur les plus grosses machines, le temps moyen entre deux pannes est plus court que certains calculs (p. 5).
+
+? Vue : déplacement de 8 octets, etype `MPI_INT` (4 octets), motif « 1 entier visible, 2 cachés ». À quel octet du fichier commence le 3e entier visible ?
+= 32
+> $8 + 2 \times 12$ : le motif mesure 3 entiers et se répète (p. 40).
+
+? Un *etype*, c'est…
++ l'unité de base du fichier : les positions se comptent en etypes
+- le nom du fichier
+- le type du processus qui écrit
+- le nombre d'octets avant la vue
+> Neuf `double` ou dix-huit `float` : le même fichier, vu autrement (p. 30-33).
+
+# topologies | Le réseau du supercalculateur
+une: Un réseau se juge sur la distance moyenne entre deux nœuds et sur la bande passante de bissection.
+casse: Deux nœuds « voisins » pour toi peuvent être loin sur le réseau : le placement des rangs compte.
+ref: PP-C8, p. 47-85
+
+? Qu'est-ce que la bande passante de bissection ?
++ le débit entre deux moitiés du réseau, coupé au pire endroit
+- le débit d'un seul lien
+- le double du débit moyen
+- le débit de la mémoire
+> C'est elle qui limite un `Alltoall` (p. 48).
+
+% bissection
+
+? Quelle machine utilise un tore (Tofu-D) ?
++ Fugaku
+- Frontier
+- El Capitan
+- LUMI
+> Les machines HPE Cray utilisent un réseau *dragonfly* (p. 56).
+
+? Associe chaque réseau de $n$ nœuds à sa bande passante de bissection.
+& arbre simple => 1
+& anneau => 2
+& tore 2D => $2\sqrt n$
+& hypercube => $n/2$
+> Compte les liens coupés quand on sépare le réseau en deux (p. 51-59).
+
+? Quel défaut de l'arbre simple le *fat-tree* corrige-t-il ?
++ la racine sature : tout le trafic lointain y passe
+- les feuilles sont trop nombreuses
+- les liens sont trop courts
+- il faut un nombre impair de nœuds
+> Il ajoute des liens à mesure qu'on monte (p. 60-62).
+
+? Combien de liens traverse-t-on en moyenne dans un réseau *dragonfly*, d'après le cours ?
++ environ 3, quelle que soit la taille
+- environ $\sqrt n$
+- environ $n/4$
+- environ $\log_2 n$
+> Des groupes tout connectés, eux-mêmes tout connectés (p. 64).
+
+# openmp | OpenMP, les pièges
+une: Une région parallèle, des threads qui partagent la mémoire, et une question à poser pour chaque variable : partagée ou privée ?
+casse: `private(x)` donne une copie *non initialisée* ; pour garder la valeur d'avant, il faut `firstprivate`.
+ref: Cours OpenMP ; norme OpenMP
+
+? Associe chaque clause à son effet.
+& private => copie non initialisée
+& firstprivate => copie initialisée avec la valeur d'avant
+& lastprivate => la valeur du dernier tour ressort
+& reduction => copie par thread, combinées à la fin
+> Et `default(none)` oblige à tout déclarer : la meilleure habitude.
+
+? `critical`, `atomic` ou `reduction` pour une somme dans une boucle ?
++ `reduction`
+- `critical`
+- `atomic`
+- aucun n'est correct
+> Les deux autres sont justes mais lents : une synchronisation à chaque tour.
+
+? Deux threads incrémentent `c[0]` et `c[1]` : résultat juste mais lent. Pourquoi ?
++ faux partage : les deux cases sont sur la même ligne de cache
+- course de données
+- trop peu de threads
+- `c` est privé
+> On espace les compteurs de 64 octets, ou on utilise une variable locale.
+
+% ompStatic
+
+? Une boucle `omp for` se termine par une barrière. Comment l'enlever ?
++ `nowait`
+- `nobarrier`
+- `ordered`
+- `single`
+> Utile si la suite ne dépend pas de cette boucle.
+
+? Quel est le rôle de `#pragma omp single` dans une région avec des tâches ?
++ un seul thread crée les tâches, tous les exécutent
+- une seule tâche est créée
+- le code n'est exécuté qu'une fois par nœud
+- interdire les tâches
+> Le motif classique : `parallel` → `single` → `task`.

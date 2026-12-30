@@ -1,0 +1,637 @@
+@@ ism | ISM | Simulation moléculaire | Des atomes, des forces, des moyennes
+
+# experience | Une expérience virtuelle
+une: Simuler, c'est produire beaucoup de configurations réalistes d'un système d'atomes, puis moyenner, comme on ferait au laboratoire.
+casse: Un résultat faux a deux causes possibles : un mauvais potentiel, ou un échantillon trop petit. Il faut savoir laquelle.
+ref: ISM1, p. 4-7
+
+? Quels sont les deux facteurs de qualité d'une simulation ?
++ la qualité du potentiel
++ la qualité statistique de l'échantillon
+- la taille de l'écran
+- le langage utilisé
+> L'un dit si on simule la bonne physique, l'autre si on l'a assez observée (p. 6-7).
+
+? L'échantillonnage est supposé parfait, et le résultat s'écarte quand même de l'expérience. D'où vient l'écart ?
++ du potentiel $U$
+- du nombre de cœurs
+- du générateur aléatoire
+- de la visualisation
+> Si toutes les configurations sont bien visitées, seul le modèle d'énergie peut être en cause (p. 26).
+
+? Cherche-t-on à calculer la trajectoire exacte de chaque atome ?
++ non : on veut des distributions réalistes
+- oui, comme en astrophysique
+- oui, mais seulement au début
+- cela dépend du nombre de cœurs
+> Le système est chaotique : deux trajectoires voisines se séparent vite. Les moyennes, elles, sont stables (p. 21).
+
+? Combien vaut 1 ångström ?
++ $10^{-10}$ m
+- $10^{-9}$ m
+- $10^{-12}$ m
+- $10^{-8}$ m
+> L'ordre de grandeur d'une liaison chimique (p. 5).
+
+? Une protéine se simule typiquement pendant…
++ des nanosecondes à des microsecondes
+- des secondes
+- des heures
+- des années
+> Avec un pas de 1 fs, une microseconde demande déjà un milliard de pas. La machine Anton vise la milliseconde (p. 18).
+
+# boltzmann | La loi de Boltzmann
+une: $p(C) \propto e^{-U(C)/k_BT}$ : une configuration est d'autant plus rare que son énergie dépasse $k_BT$.
+casse: La probabilité d'un *état* dépend aussi du nombre de configurations qui le composent, pas seulement de l'énergie.
+ref: ISM1, p. 5 et 20-22
+
+% boltzmannRapport
+
+% boltzmannRapport
+
+? Que devient la distribution quand $T$ augmente ?
++ elle s'aplatit : les états d'énergie élevée deviennent moins rares
+- elle se concentre sur le minimum
+- elle ne change pas
+- elle s'inverse
+> $\Delta U / k_BT$ diminue.
+
+? De quoi dépend l'énergie potentielle $U$ dans ce cours ?
++ des positions seulement
+- des vitesses seulement
+- des positions et des vitesses
+- du pas de temps
+> Les vitesses n'entrent que dans l'énergie cinétique $K$ : elles se factorisent dans $Z$ (p. 20-22).
+
+? À quoi sert la fonction de partition $Z$ ?
++ à normaliser : la somme des probabilités vaut 1
+- à calculer les forces
+- à fixer la température
+- à compter les processeurs
+> On ne sait presque jamais la calculer. Metropolis s'en passe : il n'utilise que des rapports.
+
+? Quel est le but d'une simulation moléculaire, selon le cours ?
++ obtenir des distributions réalistes, pour calculer des moyennes
+- suivre la trajectoire exacte de chaque atome
+- trouver une fois pour toutes la structure d'énergie minimale
+- remplacer toutes les expériences
+> À l'inverse de l'astrophysique, la trajectoire exacte n'intéresse personne (ISM1, p. 21).
+
+? Pourquoi les vitesses sortent-elles du calcul de $Z$ ?
++ elles sont indépendantes des positions : leur intégrale n'est qu'un préfacteur
+- elles sont nulles à l'équilibre
+- elles sont trop petites pour compter
+- elles valent toutes la même chose
+> Il ne reste que l'intégrale sur les positions, avec $e^{-U/k_BT}$ (ISM1, p. 22).
+
+? L'état A a l'énergie la plus basse. L'état B a mille fois plus de configurations. Lequel domine ?
++ ça dépend de $T$ : à haute température, le nombre l'emporte
+- toujours A
+- toujours B
+- toujours à égalité
+> C'est la lutte entre énergie et entropie, résumée par l'énergie libre.
+
+# entropie | Entropie et énergie libre
+une: $F = U - TS$ : à température fixée, un système minimise $F$, un compromis entre énergie basse et nombre de configurations.
+casse: Le minimum d'énergie n'est pas forcément l'état le plus probable.
+ref: ISM1, p. 23-25 et 29-30
+
+? Énergie potentielle constante, $N$ particules dans un volume $V$. Que vaut l'entropie, à une constante près ?
++ $N k_B \ln V$
+- $k_B \ln N$
+- $N k_B V$
+- $k_B T \ln V$
+> $\Omega \sim V^N$ et $S = k_B \ln \Omega$ (p. 24).
+
+% entropieVolume
+
+? Autour d'un ion, la probabilité de trouver une particule à la distance $r$ contient un facteur $4\pi r^2$. Quelle conséquence ?
++ elle tend vers 0 quand $r \to 0$, même si l'énergie y est basse
+- elle est maximale en $r = 0$
+- elle ne dépend pas de $r$
+- elle diverge
+> Une coquille minuscule contient très peu de place (p. 29).
+
+? Ce terme entropique $2 k_BT \ln r$ pousse la particule…
++ vers l'extérieur
+- vers l'intérieur
+- nulle part
+- vers le minimum d'énergie
+> Plus de place loin que près (p. 30).
+
+? Deux minima : A profond et étroit, B moins profond et large. Lequel l'emporte à haute température ?
++ B, par entropie
+- A, toujours
+- aucun
+- ils sont équiprobables
+> À basse température, l'énergie gagne ; à haute température, la largeur (p. 25).
+
+# mc | Monte Carlo et Metropolis
+une: On propose un petit déplacement ; s'il fait baisser l'énergie on accepte, sinon on accepte avec la probabilité $e^{-\Delta U/k_BT}$.
+casse: Un déplacement refusé compte quand même : l'ancienne configuration est comptée une fois de plus dans la moyenne.
+ref: ISM1, p. 28
+
+% metropolis
+
+% metropolis
+
+? De quoi Monte Carlo n'a-t-il pas besoin ?
++ des forces
+- de l'énergie
+- de la température
+- d'un générateur aléatoire
+> Seules des différences d'énergie interviennent (p. 28).
+
+? Pourquoi viser environ 30 à 50 % de déplacements acceptés ?
++ trop acceptés : pas trop petits ; trop refusés : on n'avance pas
+- pour respecter l'énergie
+- pour garder $Z$ constante
+- c'est imposé par Boltzmann
+> Règle pratique : on ajuste l'amplitude du déplacement.
+
+? Que ne peut-on PAS obtenir avec Monte Carlo ?
++ un coefficient de diffusion
+- une énergie moyenne
+- une densité
+- un $g(r)$
+> Il n'y a pas de temps physique dans Monte Carlo ; la dynamique moléculaire, elle, en a un (p. 27-28).
+
+! F Quand Metropolis refuse un mouvement, on ne compte rien et on recommence.
+> Il faut recompter l'ancienne configuration, sinon la distribution est faussée.
+
+# md | Dynamique moléculaire
+une: On calcule les forces $F = -\nabla U$, on avance Newton d'environ une femtoseconde, et on recommence des millions de fois.
+casse: Un pas trop grand fait exploser l'énergie : il doit suivre la vibration la plus rapide, celle des liaisons avec H.
+ref: ISM1, p. 27
+
+% mdPas
+
+? Quel est l'ordre de grandeur d'un pas de temps ?
++ 1 fs
+- 1 ps
+- 1 ns
+- 1 µs
+> Environ un dixième de la vibration la plus rapide (p. 27).
+
+? Pourquoi fige-t-on souvent la longueur des liaisons X–H ?
++ pour supprimer la vibration la plus rapide et doubler le pas de temps
+- pour gagner de la mémoire
+- parce que l'hydrogène ne bouge pas
+- pour éviter Coulomb
+> C'est ce que font SHAKE ou LINCS (ISM2 p. 13).
+
+? Où passe presque tout le temps de calcul ?
++ dans les forces entre atomes non liés
+- dans l'intégration de Newton
+- dans l'écriture des fichiers
+- dans les liaisons
+> $O(N^2)$ sans précaution, contre $O(N)$ pour tout le reste.
+
+? Quel phénomène reste difficile en dynamique moléculaire classique ?
++ ceux qui durent plus d'une milliseconde
+- la vibration d'une liaison
+- la rotation d'une molécule d'eau
+- la diffusion d'un ion
+> $10^{12}$ pas : c'est la raison d'être de machines dédiées (p. 18 et 27).
+
+? Remets un pas de dynamique moléculaire dans l'ordre.
+1) calculer les forces à partir des positions
+2) mettre à jour les vitesses
+3) mettre à jour les positions
+4) corriger la température si besoin
+5) mesurer et recommencer
+> Avec Verlet, positions et vitesses sont décalées d'un demi-pas.
+
+# champs | Champ de force
+une: On remplace les électrons par une formule simple de l'énergie en fonction des positions : liaisons, angles, dièdres, van der Waals, Coulomb.
+casse: Un champ de force ne casse ni ne forme de liaison : pas de réaction chimique.
+ref: ISM2, p. 3-8
+
+? Pourquoi l'énergie doit-elle être continue et de dérivée continue ?
++ pour que l'énergie totale soit conservée en dynamique
+- pour que le graphe soit joli
+- pour pouvoir utiliser la DFT
+- pour économiser la mémoire
+> Un saut de force injecte ou retire de l'énergie (p. 5).
+
+? Laquelle de ces simulations un champ de force classique ne peut-il pas faire ?
++ une réaction où une liaison covalente se rompt
+- un ion qui diffuse dans l'eau
+- une petite protéine qui se replie
+- un médicament qui se loge dans le creux d'une protéine
+> Les liaisons sont fixées au départ : un ressort s'étire, il ne casse pas. Il faut une méthode quantique, ou un champ de force réactif.
+
+? Quel terme est le plus coûteux ?
++ les interactions entre atomes non liés
+- les liaisons
+- les angles
+- les dièdres
+> Toutes les paires : $O(N^2)$ sans coupure (p. 15).
+
+? Que coûte vraiment une approche quantique (ab initio) ?
++ des intégrales et une diagonalisation, avec environ 100 fonctions de base par atome
+- seulement des additions
+- autant qu'un champ de force
+- rien, c'est une table
+> D'où une centaine d'atomes au lieu de millions (p. 4).
+
+? Jusqu'à quelle part de $U$ les effets à 3 corps peuvent-ils peser ?
++ environ 20 %
+- moins de 0,1 %
+- 80 %
+- ils sont toujours nuls
+> La plupart des champs de force les négligent en restant additifs par paires (p. 6).
+
+# lies | Liaisons, angles, torsions
+une: Ressort pour la liaison, ressort pour l'angle, cosinus périodique pour la torsion : des termes locaux, en $O(N)$.
+casse: La force d'un angle divise par $\sin\theta$ : à 0° et 180°, elle explose, sauf si la dérivée du potentiel s'y annule.
+ref: ISM2, p. 8-14 et 28-33
+
+? Pourquoi le CO₂, molécule linéaire, demande-t-il une précaution pour le terme d'angle ?
++ à 180°, $\sin\theta = 0$ : la formule de la force est singulière
+- le carbone est trop léger
+- il n'a pas d'angle
+- il est polaire
+> On fait un développement limité près de 180° (p. 12 et 28-29).
+
+? À quoi sert une torsion *impropre* ?
++ à garder un groupe d'atomes plan (NO₃⁻, urée)
+- à faire tourner une liaison
+- à casser une liaison
+- à calculer la charge
+> Les quatre atomes ne se suivent pas le long d'une chaîne (p. 30-32).
+
+? Pourquoi exclut-on les atomes séparés de une ou deux liaisons des interactions non liées ?
++ leur énergie est déjà décrite par la liaison et l'angle
+- ils sont trop loin
+- ils n'ont pas de charge
+- pour respecter la symétrie
+> Le cas 1-4 (trois liaisons) est spécial : souvent réduit (p. 8).
+
+% harmonique
+
+? Combien d'atomes chaque terme met-il en jeu ?
+& élongation d'une liaison => 2
+& flexion d'un angle => 3
+& torsion => 4
+> (ISM2, p. 9-14)
+
+? Pourquoi les termes liés coûtent-ils $O(N)$ et pas $O(N^2)$ ?
++ un atome n'a que quelques liaisons, souvent quatre au plus
+- on ne les calcule qu'une fois sur dix
+- ils sont tabulés
+- on les ignore au-delà d'un rayon de coupure
+> Le travail par atome est borné, quelle que soit la taille du système (ISM2, p. 9).
+
+? Pourquoi bloque-t-on souvent les liaisons X–H dans une simulation ?
++ elles vibrent si vite qu'elles imposeraient un pas de temps très petit
+- l'hydrogène n'a pas de charge
+- pour mieux voir leur spectre de vibration
+- parce qu'elles se cassent
+> Un choix d'efficacité : on renonce à leurs vibrations (ISM2, p. 13).
+
+# lj | Lennard-Jones
+une: $U(r) = \varepsilon\left[(r^*/r)^{12} - 2 (r^*/r)^6\right]$ : très répulsif de près, faiblement attractif de loin, minimum $-\varepsilon$ en $r^*$.
+casse: Avec l'autre écriture, $4\varepsilon[(\sigma/r)^{12} - (\sigma/r)^6]$, le minimum est en $2^{1/6}\sigma$ et pas en $\sigma$ : ne mélange pas les deux.
+ref: ISM2, p. 15-17
+
+% ljEnergie
+
+? Où est le minimum de $\varepsilon\left[(r^*/r)^{12} - 2 (r^*/r)^6\right]$ ?
++ en $r = r^*$, avec $U = -\varepsilon$
+- en $r = r^*$, avec $U = 0$
+- en $r = 2 r^*$
+- à l'infini
+> Remplace $r$ par $r^*$ : $1 - 2 = -1$ (p. 15).
+
+? Pourquoi peut-on calculer $U$ et la force sans racine carrée ?
++ seules des puissances paires de $r$ apparaissent : $r^2$ suffit
+- la racine est déjà dans une table
+- on utilise la valeur absolue
+- on ne peut pas
+> `r2 = dx*dx + dy*dy + dz*dz`, puis `s2 = rstar2/r2`, `s6 = s2*s2*s2`. Une racine coûte bien plus qu'une multiplication (p. 17).
+
+? D'où vient physiquement le terme en $r^{-6}$ ?
++ des forces de dispersion (van der Waals)
+- de la répulsion des noyaux
+- des charges
+- des liaisons hydrogène
+> La puissance 12, elle, est choisie par commodité : c'est le carré de la puissance 6 (p. 15).
+
+? Trouve la ligne fausse dans ce calcul de force.
+| for i in range(N):
+|   for j in range(i+1, N):
+|     f = force(x[i], x[j])
+|     F[i] += f
+|>     F[j] += f
+> Troisième loi de Newton : `F[j] -= f`. Test simple du TP : la somme des forces doit être nulle (p. 34-35).
+
+# coulomb | Coulomb et charges partielles
+une: Chaque atome porte une charge partielle fixe ; l'interaction décroît en $1/r$, si lentement qu'on ne peut pas la couper.
+casse: Une charge fixe vaut pour un seul environnement : l'eau n'a pas le même dipôle en gaz et en liquide.
+ref: ISM2, p. 18-21
+
+? Dipôle de l'eau : 1,85 D dans le gaz. Dans le liquide ?
++ entre 2,5 et 3,0 D
+- 1,85 D aussi
+- 0,5 D
+- 10 D
+> Les voisines polarisent la molécule (p. 19).
+
+? Pourquoi les charges fixes décrivent-elles mal une interface eau/air ?
++ une molécule de surface n'a pas le même environnement qu'au cœur du liquide
+- l'air est chargé
+- il n'y a plus d'eau
+- les charges s'annulent
+> Un seul jeu de charges ne peut pas convenir des deux côtés (p. 20).
+
+? Pourquoi un rayon de coupure est-il acceptable pour Lennard-Jones mais pas pour Coulomb ?
++ $1/r^6$ décroît plus vite que le nombre de voisins n'augmente, pas $1/r$
+- Coulomb est nul au-delà de 10 Å
+- Lennard-Jones est plus cher
+- les charges sont trop petites
+> Le nombre de voisins croît en $r^2$ : il faut décroître plus vite que $1/r^3$ (p. 18 ; ISM3 p. 16-19).
+
+? Comment choisit-on les charges partielles, en général ?
++ pour reproduire le moment dipolaire de la molécule
+- en comptant les électrons de chaque atome
+- au hasard, puis on corrige
+- elles valent toujours +1 ou −1
+> D'où le problème : ce dipôle change avec l'environnement (ISM2, p. 19).
+
+? Modèle d'eau à trois charges : l'oxygène porte −0,80 e. Que porte chaque hydrogène ?
+= 0.4 ; tol=0.01 ; u=e
+> La molécule est neutre : $0{,}80 / 2$ (ISM2, p. 19).
+
+! F Dans un champ de force classique, les charges partielles changent à chaque pas de temps.
+> Elles sont fixes pendant toute la simulation (ISM2, p. 18).
+
+? Que fait-on, en général, pour deux atomes séparés par trois liaisons ?
++ on atténue leurs termes de Lennard-Jones et de Coulomb
+- on les ignore toujours
+- on les compte deux fois
+- on ajoute une liaison entre eux
+> La torsion décrit déjà une partie de leur interaction (ISM2, p. 18).
+
+# polarisable | Modèles polarisables
+une: Les charges ou les dipôles s'adaptent à l'environnement : charges fluctuantes, oscillateurs de Drude ou dipôles induits.
+casse: Les dipôles induits dépendent les uns des autres : il faut itérer à chaque pas de temps.
+ref: ISM2, p. 21-25
+
+? Associe chaque famille à son prix.
+& charges fluctuantes => bases physiques fragiles
+& oscillateurs de Drude => pas de temps réduit
+& dipôles induits => code à reprendre, résolution itérative
+> Aucune n'est gratuite (p. 21-22).
+
+? Pourquoi résout-on les dipôles induits par itérations ?
++ chaque dipôle dépend du champ créé par tous les autres
+- pour réduire la mémoire
+- parce que $N$ est inconnu
+- pour éviter Coulomb
+> C'est un système linéaire de taille $3N$ (p. 22).
+
+? Que veut dire « transférable » pour un champ de force ?
++ des paramètres ajustés sur de petites molécules restent valables dans d'autres systèmes
+- on peut le copier d'un ordinateur à l'autre
+- il est libre de droits
+- il passe du CPU au GPU
+> C'est ce qu'on espère, et ce qu'il faut vérifier (p. 25).
+
+? Un oscillateur de Drude, c'est…
++ une charge mobile attachée à l'atome par un ressort
+- un dipôle fixe
+- une charge qui saute d'un atome à l'autre
+- un thermostat
+> Le ressort laisse la charge se déplacer sous l'effet du champ (ISM2, p. 21).
+
+? Calcul direct des dipôles induits : quel coût par itération, pour $N$ atomes ?
++ $O(N^2)$
+- $O(N)$
+- $O(\log N)$
+- $O(N^3)$
+> Chaque dipôle voit toutes les charges et tous les autres dipôles (ISM2, p. 22).
+
+! V Un champ de force polarisable suit le changement de dipôle de l'eau entre liquide et vapeur.
+> C'est son grand avantage, à une interface comme dans une protéine (ISM2, p. 25).
+
+# gdr | La fonction de distribution radiale
+une: $g(r)$ dit combien de voisins on trouve à la distance $r$, comparé à une répartition uniforme : 1 veut dire « aucune structure ».
+casse: Il faut diviser par le volume de la coquille $4\pi r^2 dr$ : sinon la courbe monte toujours.
+ref: ISM3, p. 2-3
+
+? Dans l'eau liquide, vers quelle distance $g(r)$ rejoint-il 1 ?
++ environ 8 Å
+- environ 1 Å
+- environ 100 Å
+- jamais
+> Au-delà, les molécules ne sont plus corrélées (p. 2).
+
+? $g(r) = 3$ au premier pic. Que comprends-tu ?
++ il y a trois fois plus de voisins à cette distance que dans une répartition uniforme
+- chaque atome a 3 voisins
+- la distance est de 3 Å
+- l'énergie vaut $3k_BT$
+> Ce n'est pas un nombre de voisins : pour l'obtenir, on intègre $4\pi r^2 \rho\, g(r)$.
+
+? Quel lien entre $g(r)$ et l'énergie libre ?
++ $A(r) = -k_BT \ln g(r)$
+- $A(r) = g(r)/k_BT$
+- $A(r) = g(r)^2$
+- aucun
+> Un pic de $g$ est un creux d'énergie libre (p. 3).
+
+% gdrNorme
+
+? L'eau contient 0,033 molécule par Å³. Sans aucune structure, combien en attend-on dans une sphère de 3 Å de rayon ?
+= 3.7 ; tol=0.06
+> $\frac43\pi\,3^3 \times 0{,}033 \approx 3{,}7$.
+
+? Pourquoi $g(r) = 0$ aux toutes petites distances ?
++ les atomes se repoussent : deux noyaux ne se superposent pas
+- la densité y est infinie
+- c'est une erreur d'arrondi
+- on ne regarde jamais si près
+> Le mur répulsif de Lennard-Jones est là.
+
+? À partir d'où peut-on remplacer les voisins par une densité moyenne ?
++ dès que $g(r)$ vaut 1
+- dès le premier pic
+- dès le premier creux
+- jamais
+> Plus de corrélation, plus besoin de détail (ISM3, p. 2).
+
+# pbc | Conditions périodiques
+une: On entoure la boîte de copies d'elle-même : un atome qui sort à droite rentre à gauche, et chacun interagit avec l'image la plus proche.
+casse: Le rayon de coupure doit rester inférieur à la moitié de la boîte, sinon un atome voit deux copies du même voisin.
+ref: ISM3, p. 4-12
+
+% imageMinimale
+
+% eauBoite
+
+? Pourquoi des conditions périodiques ?
++ dans une petite boîte, presque tous les atomes seraient en surface
+- pour accélérer le calcul
+- pour simuler un cristal seulement
+- pour éviter les chocs
+> Elles suppriment les bords, pas la taille finie (p. 5).
+
+? Le simple fait de recentrer un atome dans la boîte change-t-il l'énergie ?
++ non
+- oui, elle augmente
+- oui, elle diminue
+- seulement pour les ions
+> On remplace un atome par son image : même physique (p. 10).
+
+? Quelle est la taille minimale d'une boîte d'eau si les corrélations portent à 8 Å ?
+= 16 ; u=Å
+> $L \ge 2 \times 8$ Å, soit environ 136 molécules (p. 4).
+
+? On somme explicitement sur les 27 images. Quelle condition sur $R_{cut}$ donne le cours ?
++ $R_{cut} < L$
+- $R_{cut} < L/2$
+- $R_{cut} > L$
+- aucune
+> La règle $L/2$ vaut quand on ne garde que l'image la plus proche. Avec 27 images, on est couvert jusqu'à $L$ (ISM3, p. 32).
+
+? Un long polymère dérive vers le bord de la boîte. Que fait-on ?
++ on recentre tout sur son centre de masse, puis on replie seulement l'eau
+- on replie ses atomes un par un
+- on le coupe en deux
+- on arrête la simulation
+> Replier le polymère atome par atome le mettrait en morceaux (ISM3, p. 12).
+
+! F Avec des conditions périodiques, on simule vraiment un système infini.
+> On simule une petite boîte répétée : aucune fluctuation plus longue que $L$ ne peut exister.
+
+# coupure | Couper sans casser
+une: Au-delà d'un rayon $R_c$, on ignore les interactions : de $O(N^2)$ à $O(N)$, car la densité est bornée.
+casse: Une coupure brutale crée un saut d'énergie à chaque passage de la frontière : l'énergie totale dérive.
+ref: ISM2, p. 16 ; ISM3, p. 16-18
+
+? Un potentiel décroît en $1/r^n$. À quelle condition l'erreur de coupure est-elle finie ?
++ $n > 3$
+- $n > 1$
+- $n > 2$
+- toujours
+> $\int_{R_c}^\infty r^{2-n} dr$ converge seulement si $n > 3$ (p. 16).
+
+% coupurePaires
+
+? Comment évite-t-on la discontinuité à $R_c$ ?
++ avec un polynôme qui ramène doucement énergie et dérivées à zéro
+- en augmentant $T$
+- en arrondissant les positions
+- en doublant le pas de temps
+> Un polynôme de degré 5 suffit pour annuler aussi les deux premières dérivées (p. 18).
+
+? Pour Lennard-Jones, la correction au-delà de $R_c$ change-t-elle les trajectoires ?
++ non : en moyenne les forces lointaines s'annulent, c'est une constante d'énergie
+- oui, beaucoup
+- oui, elle les ralentit
+- on ne peut pas la calculer
+> Elle compte pour l'énergie et la pression, pas pour la dynamique (p. 17).
+
+? Un atome franchit $R_c$ avec une coupure brutale. Que voit-on ?
++ un saut d'énergie qu'aucune force n'a produit
+- rien du tout
+- l'atome rebondit
+- la température tombe à zéro
+> L'énergie totale n'est plus constante (ISM3, p. 18).
+
+? L'erreur de coupure varie comme $1/R_c^{\,n-3}$. Pour le terme en $1/r^6$, par combien la divise-t-on en doublant $R_c$ ?
+= 8
+> $2^{6-3}$. Mais le nombre de voisins est lui aussi multiplié par 8 (ISM3, p. 16).
+
+? Que demande-t-on au polynôme de raccord ?
++ passer de 1 à 0
++ une dérivée première nulle aux deux bouts
++ une dérivée seconde nulle aux deux bouts
+- un maximum au milieu
+> Énergie et forces restent alors continues (ISM3, p. 18).
+
+# ewald | Les sommes d'Ewald
+une: On coupe $1/r$ en deux séries qui convergent vite : une courte portée dans l'espace réel, une longue portée dans l'espace de Fourier.
+casse: Le paramètre $\alpha$ ne change pas le résultat, seulement la répartition du travail entre les deux sommes.
+ref: ISM3, p. 19-26
+
+? Associe chaque morceau à son espace.
+& partie directe (erfc) => espace réel, avec coupure
+& partie réciproque => espace de Fourier
+& correction self => énergie qu'un nuage a avec lui-même
+& correction des atomes liés => interactions à exclure
+> (p. 20-23)
+
+? Quelle est la complexité de SPME ?
++ $O(N \log N)$
+- $O(N^2)$
+- $O(N)$
+- $O(N^3)$
+> La grille est proportionnelle à $N$ et on y fait une FFT (p. 24-26).
+
+? Et celle d'Ewald sans FFT, au mieux ?
++ $O(N^{3/2})$
+- $O(N^2 \log N)$
+- $O(N)$
+- $O(\log N)$
+> En équilibrant bien les deux sommes (p. 22).
+
+? À quoi servent les B-splines dans SPME ?
++ à étaler les charges sur la grille régulière de la FFT
+- à dessiner les molécules
+- à intégrer Newton
+- à couper Lennard-Jones
+> Une FFT a besoin de points réguliers, les atomes ne le sont pas (p. 24-25).
+
+? Quelle partie de SPME passe le plus mal à l'échelle sur des milliers de nœuds ?
++ la FFT : tout le monde parle à tout le monde
+- la partie directe
+- les liaisons
+- l'intégration
+> C'est pour cela que GROMACS réserve des processus à la partie PME.
+
+# cout | Compter le coût
+une: Termes liés $O(N)$, non liés $O(N^2)$, avec coupure et listes de voisins $O(N)$, avec PME $O(N \log N)$.
+casse: Chercher les voisins dans un rayon en testant toutes les paires reste en $O(N^2)$ : il faut des cellules.
+ref: ISM2, p. 16 ; ISM3, p. 31-32
+
+% ordreCroissance
+
+? Comment trouve-t-on les voisins en $O(N)$ ?
++ en rangeant les atomes dans des cellules de côté $R_c$ : on ne regarde que 27 cellules
+- en triant tous les atomes
+- en testant toutes les paires une seule fois
+- au hasard
+> Chaque cellule contient un nombre borné d'atomes (*cell list*).
+
+? Dans le TP, on somme sur 27 images et on multiplie l'énergie par $\frac12$. Pourquoi ?
++ chaque paire est comptée deux fois, une fois depuis chaque atome
+- à cause de la température
+- pour la moitié de la boîte
+- c'est une constante physique
+> (p. 31-32)
+
+? 27, c'est le nombre de…
++ boîtes voisines en 3D, celle du centre comprise
+- molécules minimum
+- termes de Lennard-Jones
+- dimensions de l'espace des phases
+> $3^3 = 27$.
+
+? Associe chaque terme à son coût.
+& liaisons, angles, torsions => $O(N)$
+& Lennard-Jones sans coupure => $O(N^2)$
+& Coulomb par PME => $O(N \log N)$
+> La coupure et les listes de voisins ramènent Lennard-Jones à $O(N)$.
+
+? Dans un champ de force classique, quels sont les deux termes les moins chers à calculer ?
++ l'élongation des liaisons
++ la flexion des angles
+- le terme de Coulomb
+- le terme de Lennard-Jones
+> Peu d'atomes en jeu, et une seule fois par liaison ou par angle. Une question de ce genre est tombée en 2019 (ISM2, p. 33).
+
+? 1000 atomes : combien de paires distinctes ?
+= 499500 ; tol=0.002
+> $N(N-1)/2$.

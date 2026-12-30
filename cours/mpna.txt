@@ -1,0 +1,772 @@
+@@ mpna | MPNA | Méthodes numériques | Méthodes de programmation numériques avancées
+
+# octets | Les octets coûtent plus que les flops
+une: Un cœur calcule des dizaines de fois plus vite qu'il ne reçoit de données : le vrai budget d'un code numérique, ce sont les octets lus en mémoire.
+casse: Compter seulement les opérations trompe : deux codes de même nombre de flops peuvent différer d'un facteur 50.
+ref: MPNA séance 1, p. 13-15
+
+% crete
+
+? Un nœud fait 6 TFlop/s et lit 400 Go/s en mémoire. Combien de flops peut-il faire pendant qu'un seul `double` arrive ?
+= 120 ; tol=0.02
+> $6000/400 = 15$ flops par octet, soit $15 \times 8 = 120$ flops par double (p. 15).
+
+? Combien de `double` tiennent dans une ligne de cache de 64 octets ?
+= 8
+> $64 / 8 = 8$ : lire un élément en amène sept autres gratuitement.
+
+? Range ces mémoires de la plus rapide à la plus lente.
+1) cache L1 (4-5 cycles)
+2) cache L2 (12-20 cycles)
+3) cache L3 (40-80 cycles)
+4) mémoire DRAM (80-120 ns)
+> Entre L1 et DRAM, il y a un facteur d'environ 50 à 100 (p. 14).
+
+? Un cœur AVX-512 à 2 unités FMA exécute du code scalaire, sans FMA, à une opération par cycle. Quelle fraction de la crête utilise-t-il ?
++ 1/32
+- 1/2
+- 1/8
+- 1/4
+> 8 doubles par vecteur × 2 unités × 2 (FMA) = 32 flops par cycle à la crête, contre 1 ici (p. 13). Même avec deux opérations scalaires par cycle, on resterait à 1/16.
+
+% ligneCache
+
+# intensite | L'intensité arithmétique
+une: $I$ = nombre de flops / nombre d'octets échangés avec la mémoire ; c'est elle, et non la taille du problème, qui dit si un noyau peut aller vite.
+casse: L'intensité dépend de l'implémentation : la même GEMM vaut 1/32 mal écrite et $b/8$ quand elle est bloquée.
+ref: MPNA séance 1, p. 16
+
+? Quelle est l'intensité d'un produit scalaire de deux grands vecteurs de `double` ?
++ 1/8 flop par octet
+- 1/4 flop par octet
+- 2 flops par octet
+- 1/16 flop par octet
+> 2 flops (× et +) pour 16 octets lus : $2/16 = 1/8$ (p. 16).
+
+? Et celle d'AXPY, $y \leftarrow \alpha x + y$ ?
++ 1/12
+- 1/8
+- 1/4
+- 1/6
+> 2 flops pour 24 octets : lire $x$, lire $y$, écrire $y$.
+
+? Range ces noyaux par intensité croissante.
+1) AXPY (1/12)
+2) produit scalaire (1/8)
+3) SpMV en CSR (environ 1/6)
+4) GEMV (1/4)
+5) GEMM bloquée (n/16 au mieux)
+> Seule GEMM a une intensité qui grandit avec $n$ : c'est pour ça qu'elle seule approche la crête (p. 16).
+
+% intensiteBoucle
+
+! V Une GEMM de grande taille peut approcher la crête alors qu'une GEMV ne le peut pas.
+> GEMM fait $O(n^3)$ calculs sur $O(n^2)$ données : on peut réutiliser chaque octet. GEMV fait $O(n^2)$ sur $O(n^2)$.
+
+? Récite : pourquoi BLAS 3 va plus vite que BLAS 1 ?
+* BLAS 1 : $O(n)$ flops sur $O(n)$ données, chaque octet sert une fois : limité par la mémoire.
+* BLAS 3 : $O(n^3)$ flops sur $O(n^2)$ données : avec le blocage, chaque octet sert des centaines de fois : limité par le calcul.
+
+# roofline | Le modèle roofline
+une: $P = \min(P_{\text{pic}},\; I \times B)$ : à gauche de l'arête on est limité par la mémoire, à droite par le calcul.
+casse: Le toit suppose un recouvrement parfait et ignore les latences : c'est une borne, pas une prédiction.
+ref: MPNA séance 1, p. 17
+
+% roofline
+
+? Un nœud : 3 TFlop/s et 300 Go/s. À partir de quelle intensité devient-il limité par le calcul ?
+= 10 ; u=flops/octet
+> $I^* = P/B = 3000/300 = 10$ (p. 17).
+
+? Ton noyau a une intensité de 0,25 sur cette machine (arête à 10). Quelle optimisation est inutile ?
++ passer d'AVX2 à AVX-512
+- réduire le nombre d'octets lus
+- réutiliser les données en cache
+- fusionner deux boucles qui lisent le même tableau
+> On est loin à gauche : c'est la mémoire qui limite, pas les unités de calcul.
+
+? Un code tourne à 40 % de son toit mémoire. Que conclure en premier ?
++ il reste une marge sans changer d'algorithme : préchargement, NUMA, accès
+- il est optimal
+- il est limité par le calcul
+- il faut acheter une machine à plus haute fréquence
+> Le toit est une borne supérieure : l'écart au toit mesure ce que l'implémentation perd.
+
+! F Doubler la fréquence du cœur double la performance d'un SpMV.
+> Le SpMV est sous la pente mémoire : seule la bande passante compte.
+
+# boucles | L'ordre des boucles ijk
+une: Permuter les trois boucles de GEMM ne change pas le résultat mais change les pas d'accès : en C, l'ordre i-k-j lit tout de façon contiguë.
+casse: En Fortran (colonnes contiguës), le bon ordre est l'inverse : j-k-i ou k-j-i.
+ref: MPNA séance 1, p. 20-22
+
+? En C, dans quel ordre de boucles tous les accès de la boucle interne sont-ils contigus ?
++ i, k, j
+- i, j, k
+- j, k, i
+- k, j, i
+> La boucle interne sur `j` parcourt une ligne de `B` et une ligne de `C`, avec `A[i][k]` constant (p. 21).
+
+% ordreBoucles
+
+? Dans la boucle i-j-k en C, quel tableau est lu en colonne (le mauvais pas) ?
++ `B`
+- `A`
+- `C`
+- aucun
+> `B[k][j]` avec `k` qui varie : un saut d'une ligne entière à chaque pas.
+
+? La version i-k-j va vite, puis ralentit à partir de $n \approx 350$ sur un L2 de 1 Mio. Pourquoi ?
++ la matrice `B` ($8n^2$ octets) ne tient plus dans le cache L2
+- la boucle n'est plus vectorisée
+- les entiers débordent
+- le prédicteur de branchement sature
+> $8 \times 350^2 \approx 0{,}98$ Mo : au-delà, `B` est relue depuis plus loin pour chaque ligne de `A` (p. 22).
+
+? Une GEMM naïve i-j-k pour grand $n$ atteint quelle part de la crête environ ?
++ 1 %
+- 10 %
+- 25 %
+- 50 %
+> $I \approx 1/32$ : un vrai gouffre (p. 20 et 30).
+
+# blocage | Le blocage de cache
+une: On découpe les matrices en blocs $b \times b$ tels que trois blocs tiennent en cache : $3b^2 \times 8 \le$ taille du cache.
+casse: Pour $n$ puissance de deux, les colonnes tombent dans les mêmes ensembles du cache : défauts de conflit malgré le blocage.
+ref: MPNA séance 1, p. 23-24
+
+% tailleBloc
+
+? Que devient l'intensité d'une GEMM bloquée de taille $b$ ?
++ environ $b/8$
+- $1/b$
+- $b^2$
+- elle reste 1/4
+> Chaque bloc de $3b^2$ doubles sert à $2b^3$ flops (p. 23).
+
+? Le blocage seul reste loin de la crête. Quelles sont les causes citées ?
++ les défauts de TLB
++ les défauts de conflit quand $n$ est une puissance de deux
++ l'absence de réutilisation dans les registres
+- la perte de précision numérique
+- un nombre de flops plus élevé
+> Le blocage ne change ni les flops ni la précision ; il laisse trois problèmes que le packing et le micro-noyau règlent (p. 24).
+
+! V Le blocage ne change pas le nombre d'opérations flottantes.
+> Il ne change que l'ordre des calculs, donc le trafic mémoire.
+
+? Quel phénomène rend $n = 1024$ parfois plus lent que $n = 1000$ ?
++ des adresses espacées d'une puissance de deux tombent dans le même ensemble du cache
+- les nombres deviennent dénormalisés
+- le compilateur désactive la vectorisation
+- la pile déborde
+> Ce sont les défauts de conflit d'un cache associatif par ensembles.
+
+# goto | GotoBLAS et BLIS
+une: Trois boucles de blocage, deux copies contiguës (packing) et un micro-noyau en registres : la recette de toutes les BLAS rapides.
+casse: Le packing coûte $O(n^2)$ : rentable pour de grandes matrices, pas pour des $8 \times 8$.
+ref: MPNA séance 1, p. 25-30
+
+? Où range-t-on le bloc empaqueté de $B$, celui de $A$, et une fine bande de $B$ ?
+& panneau $\tilde B$ (KC×NC) => cache L3
+& bloc $\tilde A$ (MC×KC) => cache L2
+& bande KC×NR => cache L1
+& bloc MR×NR de $C$ => registres
+> Chaque niveau de mémoire a son morceau : c'est toute l'idée (p. 25).
+
+? Pourquoi recopier (packer) les données avant de calculer ?
++ pour les rendre contiguës et alignées, avec moins de TLB et de conflits
+- pour réduire le nombre de flops
+- pour pouvoir utiliser Strassen
+- pour passer de double à float
+> Un coût en $O(n^2)$ amorti sur $O(n^3)$ calculs (p. 26).
+
+? Un micro-noyau AVX2 $4 \times 8$ garde 8 accumulateurs en registres. De quoi d'autre a-t-il besoin à chaque pas ?
++ 2 registres pour $B$ et 1 élément de $A$ diffusé
+- 8 registres d'indices
+- une copie de $C$ relue en mémoire
+- de rien d'autre
+> 64 flops pour 12 chargements : la mémoire ne limite plus (p. 27).
+
+? Quelle boucle de BLIS ne faut-il PAS paralléliser naïvement ?
++ `pc` (celle sur KC) : tous les threads écriraient dans les mêmes éléments de $C$
+- `ic`, chaque thread ayant son propre $\tilde A$
+- `jr`
+- `ir`
+> Deux valeurs de `pc` ajoutent toutes deux à $C$ : course de données (p. 29).
+
+? Associe chaque version de GEMM à sa fraction de crête typique.
+& naïve i-j-k => environ 1 %
+& i-k-j => 5 à 10 %
+& bloquée => 10 à 30 %
+& bloquée + packing + micro-noyau => 50 à 80 %
+& bibliothèque optimisée => 85 à 95 %
+> L'échelle de ton lab 1 (p. 30).
+
+% packing
+
+# top500 | TOP500, HPCG, Graph500
+une: HPL mesure une GEMM géante ; HPCG et Graph500 mesurent ce que vivent les vrais codes : des accès mémoire irréguliers.
+casse: Le premier du TOP500 n'est pas forcément le meilleur pour ton code : HPCG vaut souvent autour de 1 % de HPL.
+ref: MPNA séance 1, p. 7-10
+
+? Que mesure HPL, au fond ?
++ la vitesse d'une GEMM dense
+- la vitesse des accès aléatoires
+- le débit du réseau seul
+- la latence du disque
+> Résoudre un système dense par LU, c'est presque uniquement du GEMM (p. 7).
+
+? Dans la liste de novembre 2026 montrée en cours, quelle machine est première à HPL ?
++ LineShine
+- El Capitan
+- Frontier
+- JUPITER
+> LineShine : 2198,4 PFlop/s, devant El Capitan (1809) et Frontier (1353) (p. 8).
+
+? Fugaku est 9e à HPL. Quelle est sa place à HPCG dans la même liste ?
++ dans les trois premiers
+- 9e aussi
+- 50e
+- il n'y figure pas
+> 16,0 PFlop/s, juste derrière LineShine (22,0) et El Capitan (17,4) : sa mémoire HBM fait la différence (p. 9).
+
+% hpcg
+
+? Que compte-t-on dans Graph500 ?
++ les arêtes traversées par seconde (TEPS)
+- les flops par seconde
+- les requêtes par seconde
+- les joules par flop
+> C'est un parcours en largeur sur un énorme graphe : du mouvement de données pur (p. 10).
+
+# creux | Pourquoi le creux
+une: Quand presque tout est nul, on ne range que les non-nuls : $10^6$ inconnues à 5 non-nuls par ligne prennent 64 Mo au lieu de 8 To.
+casse: On paie les indices : chaque `double` traîne au moins 4 octets d'adresse, et les accès deviennent irréguliers.
+ref: MPNA séance 2, p. 4-7
+
+% nnzPoisson
+
+? Une matrice dense de $10^6 \times 10^6$ doubles occupe…
++ 8 To
+- 8 Go
+- 800 Go
+- 80 To
+> $10^{12} \times 8$ octets (p. 4).
+
+? Le laplacien 2D à 5 points sur une grille $m \times m$ a des diagonales aux décalages…
++ $0, \pm 1, \pm m$
+- $0, \pm 1, \pm 2$
+- $0, \pm m, \pm m^2$
+- $0, \pm 1$
+> Les voisins gauche/droite sont à $\pm 1$, haut/bas à $\pm m$ dans la numérotation ligne par ligne (p. 5).
+
+? En assemblage éléments finis, le même couple $(i,j)$ apparaît plusieurs fois. Que faut-il faire ?
++ additionner les doublons
+- garder le dernier
+- garder le plus grand
+- signaler une erreur
+> Chaque élément apporte sa contribution (p. 6).
+
+? Pourquoi les graphes de réseaux sociaux sont-ils difficiles à paralléliser en SpMV ?
++ quelques lignes sont énormes (loi de puissance) : charge déséquilibrée
+- ils sont symétriques
+- ils sont diagonaux
+- leurs valeurs sont complexes
+> Quelques sommets ont des millions de voisins, la plupart quelques-uns (p. 7).
+
+# csr | COO, CSR, CSC
+une: CSR range les non-nuls ligne par ligne : `row_ptr` dit où commence chaque ligne, `col_idx` et `val` donnent colonnes et valeurs.
+casse: Insérer un non-nul en CSR oblige à tout décaler : on assemble en COO, puis on convertit.
+ref: MPNA séance 2, p. 10-14
+
+% csrRowptr
+
+% csrCase
+
+? Combien d'octets pour une matrice CSR avec $n$ lignes et $nnz$ non-nuls (`double`, indices 32 bits) ?
++ $12\,nnz + 4(n+1)$
+- $16\,nnz$
+- $8\,nnz + 8n$
+- $12\,nnz$
+> 8 + 4 octets par non-nul, plus $n+1$ entiers de `row_ptr` (p. 11).
+
+? Remets la conversion COO → CSR dans l'ordre.
+1) compter les non-nuls de chaque ligne (histogramme)
+2) faire la somme préfixe : on obtient row_ptr
+3) distribuer chaque triplet à sa place
+4) trier les colonnes et additionner les doublons
+> Un tri par comptage : $O(nnz + n)$ (p. 13).
+
+? Pourquoi un SpMV en COO est-il délicat à paralléliser ?
++ deux threads peuvent ajouter au même `y[i]`
+- les colonnes ne sont pas triées
+- les indices sont trop gros
+- il lit `x` en double
+> En CSR, chaque ligne appartient à un seul thread : pas de course (p. 10 et 30).
+
+% csrOctets
+
+! V En CSC, le SpMV $y = Ax$ parallèle a une course sur $y$.
+> On parcourt par colonnes : plusieurs colonnes écrivent dans la même ligne.
+
+# ell | ELL et SELL-C-σ
+une: ELL range un rectangle : toutes les lignes ont la longueur de la plus longue. SELL-C-σ découpe en tranches de $C$ lignes triées par fenêtres de σ.
+casse: Une seule ligne très longue fait exploser ELL : une loi de puissance peut demander des téraoctets.
+ref: MPNA séance 2, p. 15-20
+
+% ellSurcout
+
+% sellSlots
+
+? En ELL stocké par colonnes, où est le $j$-ième non-nul de la ligne $i$ ($n$ lignes) ?
++ à l'indice $j \cdot n + i$
+- à l'indice $i \cdot n + j$
+- à l'indice $i + j$
+- à l'indice $row\_ptr[i] + j$
+> Les éléments de même rang des lignes voisines sont contigus : idéal pour SIMD et GPU (p. 15).
+
+? Que devient SELL-C-σ avec $C = 1$ ?
++ CSR
+- ELL
+- COO
+- CSC
+> Et avec $C = n$, σ = 1, on retrouve ELL (p. 19-20).
+
+? À quoi sert σ, la fenêtre de tri ?
++ à regrouper des lignes de longueurs proches sans trop bouleverser l'ordre
+- à fixer la largeur SIMD
+- à choisir la précision
+- à compter les threads
+> Trier toutes les lignes réduirait encore le remplissage, mais casserait la localité de `x`.
+
+? ELL avec 1000 lignes, la plus longue à 8 non-nuls, 12 octets par case. Combien de kilo-octets stockés ? (1 ko = 1000 octets)
+= 96 ; u=ko
+> $w \times n \times 12$ : on stocke et on relit aussi le remplissage (p. 17).
+
+? Pourquoi ELL n'a-t-il pas besoin de `row_ptr` ?
++ toutes les lignes ont la même longueur : la position se calcule
+- il ne garde pas les colonnes
+- la matrice est symétrique
+- il trie les lignes
+> C'est le prix du rectangle : des cases vides, mais une adresse directe (p. 15).
+
+? Quelle hauteur de tranche $C$ choisit-on ?
++ la largeur SIMD du processeur, ou 32 sur un GPU NVIDIA
+- le nombre de cœurs
+- $\sqrt n$
+- toujours 1
+> Une tranche = un vecteur, ou un *warp* (p. 18).
+
+? Dans une case de remplissage, pourquoi mettre la valeur 0 et une colonne *valide*, plutôt que −1 ?
++ $0 \times x_j = 0$ : la boucle n'a plus besoin de test
+- pour gagner de la place
+- pour retrouver la ligne d'origine
+- parce que −1 n'est pas un entier
+> Pas de `if` dans la boucle interne : elle se vectorise mieux (p. 18).
+
+# spmv | Le produit matrice-vecteur creux
+une: Deux flops par non-nul pour au moins 12 octets lus : l'intensité reste sous 1/6, donc le SpMV est toujours limité par la mémoire.
+casse: Annoncer un SpMV en GFlop/s seuls n'a pas de sens : on le compare en Go/s à la bande passante mesurée.
+ref: MPNA séance 2, p. 25-31
+
+% spmvIntensite
+
+? Un nœud a 300 Go/s de mémoire. Quelle est la meilleure performance possible d'un SpMV d'intensité 1/6 ?
+= 50 ; u=GFlop/s
+> $300 / 6 = 50$ GFlop/s, même sur une machine de 3 TFlop/s (p. 25).
+
+? Pour accélérer un SpMV, quelle action réduit vraiment les octets ?
++ stocker les valeurs en `float` au lieu de `double`
+- dérouler la boucle interne
+- passer à AVX-512
+- augmenter la fréquence
+> 8 octets par non-nul au lieu de 12 : jusqu'à 1,5 fois mieux (p. 29).
+
+? Sur GPU, quel est l'intérêt du SpMV CSR « vector » sur le CSR « scalar » ?
++ plusieurs threads se partagent une même ligne : les longues lignes ne bloquent plus un warp
+- il n'utilise pas `row_ptr`
+- il évite les indices
+- il est exact
+> En « scalar », un thread par ligne : le warp attend la ligne la plus longue (p. 31).
+
+? En OpenMP, comment répartir les lignes d'une matrice en loi de puissance ?
++ par blocs de même nombre de non-nuls
+- par blocs de même nombre de lignes
+- une ligne par thread
+- toutes au thread 0
+> Un bloc de lignes égales peut contenir 100 fois plus de travail qu'un autre (p. 30).
+
+? Récite : pourquoi un SpMV ne dépassera jamais quelques pour cent de la crête ?
+* 2 flops par non-nul, mais 8 octets de valeur + 4 d'indice, plus les accès à `x` : $I < 1/6$.
+* $P \le I \times B$ : quelques dizaines de GFlop/s contre des TFlop/s de crête. Seule solution : moins d'octets.
+
+# rcm | Renuméroter pour la localité
+une: Renuméroter les inconnues (Cuthill-McKee inverse) rapproche les non-nuls de la diagonale : les accès à `x` restent dans le cache.
+casse: La renumérotation ne change ni le nombre de non-nuls ni la solution, seulement les défauts de cache et le remplissage.
+ref: MPNA séance 2, p. 27-28
+
+? Grille $6 \times 6$ : largeur de bande de la numérotation naturelle, puis d'une numérotation aléatoire (exemple du cours) ?
++ 6 puis 33
+- 33 puis 6
+- 36 puis 6
+- 6 puis 6
+> Et RCM ramène l'aléatoire de 33 à 6 (p. 28).
+
+? Pourquoi une grande largeur de bande ralentit-elle le SpMV ?
++ les `x[col_idx[k]]` sautent partout : chaque accès risque un défaut de cache
+- il y a plus de flops
+- `row_ptr` devient plus long
+- les valeurs changent de type
+> Le reste du SpMV est séquentiel ; seul `x` est lu de façon irrégulière (p. 27).
+
+! V RCM est un parcours en largeur, dont on renverse l'ordre.
+> On numérote couche par couche depuis un sommet de faible degré, puis on inverse.
+
+% bandePoisson
+
+? On passe de $A$ à $PAP^T$. Qu'est-ce qui change ?
++ la largeur de bande
+- les valeurs propres
+- le nombre de non-nuls
+- la symétrie
+> Même matrice, même solution à une permutation près, mais un SpMV parfois plusieurs fois plus rapide (p. 27).
+
+? Par quel sommet RCM commence-t-il ?
++ un sommet de degré minimal
+- le sommet de plus grand degré
+- le sommet numéro 0
+- un sommet au hasard
+> Il est souvent au bord du graphe : les couches restent minces (p. 28).
+
+? Numérotation au hasard : chaque accès à `x` charge une ligne de 64 octets. Combien d'octets utiles ?
+= 8 ; u=octets
+> Un seul `double` : 7/8 de la bande passante part à la poubelle (p. 27).
+
+# spectre | Localiser les valeurs propres
+une: Avant de calculer, on encadre : disques de Gershgorin, quotient de Rayleigh, formules du laplacien.
+casse: Les disques de Gershgorin sont souvent larges : pour Poisson 2D ils donnent $[0, 8]$, sans dire que 0 est exclu.
+ref: MPNA séance 3, p. 5-6 et lab 3
+
+% gershgorin
+
+% poissonPropre
+
+? Le quotient de Rayleigh $x^T A x / x^T x$ d'une matrice symétrique est toujours…
++ compris entre $\lambda_{min}$ et $\lambda_{max}$
+- égal à une valeur propre
+- positif
+- supérieur à $\|A\|$
+> Il vaut exactement $\lambda$ si $x$ est un vecteur propre.
+
+? Pourquoi un solveur de valeurs propres est-il forcément itératif pour $n \ge 5$ ?
++ il n'existe pas de formule par radicaux pour les racines d'un polynôme de degré ≥ 5
+- parce que les ordinateurs sont imprécis
+- parce que la matrice est trop grande
+- parce que le déterminant est coûteux
+> Un algorithme direct donnerait une telle formule (Abel) (p. 5).
+
+! V Une matrice symétrique réelle a toutes ses valeurs propres réelles.
+> Et une base orthonormée de vecteurs propres.
+
+? Aucun disque de Gershgorin ne touche 0. Que sais-tu de $A$ ?
++ elle est inversible
+- elle est symétrique
+- elle est creuse
+- elle est orthogonale
+> 0 n'est pas valeur propre. C'est le cas dès que la diagonale domine strictement (p. 6).
+
+? On ajoute une petite perturbation symétrique $\delta A$ à une matrice symétrique. De combien bougent ses valeurs propres ?
++ d'au plus $\lVert\delta A\rVert_2$
+- d'au plus $\kappa(A)\,\lVert\delta A\rVert_2$
+- sans limite connue
+- elles ne bougent pas
+> Théorème de Weyl : le problème symétrique est bien conditionné (p. 5).
+
+! F Pour calculer des valeurs propres, une bonne méthode est de chercher les racines de $\det(A - \lambda I)$.
+> Ces racines sont terriblement mal conditionnées (p. 5).
+
+# puissance | La méthode de la puissance
+une: Multiplier et normaliser, encore et encore : le vecteur s'aligne sur le vecteur propre dominant, avec une erreur en $|\lambda_2/\lambda_1|^k$.
+casse: Si $|\lambda_2| \approx |\lambda_1|$, la convergence devient désespérément lente.
+ref: MPNA séance 3, p. 10-11
+
+% puissanceIter
+
+? L'erreur du quotient de Rayleigh d'une matrice symétrique décroît comme…
++ $|\lambda_2/\lambda_1|^{2k}$, le carré de celle du vecteur
+- $|\lambda_2/\lambda_1|^{k}$
+- $1/k$
+- $1/k^2$
+> Une petite erreur $\epsilon$ sur le vecteur donne $\epsilon^2$ sur la valeur propre (p. 10).
+
+? Vers quelle valeur propre converge l'itération inverse avec décalage σ, $(A - \sigma I)^{-1}$ ?
++ la plus proche de σ
+- la plus grande
+- la plus petite
+- toujours 0
+> $1/(\lambda - \sigma)$ est énorme quand λ est proche de σ (p. 11).
+
+? L'itération du quotient de Rayleigh met à jour σ à chaque pas. Son ordre de convergence sur une matrice symétrique ?
++ cubique
+- linéaire
+- quadratique
+- logarithmique
+> Le nombre de chiffres justes triple à chaque pas, mais il faut refactoriser à chaque fois (p. 11).
+
+? Sur Poisson 2D avec $m$ points par côté, combien d'itérations demande la méthode de la puissance ?
++ $O(m^2)$
+- $O(m)$
+- $O(\log m)$
+- $O(1)$
+> L'écart relatif entre les deux plus grandes valeurs propres est en $1/m^2$. Lanczos fera $O(m)$ (p. 10 et 16).
+
+# krylov | Arnoldi et Lanczos
+une: Au lieu de garder le dernier vecteur, on garde tout l'espace $\{b, Ab, …, A^{k-1}b\}$ et on projette : bien mieux pour le même nombre de SpMV.
+casse: Arnoldi coûte $O(nk^2)$ et $k+1$ vecteurs ; seule la symétrie permet la récurrence courte de Lanczos.
+ref: MPNA séance 3, p. 13-16
+
+? Que vaut $V_k^T A V_k$ dans Arnoldi, et dans Lanczos ?
++ Hessenberg supérieure, puis tridiagonale
+- diagonale, puis pleine
+- triangulaire, puis identité
+- tridiagonale, puis Hessenberg
+> Si $A$ est symétrique, une Hessenberg symétrique est tridiagonale (p. 14-15).
+
+? Combien de vecteurs faut-il garder pour un pas de Lanczos (sans réorthogonaliser) ?
+= 3
+> Récurrence à trois termes : $v_{k-1}$, $v_k$, $v_{k+1}$ (p. 15).
+
+? Que coûte un pas de Lanczos ?
++ 1 SpMV, 2 produits scalaires, 3 AXPY
+- $k$ SpMV
+- 1 SpMV et $O(nk)$ d'orthogonalisation
+- une factorisation LU
+> Le coût ne dépend pas de $k$ : c'est la magie de la symétrie (p. 15).
+
+? Avec un écart spectral γ, comparons les erreurs après $k$ pas.
++ Lanczos : $e^{-4k\sqrt{\gamma}}$, puissance : $e^{-2k\gamma}$
+- les deux en $e^{-k}$
+- Lanczos : $e^{-2k\gamma}$, puissance : $e^{-4k\sqrt\gamma}$
+- Lanczos : $1/k$, puissance : $e^{-k}$
+> Pour $\gamma = 10^{-4}$, $\sqrt\gamma = 10^{-2}$ : environ 200 fois moins d'itérations (p. 16).
+
+% krylovArnoldi
+
+? Pourquoi dit-on « méthode polynomiale » ?
++ tout vecteur de l'espace de Krylov s'écrit $p(A)\,b$ avec $p$ un polynôme
+- parce que son coût est polynomial
+- parce qu'elle calcule le polynôme caractéristique
+- parce qu'elle interpole la solution
+> On cherche le polynôme qui amplifie les valeurs propres voulues (p. 13).
+
+# fantomes | Orthogonalité perdue et redémarrages
+une: En arithmétique flottante, Lanczos perd l'orthogonalité dès qu'une valeur de Ritz converge : des copies fantômes apparaissent.
+casse: Ce n'est pas l'accumulation d'arrondis qui la détruit, mais la convergence elle-même.
+ref: MPNA séance 3, p. 17-18
+
+? Une valeur propre simple apparaît trois fois dans les résultats de Lanczos. Que s'est-il passé ?
++ l'orthogonalité s'est perdue : ce sont des fantômes
+- elle est vraiment triple
+- la matrice n'est pas symétrique
+- il fallait partir d'un autre vecteur
+> Le vecteur déjà trouvé revient par les arrondis (p. 17).
+
+? Associe chaque remède à son coût.
+& réorthogonalisation complète => O(nk²) et tous les vecteurs gardés
+& réorthogonalisation sélective => seulement contre les vecteurs de Ritz convergés
+& redémarrage => mémoire bornée, convergence plus lente
+> Tout est affaire de compromis mémoire / itérations (p. 17-18).
+
+? Quelle bibliothèque est associée au Krylov-Schur ?
++ SLEPc
+- LAPACK
+- METIS
+- FFTW
+> ARPACK utilise le redémarrage implicite, SLEPc le Krylov-Schur ; LOBPCG et Davidson sont d'autres choix (p. 18).
+
+! V Tant qu'aucune valeur de Ritz n'a convergé, Lanczos garde une bonne orthogonalité.
+> C'est la convergence qui déclenche la perte : on peut donc surveiller les valeurs convergées et ne réorthogonaliser que contre elles.
+
+# qr | L'algorithme QR et LAPACK
+une: Pour toutes les valeurs propres d'une matrice dense : une réduction de Hessenberg en $O(n^3)$, puis des pas QR décalés en $O(n^2)$ chacun.
+casse: Ne pas confondre la *factorisation* QR (directe) avec l'*algorithme* QR (itératif, pour les valeurs propres).
+ref: MPNA séance 3, p. 20-21
+
+? Coût d'un pas QR sur une matrice de Hessenberg, puis tridiagonale ?
++ $O(n^2)$, puis $O(n)$
+- $O(n^3)$, puis $O(n^2)$
+- $O(n)$, puis $O(1)$
+- $O(n^3)$ dans les deux cas
+> Sans la réduction préalable, chaque pas coûterait $O(n^3)$ (p. 20).
+
+? À quoi servent les décalages (*shifts*) ?
++ à accélérer la convergence
+- à rendre la matrice symétrique
+- à éviter les divisions
+- à trier les valeurs propres
+> Avec un bon décalage, l'élément sous-diagonal tend vers 0 très vite : on *déflate*.
+
+? Associe chaque routine LAPACK à son usage.
+& `dsyev` => symétrique, algorithme QR
+& `dsyevr` => symétrique, MRRR
+& `dgeev` => non symétrique
+& `dgesdd` => SVD, diviser pour régner
+> `d` : double, `sy` : symétrique, `ge` : générale (p. 21).
+
+? Pour 10 valeurs propres d'une matrice creuse de taille $10^7$, que choisis-tu ?
++ Lanczos ou une méthode de Krylov redémarrée
+- `dsyev`
+- l'algorithme QR complet
+- le polynôme caractéristique
+> Le dense demanderait $8 \times 10^{14}$ octets : 800 To (p. 7).
+
+# svd | La SVD et les approximations
+une: $A = U\Sigma V^T$ existe toujours ; tronquer aux $k$ plus grandes valeurs singulières donne la meilleure approximation de rang $k$.
+casse: Passer par $A^T A$ élève le conditionnement au carré : les petites valeurs singulières se perdent.
+ref: MPNA séance 3, p. 23-26
+
+? D'après Eckart-Young, quelle est l'erreur $\|A - A_k\|_2$ ?
++ $\sigma_{k+1}$
+- $\sigma_k$
+- $\sigma_1 - \sigma_k$
+- la somme des $\sigma_i$ pour $i > k$
+> La première valeur singulière oubliée (p. 25).
+
+% svdStockage
+
+? $\kappa(A) = 10^8$. Que vaut $\kappa(A^T A)$, et que perd-on en double précision ?
++ $10^{16}$ : tous les chiffres
+- $10^8$ : la moitié des chiffres
+- $2 \cdot 10^8$ : rien
+- $10^4$ : on y gagne
+> $\kappa(A^TA) = \kappa(A)^2$, et $\varepsilon \approx 10^{-16}$ (p. 23).
+
+? Que vaut $\|A\|_2$ ?
++ $\sigma_1$, la plus grande valeur singulière
+- la plus grande valeur propre, toujours
+- la trace
+- la somme des $\sigma_i$
+> C'est l'étirement maximal d'un vecteur unité.
+
+? Dans la SVD aléatoire, à quoi sert le suréchantillonnage $p \approx 5$ à 10 ?
++ à capturer presque sûrement les $k$ directions dominantes
+- à accélérer le GPU
+- à rendre la matrice carrée
+- à éviter la mémoire
+> On projette sur $k + p$ directions tirées au hasard, puis on fait une petite SVD (p. 26).
+
+% svdPasses
+
+# graphes | Un graphe est une matrice
+une: $(A^k)_{ij}$ compte les chemins de longueur $k$ : parcourir un graphe, c'est multiplier par sa matrice d'adjacence, avec la bonne algèbre.
+casse: Avec l'algèbre ordinaire (+, ×), on compte ; pour atteindre, il faut (OU, ET) ; pour les plus courts chemins, (min, +).
+ref: MPNA séance 3, p. 28-29
+
+? Associe chaque semi-anneau à ce qu'il calcule.
+& (+, ×) => nombre de chemins
+& (OU, ET) => sommets atteignables (BFS)
+& (min, +) => plus courts chemins
+> Le même code SpMV, trois algorithmes (p. 29).
+
+% chemins
+
+? Un pas de BFS, en langage matriciel, c'est…
++ un SpMV booléen avec le vecteur de la frontière
+- une factorisation LU
+- un produit scalaire
+- une transposition
+> La nouvelle frontière = voisins de l'ancienne, moins les sommets déjà vus.
+
+? Un graphe orienté : que lit la ligne $i$ de $A^T$ ?
++ les arcs qui arrivent en $i$
+- les arcs qui partent de $i$
+- les sommets isolés
+- les degrés
+> PageRank a besoin des arcs entrants : on range $A^T$ en CSR.
+
+? Graphe non orienté à 5 arêtes, sans boucle. Combien de non-nuls dans sa matrice d'adjacence ?
+= 10
+> Chaque arête compte deux fois : $a_{ij}$ et $a_{ji}$.
+
+? Traduis le graphe en matrice.
+& listes d'adjacence => format CSR
+& degré d'un sommet => somme de sa ligne
+& graphe non orienté => matrice symétrique
+& niveau suivant d'un BFS => un SpMV booléen
+> (p. 28-29)
+
+! V $x^T L x$ mesure à quel point $x$ varie le long des arêtes.
+> $x^T L x = \sum_{\{i,j\}} (x_i - x_j)^2$ : nul si $x$ est constant sur chaque morceau connexe (p. 30).
+
+# fiedler | Laplacien et partitionnement
+une: $L = D - A$ ; le vecteur propre de $\lambda_2$ (Fiedler) coupe le graphe en deux moitiés avec peu d'arêtes entre elles.
+casse: Couper à zéro peut donner deux parts inégales : on coupe à la médiane pour équilibrer.
+ref: MPNA séance 3, p. 30-37
+
+% laplacienForme
+
+? La multiplicité de la valeur propre 0 du laplacien compte…
++ les composantes connexes
+- les sommets isolés seulement
+- les cycles
+- les arêtes
+> $\lambda_2 > 0$ si et seulement si le graphe est connexe (p. 30-31).
+
+? Pour trouver Fiedler avec Lanczos ou la puissance, on travaille sur $\sigma I - L$. Quel σ sûr choisir ?
++ $2\,d_{max}$
+- 0
+- 1
+- $\lambda_2$
+> $\lambda_n \le 2 d_{max}$ : toutes les valeurs propres restent positives et l'ordre s'inverse (p. 30 et 36).
+
+? Quel vecteur faut-il éliminer (déflation) à chaque pas ?
++ le vecteur constant $\mathbb{1}$
+- le vecteur nul
+- le vecteur de Fiedler
+- le premier vecteur de base
+> C'est le vecteur propre de $\lambda_1 = 0$ : sans déflation, on y retombe.
+
+? Partitionner au mieux est NP-difficile. Que font METIS et Scotch ?
++ une approche multiniveau : contracter, partitionner petit, puis raffiner
+- la bisection spectrale pure
+- une recherche exhaustive
+- un tri par degré
+> Plus rapide que le spectral et aussi bon en pratique (p. 35-37).
+
+% fiedlerGrille
+
+# pagerank | PageRank
+une: Un surfeur suit un lien avec probabilité α, saute au hasard sinon : le rang est le vecteur propre dominant, trouvé par la méthode de la puissance.
+casse: Les pages sans lien sortant avalent la probabilité : il faut redistribuer leur masse.
+ref: MPNA séance 3, p. 39-40
+
+% pagerankIter
+
+? À quoi sert la téléportation $(1-\alpha)/n$ ?
++ à rendre la chaîne irréductible et la convergence garantie
+- à favoriser les grandes pages
+- à réduire la mémoire
+- à trier les pages
+> Et elle borne $|\lambda_2| \le \alpha$ : on connaît la vitesse d'avance.
+
+? Pourquoi stocke-t-on $A^T$ plutôt que $A$ ?
++ pour lire les liens entrants ligne par ligne, sans course sur $y$
+- pour économiser la mémoire
+- parce que $A$ n'est pas inversible
+- par convention
+> $x_i$ = somme sur les pages qui pointent vers $i$ (p. 40).
+
+? Que devient la vitesse de convergence si on passe α de 0,85 à 0,99 ?
++ environ 16 fois plus d'itérations
+- aucun changement
+- deux fois moins d'itérations
+- 100 fois plus d'itérations
+> $\ln 0{,}85 / \ln 0{,}99 = 0{,}1625/0{,}01005 \approx 16$.
+
+? Qu'est-ce que la « masse pendante » (*dangling mass*) ?
++ le rang porté par les pages sans lien sortant
+- les pages jamais visitées
+- l'erreur d'arrondi
+- les liens doublés
+> Leur ligne est nulle : on la remplace par une distribution uniforme.

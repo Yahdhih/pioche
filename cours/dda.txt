@@ -1,0 +1,517 @@
+@@ dda | DATA | Data & Apprentissage | Apprendre à partir de données
+
+# risque | Le cadre de l'apprentissage
+une: On choisit dans une famille de fonctions celle qui se trompe le moins sur les données vues, en espérant qu'elle se trompe peu sur les autres.
+casse: Une erreur nulle sur les données d'apprentissage ne dit rien du risque réel.
+ref: Fiche DDA, p. 2
+
+? Associe chaque quantité à sa définition.
+& risque réel => erreur moyenne sur toute la loi inconnue
+& risque empirique => erreur moyenne sur les n exemples
+& erreur de Bayes => la plus petite erreur possible
+> L'ERM minimise le deuxième en visant le premier.
+
+? Quelle est la règle de Bayes en classification 0/1 ?
++ répondre 1 si $P(Y=1 \mid X=x) > 1/2$
+- répondre la classe majoritaire
+- tirer au sort selon $P(Y=1)$
+- le plus proche voisin
+> Aucune méthode ne peut faire mieux.
+
+? Et en régression avec la perte carrée ?
++ $E[Y \mid X=x]$
+- la médiane de $Y$
+- la droite des moindres carrés
+- 0
+> La médiane, elle, minimise la perte absolue.
+
+% bornesFinies
+
+? À données égales, tu agrandis l'espace d'hypothèses. Que se passe-t-il ?
++ l'erreur d'approximation baisse, l'erreur d'estimation monte
+- l'erreur d'approximation monte, l'erreur d'estimation baisse
+- les deux baissent
+- rien ne change sans nouvelles données
+> C'est le compromis biais-variance (p. 2-3).
+
+? Pose le diagnostic.
+& forte erreur sur l'apprentissage et sur le test => sous-apprentissage
+& erreur nulle sur l'apprentissage, forte sur le test => surapprentissage
+& erreur proche de celle de Bayes sur les deux => bon réglage
+> On regarde toujours les deux erreurs ensemble.
+
+! F Avec assez de données, on peut descendre sous l'erreur de Bayes.
+> Elle vient du bruit des étiquettes : c'est un plancher, même pour la meilleure fonction possible.
+
+? Au tableau : décompose l'écart entre ton modèle et le risque optimal.
+* $L(\hat h) - L^* = \big[L(\hat h) - L(\bar h)\big] + \big[L(\bar h) - L^*\big]$, avec $\bar h$ la meilleure fonction de la classe.
+* Premier terme, l'estimation : aléatoire, il baisse quand $n$ grandit.
+* Second terme, l'approximation : fixe, il baisse quand la classe grandit.
+> (p. 2)
+
+# biais | Le compromis biais-variance
+une: Une famille trop pauvre rate la forme (approximation), une famille trop riche apprend le bruit (estimation).
+casse: Plus de données réduit la variance, jamais le biais.
+ref: Fiche DDA, p. 2-3
+
+? L'erreur d'apprentissage est quasi nulle, l'erreur de test est élevée. Diagnostic ?
++ surapprentissage : trop de variance
+- sous-apprentissage : trop de biais
+- trop de données
+- un bug de lecture
+> Remèdes : pénaliser, simplifier, ou plus de données.
+
+? Les deux erreurs sont élevées et proches. Diagnostic ?
++ sous-apprentissage : la famille est trop simple
+- surapprentissage
+- pas assez de données
+- $\lambda$ trop petit
+> Ajouter des données n'y changera rien.
+
+? Quand la famille $H$ grandit, à $n$ fixé…
++ l'erreur d'approximation baisse et l'erreur d'estimation monte
+- les deux baissent
+- les deux montent
+- rien ne change
+> D'où un optimum au milieu.
+
+? Au tableau : la décomposition au point $x$.
+* $E[(y-\hat h(x))^2] = \text{biais}^2 + \text{variance} + \sigma^2$
+* biais : écart entre la prédiction moyenne et la vraie fonction.
+* variance : dispersion de la prédiction quand on change d'échantillon.
+* $\sigma^2$ : le bruit, impossible à réduire.
+
+# validation | Régler et évaluer
+une: On règle les hyperparamètres par validation croisée, et on ne regarde le jeu de test qu'une seule fois, à la fin.
+casse: Choisir le modèle avec le jeu de test, c'est tricher sans le voir : l'erreur annoncée est trop belle.
+ref: Fiche DDA, p. 4-6
+
+? Associe chaque méthode à son hyperparamètre.
+& k-NN => nombre de voisins
+& ridge => λ
+& SVM à noyau RBF => C et γ
+& forêt aléatoire => nombre d'arbres
+> Un paramètre s'apprend ; un hyperparamètre se choisit.
+
+% plisCroises
+
+? 99 % des pièces sont bonnes. Un modèle répond toujours « bonne ». Son taux d'erreur ?
+= 1 ; u=%
+> Excellent et inutile : il faut regarder le rappel ou l'AUC.
+
+? Que mesure l'AUC ?
++ la probabilité qu'un positif soit mieux classé qu'un négatif
+- la proportion de bonnes réponses
+- le temps de calcul
+- la distance entre classes
+> 0,5 = hasard ; 1 = parfait.
+
+% precisionRappel
+
+? Remets la validation croisée dans l'ordre.
+1) couper les données en K plis
+2) apprendre sur K − 1 plis et mesurer l'erreur sur le dernier
+3) tourner sur tous les plis et faire la moyenne
+4) garder l'hyperparamètre de plus petite erreur moyenne
+5) réapprendre sur toutes les données
+6) évaluer une seule fois sur le jeu de test
+> (p. 4)
+
+? k-NN avec $k = 1$, sans points en double : quelle erreur sur les données d'apprentissage ?
++ 0 : chaque point est son propre voisin
+- 1/2
+- l'erreur de Bayes
+- impossible à prévoir
+> Et pourtant il surapprend : petit $k$, forte variance (p. 5).
+
+? Pourquoi règle-t-on les hyperparamètres par grille ou au hasard, et pas par descente de gradient ?
++ l'erreur de validation est une boîte noire : ni formule, ni gradient
+- le gradient irait trop vite
+- il y a toujours trop peu d'hyperparamètres
+- cette erreur est une fonction linéaire
+> Elle est en plus coûteuse, bruitée et non convexe (p. 4).
+
+# regression | Moindres carrés
+une: $\hat\beta = (X^\top X)^{-1}X^\top Y$ : la droite qui minimise la somme des carrés des écarts verticaux.
+casse: Un seul point aberrant peut faire basculer la droite : son écart est mis au carré.
+ref: Fiche DDA, p. 7-8
+
+% moindresCarres
+
+% moindresCarres
+
+? D'où vient la formule $X^\top X \beta = X^\top Y$ ?
++ on annule le gradient de $\lVert Y - X\beta\rVert^2$
+- on inverse $X$
+- d'une hypothèse gaussienne obligatoire
+- de la validation croisée
+> Le problème est convexe : le point critique est le minimum global.
+
+? $d > n$ : plus de variables que d'exemples. Que se passe-t-il ?
++ $X^\top X$ n'est pas inversible : une infinité de solutions
+- la solution est unique
+- l'erreur de test est nulle
+- on ne peut rien faire
+> Ridge ajoute $\lambda I$ et rend la matrice inversible.
+
+? Pénalité $\ell_1$ (LASSO) contre $\ell_2$ (ridge) : que fait $\ell_1$ de particulier ?
++ elle met des coefficients exactement à zéro
+- elle a une solution explicite
+- elle augmente la variance
+- elle supprime le biais
+> Elle sélectionne donc des variables.
+
+! V Avec une constante dans le modèle, la somme des résidus des moindres carrés vaut zéro.
+> C'est la vérification à faire sur la copie (p. 8).
+
+? Géométriquement, $\hat Y = X\hat\beta$ est…
++ la projection orthogonale de $Y$ sur l'espace engendré par les colonnes de $X$
+- une rotation de $Y$
+- la moyenne des colonnes de $X$
+- la colonne de $X$ la plus proche de $Y$
+> Le résidu est orthogonal à chaque colonne de $X$ (p. 8).
+
+? $S_{xy} = 6$, $S_{xx} = 4$, $\bar x = 2$, $\bar y = 5$. Que vaut $\hat\beta_0$, l'ordonnée à l'origine ?
+= 2
+> $\hat\beta_1 = 6/4 = 1{,}5$, puis $\hat\beta_0 = 5 - 1{,}5 \times 2$ (p. 7).
+
+# ransac | Résister aux points aberrants
+une: On tire peu de points au hasard, on ajuste un modèle, on compte ceux qui sont d'accord, et on garde le plus grand consensus.
+casse: Le seuil de distance décide de tout : trop petit, on perd de bons points ; trop grand, on accepte les mauvais.
+ref: Fiche DDA, p. 10-11
+
+% ransacTirages
+
+? Remets RANSAC dans l'ordre.
+1) tirer au hasard le minimum de points
+2) ajuster le modèle
+3) compter les points à moins du seuil
+4) garder le plus grand consensus
+5) réajuster sur tous ses points
+> L'étape finale redonne la précision des moindres carrés.
+
+? Combien de points tire-t-on pour une droite ?
+= 2
+> Le minimum : plus on en tire, plus on risque d'en prendre un mauvais.
+
+? Pourquoi répète-t-on les tirages ?
++ pour qu'au moins un tirage ne contienne aucun point aberrant
+- pour faire une moyenne
+- pour réduire le bruit
+- pour trier les points
+> Probabilité de succès : $1 - (1 - w^m)^k$.
+
+? RANSAC pour un *cercle* : combien de points tire-t-on à chaque essai ?
+= 3
+> Trois points non alignés fixent un cercle (p. 11).
+
+? Tu augmentes énormément le seuil de distance. Vers quoi tend RANSAC ?
++ les moindres carrés ordinaires : tout le monde est accepté
+- une droite horizontale
+- un échec à chaque tirage
+- la droite qui passe par les deux premiers points
+> Le consensus devient l'ensemble entier, points aberrants compris (p. 10).
+
+? Quelle différence entre RANSAC et le bootstrap ?
++ RANSAC tire le minimum de points et garde le meilleur modèle ; le bootstrap retire $n$ points et fait une moyenne
+- aucune : ce sont deux noms de la même méthode
+- le bootstrap ignore les points aberrants, pas RANSAC
+- RANSAC tire avec remise, le bootstrap sans remise
+> Un point aberrant est dans 63 % des échantillons bootstrap : la moyenne en souffre (p. 10).
+
+# kmeans | K-means
+une: On alterne : chaque point va au centre le plus proche, chaque centre va à la moyenne de ses points ; la somme des carrés ne fait que baisser.
+casse: Il converge toujours, mais souvent vers un mauvais minimum local : on relance avec plusieurs départs.
+ref: Fiche DDA, p. 12-16
+
+% kmeansIter
+
+? Pourquoi l'algorithme s'arrête-t-il forcément ?
++ l'objectif baisse à chaque étape et le nombre de partitions est fini
+- parce qu'on fixe 100 tours
+- parce que l'objectif est convexe
+- grâce au hasard
+> Fini ne veut pas dire optimal.
+
+? L'objectif baisse toujours quand $k$ augmente. Comment choisir $k$ ?
++ chercher le coude, ou utiliser un score comme la silhouette
+- prendre $k = n$
+- prendre le plus petit objectif
+- toujours $k = 2$
+> Avec $k = n$, l'objectif vaut 0 et on n'a rien appris.
+
+? Quel type de groupes k-means trouve-t-il mal ?
++ des groupes allongés ou emboîtés
+- des boules séparées
+- deux nuages ronds
+- des groupes de même taille
+> Il découpe l'espace par des frontières droites entre centres.
+
+? Que change la version « soft » (mélange de gaussiennes, EM) ?
++ chaque point appartient à chaque groupe avec une probabilité
+- les centres sont fixes
+- il n'y a plus de centres
+- la distance devient $\ell_1$
+> k-means est la limite quand la variance tend vers 0.
+
+# arbres | Arbres de décision
+une: On coupe l'espace en deux, encore et encore, en choisissant à chaque fois la coupure qui rend les morceaux les plus purs.
+casse: Sans limite de profondeur, un arbre apprend tout par cœur.
+ref: Fiche DDA, p. 17-18
+
+% gini
+
+% gini
+
+? Comment l'algorithme choisit-il une coupure ?
++ il essaie toutes les variables et tous les seuils, et garde le plus gros gain de pureté
+- au hasard
+- selon la moyenne
+- par descente de gradient
+> Glouton : le meilleur choix maintenant, pas le meilleur arbre.
+
+? Combien vaut l'entropie d'un nœud avec 50 % de chaque classe (deux classes, en bits) ?
+= 1
+> $-2 \times 0{,}5 \log_2 0{,}5 = 1$ ; un nœud pur vaut 0.
+
+? Comment évite-t-on qu'un arbre surapprenne ?
++ profondeur maximale
++ nombre minimal de points par feuille
++ élagage
+- plus de variables
+> Ou en moyennant beaucoup d'arbres : la forêt.
+
+? Quel est le grand défaut d'un arbre seul ?
++ il est instable : quelques données changent, et l'arbre change
+- il refuse les variables catégorielles
+- il faut normaliser les variables avant
+- il ne sait pas faire de régression
+> Forte variance : c'est elle que les forêts réduisent (p. 18).
+
+! F Il faut centrer et réduire les variables avant d'apprendre un arbre.
+> Une coupure $x \le s$ ne dépend que de l'ordre des valeurs (p. 18).
+
+? En régression, que prédit une feuille ?
++ la moyenne des $y$ de ses points
+- leur maximum
+- une droite ajustée sur ses points
+- la valeur du point le plus proche
+> D'où une fonction en escalier, qui n'extrapole pas (p. 17-18).
+
+? Arbre de profondeur 3, coupures en deux : combien de feuilles au plus ?
+= 8
+> $2^3$. Avec une seule coupure, deux paliers.
+
+# ensembles | Forêts et boosting
+une: Bagging : beaucoup de modèles instables en parallèle, on moyenne pour réduire la variance. Boosting : des modèles faibles à la suite, chacun corrige le précédent.
+casse: Moyenner des modèles identiques ne sert à rien : il faut les décorréler.
+ref: Fiche DDA, p. 22
+
+? Associe chaque méthode à ce qu'elle réduit surtout.
+& forêt aléatoire => la variance
+& boosting => le biais
+> Des arbres profonds pour la première, des arbres courts pour le second.
+
+? Quel hasard ajoute une forêt aléatoire par rapport au bagging ?
++ à chaque coupure, on ne regarde qu'un sous-ensemble de variables
+- on change les étiquettes
+- on tire la profondeur au sort
+- aucun
+> Pour décorréler les arbres.
+
+? Laquelle se parallélise le mieux ?
++ la forêt aléatoire : chaque arbre est indépendant
+- le boosting : chaque arbre est indépendant
+- les deux pareil
+- aucune
+> Le boosting est séquentiel par nature.
+
+% bootstrap
+
+? À quoi servent les points qu'un échantillon bootstrap a laissés de côté ?
++ à estimer l'erreur sans jeu de test : c'est l'erreur *out-of-bag*
+- à rien, on les jette
+- à initialiser l'arbre suivant
+- à calculer la profondeur
+> Environ 37 % des points pour chaque arbre (p. 23).
+
+? Remets une étape d'AdaBoost dans l'ordre.
+1) apprendre un classifieur faible avec les poids actuels
+2) mesurer son erreur pondérée
+3) en déduire son poids dans le vote final
+4) augmenter le poids des points mal classés
+> Le classifieur suivant se concentre sur ce qui reste raté (p. 23).
+
+? La moyenne de $B$ arbres de corrélation $\rho$ a pour variance $\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2$. Que reste-t-il avec une infinité d'arbres ?
++ $\rho\sigma^2$
+- 0
+- $\sigma^2$
+- $(1-\rho)\,\sigma^2$
+> Ajouter des arbres ne suffit pas : il faut les décorréler (p. 23).
+
+# svm | Marges, noyaux, voisins
+une: Le SVM cherche la frontière avec la plus grande marge ; un noyau la rend courbe sans jamais calculer les nouvelles variables.
+casse: Seuls les vecteurs de support comptent : enlever les autres points ne change rien.
+ref: Fiche DDA, p. 22
+
+? Que fait un grand $C$ dans un SVM ?
++ il punit fort les erreurs : marge étroite, risque de surapprentissage
+- il élargit la marge
+- il augmente le nombre de classes
+- rien
+> Petit $C$ : marge large, plus d'erreurs tolérées.
+
+? Qu'est-ce que l'astuce du noyau ?
++ remplacer les produits scalaires par $K(x,x')$, sans calculer les nouvelles coordonnées
+- supprimer des variables
+- diviser les données
+- chercher un minimum local
+> Le noyau RBF correspond à un espace de dimension infinie.
+
+? Dans un SVM à marge souple, un point a $0 < \hat\alpha_i < C$. Où est-il ?
++ exactement sur la marge
+- bien classé, loin derrière la marge
+- du mauvais côté de la frontière
+- au centre de sa classe
+> $\hat\alpha_i = 0$ : bien classé, au-delà de la marge. $\hat\alpha_i = C$ : dans la marge ou mal classé (p. 22).
+
+? Pourquoi normaliser les variables avant un k-NN ou un SVM ?
++ sinon la variable à la plus grande échelle domine la distance
+- pour réduire $n$
+- pour rendre les classes équilibrées
+- c'est inutile
+> Un salaire en euros écraserait un âge en années.
+
+# acp | ACP et dimension réduite
+une: Les premières composantes principales sont les directions où les données varient le plus : les premiers vecteurs singuliers des données centrées.
+casse: Sans centrer les données, la première composante pointe vers la moyenne, pas vers la variance.
+ref: Fiche DDA, p. 23-24
+
+% acpVariance
+
+? Quel lien entre ACP et SVD ?
++ ACP = SVD de la matrice centrée ; la variance expliquée est $\sigma_i^2 / \sum \sigma_j^2$
+- aucun
+- l'ACP n'utilise que $U$
+- la SVD est une approximation de l'ACP
+> Le même outil que dans MPNA.
+
+! F La direction de plus grande variance est toujours la meilleure pour séparer deux classes.
+> L'ACP ne regarde pas les étiquettes. La LDA, si.
+
+? Compléter une matrice de notes (films × utilisateurs) suppose qu'elle est…
++ de rang faible
+- symétrique
+- diagonale
+- creuse et sans structure
+> Quelques goûts suffisent à expliquer beaucoup de notes.
+
+? Tes variables sont les unes en mètres, les autres en millimètres. Que faire avant une ACP ?
++ diviser chaque variable par son écart-type
+- rien : l'ACP ne dépend pas des unités
+- garder seulement la plus grande
+- trier les lignes
+> Sinon la variable aux plus grands nombres prend toute la variance.
+
+? Tu gardes $r$ composantes. Qu'as-tu gagné, en langage de matrices ?
++ la meilleure approximation de rang $r$ de la matrice centrée
+- l'inverse de la matrice de covariance
+- une matrice diagonale de taille $r$
+- les $r$ lignes les plus importantes
+> C'est la SVD tronquée, meilleure au sens des moindres carrés (p. 23).
+
+? Compléter une matrice en minimisant son rang est trop dur. Par quoi remplace-t-on le rang ?
++ la norme nucléaire : la somme des valeurs singulières
+- le déterminant
+- la trace
+- le nombre de zéros
+> Le même tour que $\ell_1$ à la place de $\ell_0$ : un remplaçant convexe (p. 24).
+
+# profond | Réseaux de neurones
+une: Des couches affines séparées par des non-linéarités, réglées par descente de gradient stochastique ; la rétropropagation calcule tous les gradients en une passe arrière.
+casse: Sans non-linéarité, cent couches ne valent qu'une seule application linéaire.
+ref: Fiche DDA, p. 5-6
+
+% paramReseau
+
+? Que calcule la rétropropagation ?
++ le gradient de la perte par rapport à tous les poids, par la règle de la chaîne
+- les poids optimaux
+- le nombre de couches
+- l'erreur de test
+> Pour un coût proche de deux passes avant.
+
+? Pourquoi « stochastique » dans SGD ?
++ le gradient est estimé sur un petit lot tiré au hasard
+- les poids sont aléatoires
+- la perte est aléatoire
+- on tire le pas au sort
+> Moins cher par pas, et le bruit aide à généraliser.
+
+? Un pas d'apprentissage trop grand provoque…
++ une perte qui oscille ou diverge
+- un surapprentissage immédiat
+- un arrêt propre
+- rien
+> Trop petit : c'est juste très long.
+
+? Que fait l'arrêt précoce ?
++ il stoppe l'entraînement quand l'erreur de validation remonte
+- il stoppe après un temps fixé
+- il supprime les couches inutiles
+- il arrête les neurones morts
+> Une régularisation presque gratuite (p. 5-6).
+
+? Lesquels sont des hyperparamètres d'un réseau ?
++ la profondeur
++ le pas d'apprentissage
++ la taille des lots
+- les poids
+- les biais
+> Les poids et les biais sont appris ; le reste est choisi avant (p. 4 et 6).
+
+? Que promet le théorème d'approximation universelle ?
++ il existe un réseau assez large qui approche une fonction continue donnée
+- la descente de gradient trouve toujours le minimum global
+- ajouter des couches améliore toujours l'erreur de test
+- un réseau peut apprendre sans données
+> Il dit que de bons poids existent, pas qu'on les trouvera (p. 6).
+
+? 10 000 exemples, des lots de 100. Combien de pas de SGD dans une époque ?
+= 100
+> Une époque = un passage sur toutes les données.
+
+# graphique | Réseaux bayésiens
+une: Un graphe orienté qui factorise une loi jointe : chaque variable ne dépend que de ses parents.
+casse: Deux causes indépendantes deviennent liées dès qu'on observe leur effet commun.
+ref: Fiche DDA, p. 19
+
+% bayes
+
+? Une intrusion ou un court-circuit peuvent déclencher l'alarme, sans rapport entre eux. Elle sonne, et tu apprends qu'il y a un court-circuit. Que devient la probabilité d'une intrusion ?
++ elle baisse : une cause suffit à expliquer l'alarme
+- elle monte
+- elle ne change pas
+- elle vaut 1
+> C'est l'effet d'explication (*explaining away*).
+
+? Trois variables binaires en chaîne $A \to B \to C$. Combien de probabilités faut-il donner ?
+= 5
+> 1 pour $A$, 2 pour $B$ sachant $A$, 2 pour $C$ sachant $B$ ; contre 7 pour la loi jointe complète.
+
+? $A \to B \leftarrow C$. Quand $A$ et $C$ deviennent-elles dépendantes ?
++ quand on observe $B$
+- toujours
+- jamais
+- quand on n'observe rien
+> C'est la *v-structure*, l'inverse de la chaîne et de la fourche (p. 19).
+
+? Batterie → capteur → alarme. Tu sais déjà dans quel état est le capteur. Apprendre l'état de la batterie change-t-il la probabilité de l'alarme ?
++ non : le capteur fait écran
+- oui, toujours
+- seulement si l'alarme sonne
+- impossible à dire
+> Dans une chaîne, connaître le maillon du milieu coupe le lien (p. 19).
+
+! F Un réseau bayésien peut contenir un cycle.
+> Sans cycle : c'est ce qui permet d'écrire la loi jointe comme un produit de $p(x_i \mid \text{parents})$ (p. 19).

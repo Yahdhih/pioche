@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Galerie des questions</title>
+<link rel="stylesheet" href="../lib/katex/katex.min.css"><link rel="stylesheet" href="../css/style.css"><script src="../lib/katex/katex.min.js"></script>
+<style>body{padding:20px}.liste{display:grid;gap:26px;max-width:780px;margin:0 auto}.carte{min-height:0}.ident{font:400 13px var(--mono);color:var(--texte2);margin-bottom:-18px}</style></head>
+<body><main class="liste" id="l"></main>
+<script type="module">
+// Relire les questions d'un cours : galerie.html?cours=quant&etat=corrige ; ?gen=quant pour les générateurs ; ?type=ordre
+import { lireCours, lireMissions } from '../js/parse.js'; import { Carte } from '../js/carte.js'; import { fabriquer, GEN } from '../js/gen/index.js'; import { alea } from '../js/gen/outils.js'; import { afficherRetour } from '../js/correction.js';
+const p = new URLSearchParams(location.search), r = alea(+(p.get('graine') || 4)), cours = (p.get('cours') || 'compil').split(','), l = document.getElementById('l'); let k = 0;
+const [de, a] = (p.get('n') || '0-400').split('-').map(Number);
+for (const id of cours) {
+  const c = lireCours(await (await fetch(`../cours/${id}.txt`)).text());
+  for (const n of c.notions) {
+    const qs = p.has('gen') ? n.gens.map(g => fabriquer(g, +(p.get('graine') || 4), p.has('dur'))) : n.questions;
+    for (const q of qs) {
+      if (p.get('type') && q.type !== p.get('type')) continue; if (k++ < de || k > a) continue;
+      const x = new Carte(q, { cours: c.id, entete: c.court, nature: q.type, numero: c.court.slice(0, 4) + String(k).padStart(4, '0'), melange: r.melange, pari: true, surValider() { afficherRetour(x, { mot: x.part >= 1 ? 'Juste.' : 'Faux.', points: x.part >= 1 ? 20 : -10, q, notion: n }); } });
+      l.insertAdjacentHTML('beforeend', `<p class="ident">${n.id} ${q.id}</p>`); l.append(x.el);
+      if (p.get('etat') === 'corrige') { if (x.options) x.options.forEach((o, i) => { if (o.ok) { x.choix = i; x.coches?.add(i); } }); if (x.champ) x.champ.value = q.type === 'nombre' ? q.rep : q.acceptes[0]; if (q.type === 'ordre') x.suite = q.etapes.map((_, i) => x.items.findIndex(y => y.i === i)); if (q.type === 'paires') { x.gauche.forEach((g, i) => x.liens.set(i, x.droite.findIndex(d => d.i === g.i))); x.courant = 99; } if (q.type === 'bug') x.choix = q.fautes[0]; if (q.type === 'recite') x.phase = 'pari'; x.valider(2, q.type === 'recite' ? 1 : undefined); }
+    }
+  }
+}
+window.pret = k;
+</script></body></html>

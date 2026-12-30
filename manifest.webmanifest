@@ -1,0 +1,24 @@
+{
+  "name": "Pioche",
+  "short_name": "Pioche",
+  "description": "Une carte à la fois, sans jamais savoir ce qui vient après.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./#jouer",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#161b1d",
+  "theme_color": "#161b1d",
+  "categories": ["education", "games"],
+  "icons": [
+    { "src": "icones/icone.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Jouer", "url": "./#jouer" },
+    { "name": "Avancement", "url": "./#avancement" },
+    { "name": "Missions", "url": "./#missions" }
+  ]
+}

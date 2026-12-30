@@ -1,0 +1,66 @@
+// Joue 60 jours avec un élève simulé et vérifie les règles du jeu.   node tests/moteur.mjs
+import { readFileSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { lireCours, lireMissions } from '../js/parse.js';
+import { alea } from '../js/gen/outils.js';
+import * as M from '../js/moteur.js';
+
+const D = new URL('../cours/', import.meta.url);
+const cours = readdirSync(D).filter(f => f.endsWith('.txt') && !['missions.txt', 'eclats.txt'].includes(f)).map(f => lireCours(readFileSync(new URL(f, D), 'utf8')));
+const C = M.indexer(cours, lireMissions(readFileSync(new URL('missions.txt', D), 'utf8')));
+
+// jours et semaines
+assert.equal(M.jourDe(new Date(2026, 11, 30, 3, 59).getTime()), '2026-12-29');
+assert.equal(M.jourDe(new Date(2026, 11, 30, 4, 1).getTime()), '2026-12-30');
+assert.equal(M.plusJours('2026-12-30', 3), '2027-01-02');
+assert.equal(M.ecartJours('2027-03-27', '2027-03-30'), 3);   // passage à l'heure d'été
+assert.equal(M.semaineDe('2027-01-03'), '2026-12-28');
+
+function jouer(graine, jours, parJour, talent) {
+  const r = alea(graine), e = M.etatNeuf(), sait = {}, natures = {}, bilan = { neuves: 0, acquises: 0, evts: {}, meme: 0, memeCours: 0, cartes: 0, repetees: 0 }, t0 = new Date(2027, 0, 4, 18, 0).getTime();
+  let dern = [], qs = [];
+  for (let d = 0; d < jours; d++) {
+    if (d % 11 === 10) continue;                       // un jour sans jouer de temps en temps
+    let t = t0 + d * 864e5; const j = M.jourDe(t); M.ouvrirJour(e, j);
+    for (let k = 0; k < parJour; k++) {
+      const c = M.tirer(e, C, r, t), id = c.notion.id; assert.ok(c.q && c.q.q, 'carte vide');
+      natures[c.nature] = (natures[c.nature] || 0) + 1; bilan.cartes++;
+      if (dern.at(-1) === id) bilan.meme++; if (dern.length > 1 && dern.slice(-2).concat(id).every(x => x.split('.')[0] === id.split('.')[0])) bilan.memeCours++;
+      if (!c.q.gen && qs.slice(-5).includes(c.q.id)) bilan.repetees++; qs.push(c.q.id); dern.push(id);
+      const m = (sait[id] ??= { f: 0.35 + 0.25 * talent, d }); m.f = Math.max(0.3, m.f * 0.97 ** (d - m.d)); m.d = d;
+      const juste = r() < m.f, pari = c.prediction ? 0 : m.f > 0.8 ? 3 : m.f > 0.5 ? 2 : 1; m.f = Math.min(0.97, m.f + 0.09 * talent + (juste ? 0.05 : 0.02));
+      const res = M.repondre(e, C, c, { part: +juste, pari, ms: 6000 + r() * 14000 }, r, t); t += 15000;
+      if (res.premiere) bilan.neuves++; if (res.acquise) bilan.acquises++;
+      assert.ok(e.front.length <= M.FRONT + 1, 'front trop large ' + e.front.length); assert.equal(new Set(e.front).size, e.front.length);
+      assert.ok(e.n[id].c >= 0 && e.n[id].c <= 1); assert.ok(e.pts >= 0);
+      const ev = M.evenement(e, C, r, res, t); if (ev) bilan.evts[ev] = (bilan.evts[ev] || 0) + 1; if (ev === 'boss') e.boss[M.semaineDe(j)] = 1; if (ev === 'coffre') M.coffre(e, C, r, 9);
+    }
+  }
+  const S = Object.keys(e.n).reduce((a, id) => { const s = M.statut(e, id); a[s] = (a[s] || 0) + 1; return a; }, {});
+  return { e, bilan, natures, S };
+}
+for (const [nom, talent, jours, cartes] of [['élève moyen', 0.6, 60, 70], ['élève rapide', 1.2, 60, 70], ['petites séances', 0.8, 60, 15]]) {
+  const { e, bilan: b, natures, S } = jouer(7, jours, cartes, talent);
+  console.log(`${nom} : ${b.neuves} notions découvertes, ${b.acquises} acquises, ${e.pts} flops (niveau ${M.niveauDe(e.max) + 1}/${M.NIVEAUX.length}), série record ${e.serie.record}`);
+  console.log('   cartes', JSON.stringify(natures), '| événements', JSON.stringify(b.evts), '| statuts', JSON.stringify(S), '| taille', Math.round(JSON.stringify(e).length / 1024) + ' Ko');
+  assert.ok(b.meme <= b.cartes * 0.002, 'même notion deux fois de suite : ' + b.meme);
+  assert.ok(b.memeCours <= b.cartes * 0.02, 'trois fois le même cours : ' + b.memeCours);
+  assert.ok(b.repetees <= b.cartes * 0.01, 'question répétée trop vite : ' + b.repetees);
+}
+// une erreur revient, puis s'efface après 3 réussites sur 3 jours
+{
+  const r = alea(3), e = M.etatNeuf(); let t = new Date(2027, 0, 4, 18).getTime(); const j = M.jourDe(t), n = C.notions.get('compil.slr'), q = n.questions.find(q => q.type === 'choix');
+  M.ouvrir(e, n.id, j); delete e.n[n.id].neuf; const carte = { notion: n, q };
+  M.repondre(e, C, carte, { part: 0, pari: 3, ms: 5000 }, r, t); assert.equal(e.err[q.id].p, 3); assert.equal(e.file.length, 1);
+  for (let d = 0; d < 3; d++) { t += 864e5; M.repondre(e, C, carte, { part: 1, pari: 3, ms: 5000 }, r, t); } assert.equal(e.err[q.id], undefined);
+}
+// un pari honnête rapporte le plus : seuils à 1/2 et 3/4
+{
+  const G = M.GAIN, esp = (b, p) => p * G[b][0] + (1 - p) * G[b][1], meilleur = p => [1, 2, 3].reduce((a, b) => esp(b, p) > esp(a, p) ? b : a);
+  assert.deepEqual([0.3, 0.45, 0.55, 0.7, 0.8, 0.95].map(meilleur), [1, 1, 2, 2, 3, 3]);
+}
+// gel de série
+{ const e = M.etatNeuf(); e.serie = { n: 5, dernier: '2027-01-04', record: 5, gels: 1 }; assert.deepEqual(M.ouvrirJour(e, '2027-01-06'), { gels: 1 }); assert.equal(e.serie.n, 5); assert.deepEqual(M.ouvrirJour(e, '2027-01-08'), { perdue: 5 }); assert.equal(e.serie.n, 0); }
+// missions : toutes atteignables, avec au moins 3 questions
+{ const r = alea(5), e = M.etatNeuf(); let min = 99; for (const m of C.missions) min = Math.min(min, M.questionsMission(e, C, m, r).length); console.log('missions : au moins', min, 'questions au retour'); assert.ok(min >= 3); for (const [a, b] of [[0, 6], [7, 16], [17, 40]]) assert.ok(M.choisirMission(e, C, r, { min: a, max: b })); }
+console.log('moteur : tout est bon');

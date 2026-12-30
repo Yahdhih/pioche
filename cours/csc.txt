@@ -1,0 +1,1130 @@
+@@ csc | CSC | C et concurrence | De l'octet au verrou
+
+# octets | Des octets et des adresses
+une: La mémoire est un grand tableau d'octets numérotés ; un type dit combien d'octets lire et comment les comprendre.
+casse: Un Mac et un PC sont petit-boutistes : le premier octet en mémoire est celui de poids faible.
+ref: C, partie A
+
+% petitBoutiste
+
+? Un vidage montre, depuis l'adresse la plus basse, les octets `78 56 34 12` d'un `int` sur un Mac Apple silicon. Quelle est sa valeur, en hexadécimal ?
+~ 0x12345678
+> Petit-boutiste : le premier octet est celui de poids faible. On lit de droite à gauche : `0x12345678`. Écrire `0x78563412`, c'est lire dans l'ordre de la mémoire, comme sur une machine gros-boutiste.
+
+? `short s = -3;` Quels octets sont rangés, depuis l'adresse la plus basse ?
+- `ff fd`
+- `83 00`
++ `fd ff`
+- `03 80`
+> Sur 16 bits, en complément à deux, $-3$ vaut `0xfffd`. En petit-boutiste, l'octet de poids faible `fd` vient d'abord. `03 80` serait un codage « signe et valeur absolue » rangé en petit-boutiste, et `ff fd` est l'ordre gros-boutiste.
+
+? Un tableau de `double` commence à `0x16fdff7a8`. Quelle est l'adresse de l'élément d'indice 11 ?
+~ 0x16fdff800
+> $11 \times 8 = 88 =$ `0x58`. Puis `0x...7a8 + 0x58` : $8 + 8 = 16$, on pose `0` et l'on retient 1 ; $\mathtt{a} + 5 + 1 = 16$, on pose `0` et l'on retient 1 ; $7 + 1 = 8$. Donc `0x16fdff800`. Fais le calcul en hexadécimal, chiffre par chiffre, avec les retenues.
+
+? Qu'est-ce qui est vrai de ces zones d'octets ?
++ `0x1018` est le premier octet **après** une zone de 24 octets qui commence à `0x1000`
+- les zones de 24 octets à `0x1000` et de 8 octets à `0x1018` se chevauchent
+- les zones de 16 octets à `0x1000` et de 16 octets à `0x1010` se chevauchent
+- un accès de 4 octets à `0x1016` reste entièrement dans la zone de 24 octets qui commence à `0x1000`
+> Une zone de $n$ octets à $a$ est l'intervalle $[a, a+n)$. $[\mathtt{0x1018}, \mathtt{0x1020})$ commence juste après $[\mathtt{0x1000}, \mathtt{0x1018})$ : voisines, pas chevauchantes. Deux zones de 16 octets à `0x1000` et `0x1010` sont **voisines** : la première finit juste avant `0x1010`.
+
+? `x0` contient `0x2000`. Quels octets lit `ldr w1, [x0, #8]` ?
+- `0x2000` à `0x2007`
++ `0x2008` à `0x200b`
+- `0x2008` à `0x200f`
+- `0x2020` à `0x2023`, car l'adresse est `x0 + 8 × 4`
+> L'adresse est `x0 + 8` en **octets** : le décalage d'une instruction est toujours en octets. `w1` est un registre de 32 bits : 4 octets. Avec `x1`, ce seraient 8 octets. C'est le compilateur qui multiplie l'indice par la taille de l'élément avant d'écrire l'instruction.
+
+? `int t[4];` et `x0` contient l'adresse de `t`. Quelle case modifie `str w1, [x0, #4]` ?
+- `t[4]`, hors du tableau
+- les 4 premiers octets de `t[0]`
+- `t[0]` et `t[1]` à moitié chacun
++ `t[1]`
+> `t[1]` occupe les octets 4 à 7 depuis le début du tableau, et `w1` en écrit 4 à partir de `x0 + 4`. L'élément `t[4]` serait à `#16`.
+
+? En C (pas en C++), que vaut `sizeof('a')` ?
+= 4
+> En C, une constante caractère comme `'a'` est de type **`int`**, pas `char`. Donc `sizeof('a') == sizeof(int)`, qui vaut 4 sur un Mac Apple silicon. En C++, ce serait 1.
+
+? Sur un Mac Apple silicon, `char c = 200; printf("%d\n", c);` affiche quoi ?
+= -56
+> Sur Apple arm64, comme sur x86, `char` est **signé** (le Linux d'arm64 fait l'inverse). 200 ne tient pas dans un `char` signé : la conversion donne $200 - 256 = -56$, et `printf` reçoit l'`int` −56. Pour manipuler des octets, utilise `unsigned char` ou `uint8_t`.
+
+? `unsigned char a = 250; a += 10;` Que vaut `a` ?
+= 4
+> L'arithmétique non signée est modulo $2^8$ ici : $260 \bmod 256 = 4$. Le calcul se fait en `int` (260), puis la conversion vers `unsigned char` garde les 8 bits du bas. Pas de comportement indéfini : seul le dépassement **signé** l'est.
+
+? `int x = 7; printf("%d\n", &x);` Que se passe-t-il sur un Mac Apple silicon ?
+- le programme affiche l'adresse de `x` en décimal, car `printf` convertit tout argument entier selon le format demandé
+- le programme affiche 7
++ un comportement indéfini : le format et le type de l'argument ne correspondent pas
+- le programme ne compile pas : passer une adresse là où le format attend un `int` est une erreur de type en C
+> Le format doit correspondre exactement au type de l'argument. Sur arm64, un `int` et un pointeur passent dans des registres de tailles différentes : on peut voir les 32 bits du bas de l'adresse, ou autre chose. `%p` attend un `void *`.
+
+? Où vivent ces objets dans un processus ?
++ une variable locale non `static` : dans le cadre de pile de la fonction
+- un bloc obtenu par `malloc` : dans le segment de données, à côté des variables globales
++ la chaîne littérale `"bonjour"` : dans une zone en lecture seule, avec le code
++ une variable locale `static` : avec les globales, et elle vit pendant tout le programme
++ un paramètre de fonction : dans un registre, ou dans le cadre de pile de la fonction appelée
+> Pile (ou registres) pour les variables automatiques et les paramètres, tas pour `malloc`, données et `bss` pour les objets statiques, lecture seule pour le code et les littéraux. Écrire dans `"bonjour"` provoque une faute de protection (SIGBUS ou SIGSEGV).
+
+? Compilé en `-O2`, `int x = f(); return x + 1;` ne range jamais `x` en mémoire. Qu'est-ce qui forcerait le compilateur à lui donner une adresse ?
+- déclarer `x` en `register`
+- l'initialiser avec une constante
++ prendre son adresse, `&x`, et la passer à une fonction que le compilateur ne voit pas : il doit alors ranger `x` sur la pile
+- l'afficher avec `printf("%d", x)` : `printf` est une fonction externe, qui lit ses arguments en mémoire
+> Un objet n'a besoin d'une place en mémoire que si quelqu'un peut y accéder par une adresse. `&x` qui s'échappe vers du code inconnu oblige à le ranger sur la pile. `printf("%d", x)` reçoit une **copie** de la valeur, dans un registre.
+
+? Tu lances deux fois `printf("%p\n", (void *)&x);` sur une variable locale. Les deux exécutions affichent des adresses différentes. Pourquoi ?
+- le programme est faux : une adresse est fixée à la compilation, donc deux lancements doivent afficher la même
+- `x` a été déplacée par le ramasse-miettes
++ l'ASLR
+- `%p` affiche l'adresse physique de la page, que le noyau choisit selon la mémoire libre au lancement
+> L'ASLR complique les attaques qui ont besoin d'adresses connues. Dans un même lancement, l'adresse de `x` est stable. Ne compte jamais sur une adresse précise d'une exécution à l'autre : compare les adresses entre elles, ou les décalages.
+
+# etoiles | Les étoiles et les flèches
+une: `&` donne l'adresse, `*` suit la flèche ; chaque étoile du type est une flèche à suivre.
+casse: `*p++` avance le pointeur, `(*p)++` incrémente la valeur.
+ref: C, partie A
+
+? `int x; int *p = &x; int **pp = &p;` Quel est le type de `&pp` ?
+~ int *** | int***
+> `pp` est un `int **` ; `&` ajoute une étoile : `int ***`. L'algèbre des étoiles suffit, sans dessiner la mémoire.
+
+? `int *p, q;` Quel est le type de `q` ?
+- `int *`
++ `int`
+- `int **`
+- la déclaration ne compile pas
+> L'étoile s'attache au **déclarateur** `p`, pas au type de base. La ligne déclare « `*p` est un `int` » et « `q` est un `int` ». Pour deux pointeurs : `int *p, *q;`, ou une ligne chacun.
+
+? ```c
+int a = 1, b = 2;
+int *p = &a, *q = &b;
+*p = *q;
+p = q;
+*p = 3;
+printf("%d %d\n", a, b);
+```
+Qu'affiche ce code ?
+= 23
+> `*p = *q` copie la **valeur** de `b` dans `a` : `a = 2`. `p = q` déplace la **flèche** : `p` pointe maintenant vers `b`. `*p = 3` écrit donc dans `b`.
+
+? `int x, t[4], *p = t;` et `int f(void);`. Lesquelles de ces expressions sont acceptées par le compilateur ?
++ `&x`
+- `&(x + 1)`
++ `&*p`
++ `&p[2]`
+- `&f()`
+- `&42`
+> `&` exige une **lvalue**, une expression qui désigne un objet. `x + 1`, `f()` et `42` sont des valeurs, sans place en mémoire. `*p` et `p[2]` désignent des objets. `&*p` vaut `p` : le C ne fait même pas l'accès mémoire.
+
+? ```c
+int t[] = {10, 20};
+int *p = t;
+int v = *p++;
+(*p)++;
+printf("%d %d\n", v, t[1]);
+```
+Qu'affiche ce code ?
+= 1021
+> `*p++` se lit `*(p++)` : on lit `*p` (10), puis `p` avance sur `t[1]`. `(*p)++` incrémente l'**objet** pointé : `t[1]` passe à 21. La différence entre `*p++` et `(*p)++` revient à chaque examen.
+
+? `int x = 5; int *p = &x; int **pp = &p; **pp = 7; *pp = NULL;` Où en est-on ?
+- `x == 5` et `p == NULL`
+- `x == 7` et `p == &x`
++ `x == 7` et `p == NULL`
+- `x == 7` et `pp == NULL`
+> `**pp` désigne `x` : on y écrit 7. `*pp` désigne `p` : on y écrit `NULL`. `pp` lui-même n'a pas changé, il pointe toujours vers `p`.
+
+? `pp` (un `int **`) est dans `x0`. Quelle expression C calcule ce code ?
+```asm
+ldr  x8, [x0]
+ldr  w0, [x8, #4]
+```
+- `*pp[1]`
++ `(*pp)[1]`
+- `**pp + 1`
+- `pp[1][0]`
+> Le premier chargement lit 8 octets à `pp` : c'est `*pp`, un `int *`. Le second lit 4 octets à `*pp + 4 octets` : l'`int` d'indice 1, `(*pp)[1]`. `*pp[1]` se lit `*(pp[1])` : il chargerait d'abord à `pp + 8`. `**pp + 1` est une addition sur la valeur, sans décalage d'adresse.
+
+? `int *p;` (non initialisé, variable locale), puis `*p = 3;`. Qu'est-ce qui est vrai ?
++ c'est un comportement indéfini, même si le programme semble marcher
+- `p` vaut forcément `NULL`, donc le programme plante à coup sûr
++ le compilateur peut avertir (`-Wuninitialized`), mais il n'est pas obligé de refuser
+- le programme plante forcément, au plus tard au retour de la fonction
+- l'écriture va dans une zone réservée par le compilateur pour ces cas
+> Une variable locale non initialisée contient ce qui traînait dans la pile. Si c'est une adresse valide, `*p = 3` écrit n'importe où, par exemple dans une autre variable, sans planter : c'est le pire des cas, et rien n'oblige le programme à planter. Initialise toujours un pointeur, à `NULL` au minimum.
+
+? `int a = 6, b = 3, *p = &b; int r = a**p;` Que vaut `r` ?
+= 18
+> `a**p` se lit `a * (*p)` : une multiplication par la valeur pointée, $6 \times 3$. Le même symbole sert d'opérateur binaire (multiplier) et d'opérateur unaire (déréférencer). Ajoute des espaces : `a * *p`.
+
+? Pour échanger le **contenu** de `x` et `y` à travers `int *p = &x, *q = &y;`, que faut-il écrire ?
+- `int *t = p; p = q; q = t;`
++ `int t = *p; *p = *q; *q = t;`
+- `int *t = *p; *p = *q; *q = t;`
+- `*p = *q; *q = *p;`
+> La première échange les **flèches** : `x` et `y` ne changent pas. La troisième met un `int` dans un `int *`, et ne compile pas sans avertissement. La dernière perd l'ancienne valeur de `x` : il faut une variable temporaire, de type `int`.
+
+? `int *p = NULL; int *q = &*p;` Est-ce un comportement indéfini ?
+- oui : `*p` déréférence `NULL`
++ non : `&*p` vaut `p`, sans accès mémoire
+- seulement en `-O0` ; en `-O2`, le compilateur simplifie `&*p` en `p` avant d'évaluer `*p`
+- le compilateur refuse cette expression
+> La norme C précise que dans `&*E`, ni `*` ni `&` ne sont évalués : le résultat est `E`. Par contre, `int y = *p;` lit la mémoire, et c'est indéfini. Ce cas limite montre que `*` désigne un objet, et ne « lit » que si l'on se sert de sa valeur.
+
+# copie | Le C passe tout par copie
+une: Une fonction reçoit des copies ; pour changer une variable de l'appelant, il faut son adresse.
+casse: Modifier le pointeur reçu ne change rien chez l'appelant : il faut un pointeur de pointeur, ou un retour.
+ref: C, partie A
+
+? ```c
+void alloue(int *p) { p = malloc(sizeof *p); *p = 5; }
+...
+int *q = NULL;
+alloue(q);
+```
+Qu'est-ce qui est vrai après l'appel ?
++ `q` vaut toujours `NULL`
++ le bloc alloué est perdu : une fuite
+- `*q` vaut 5
+- le programme plante dans `alloue`, car `p` vaut `NULL`
+> `p` est une **copie** de `q`. L'affecter change la copie, pas `q`. Le bloc n'est référencé que par `p`, qui disparaît au retour. Il n'y a pas de plantage : on écrit à travers la nouvelle valeur de `p`, qui est valide. Pour « renvoyer » un pointeur : `int *alloue(void)`, ou `void alloue(int **pp)` avec `*pp = malloc(…)`.
+
+? `static int g = 4; void pointe(int **pp) { *pp = &g; }`, puis `int *q = NULL; pointe(&q); *q += 1;` Que vaut `g` ?
+- 4 : `pointe` n'a modifié qu'une copie
++ 5
+- le programme plante, car `q` vaut `NULL`
+- comportement indéfini : `g` est `static`
+> `pp` est une copie de `&q`, mais la copie d'une adresse mène au même objet : `*pp = &g` écrit dans `q`. Ensuite `*q` est `g`. Un objet `static` vit pendant tout le programme : renvoyer son adresse est sûr.
+
+? ```c
+void h(int a, int *b) { a++; (*b)++; b++; }
+...
+int x = 1, y = 1;
+h(x, &y);
+printf("%d %d\n", x, y);
+```
+= 12
+> `a` est une copie de `x` : `a++` ne touche pas `x`. `(*b)++` modifie `y` à travers l'adresse. `b++` déplace la copie du pointeur, sans effet pour l'appelant.
+
+? ```c
+void xorswap(int *a, int *b) { *a ^= *b; *b ^= *a; *a ^= *b; }
+int v = 7; xorswap(&v, &v);
+```
+Que vaut `v` ?
+= 0
+> Quand `a` et `b` désignent le même objet, `*a ^= *b` fait $v \oplus v = 0$, et tout reste à 0. C'est le défaut caché de l'échange « sans variable temporaire » : il suppose deux objets distincts. La version avec `int t` marche toujours.
+
+? `int n; scanf("%d", n);` Que se passe-t-il ?
+- `scanf` lit un nombre dans une copie de `n`, qui reste inchangée, comme pour toute fonction qui reçoit un `int`
+- le compilateur ajoute le `&` manquant
++ `scanf` utilise la valeur indéterminée de `n` comme adresse : comportement indéfini
+- `scanf` détecte que `n` n'est pas une adresse valide, renvoie une erreur et ne touche à rien
+> `scanf` doit **modifier** `n` : elle a besoin de son adresse. Avec `n`, elle reçoit un nombre quelconque et l'utilise comme adresse. C'est le même principe que tout paramètre de sortie.
+
+? `int x = 1, y = 2;` Lesquelles de ces lignes compilent ?
++ `const int *p = &x; p = &y;`
+- `const int *p = &x; *p = 3;`
++ `int *const q = &x; *q = 3;`
++ `int *const q = &x; int *r = q; r = &y;`
++ `const int *const r = &x; int z = *r;`
+> Lis de droite à gauche. `const int *p` : « `p` est un pointeur vers un `int` constant ». On peut déplacer `p`, pas écrire à travers lui. `int *const q` : « `q` est un pointeur constant vers un `int` ». On peut écrire à travers `q`, pas le déplacer ; mais copier `q` dans un autre pointeur `r`, puis déplacer `r`, est permis.
+
+? `struct pt { int x, y; }; void bouge(struct pt p) { p.x++; }` On appelle `bouge(a)`. Que devient `a.x` ?
++ il ne change pas : toute la structure est copiée dans `p`
+- il augmente de 1, car une structure est passée par adresse
+- il augmente de 1 seulement si la structure fait plus de 16 octets
+- comportement indéfini
+> Une structure est copiée comme un `int`, champ par champ, quelle que soit sa taille. Pour la modifier, passe `struct pt *p` et écris `p->x++`. Pour une grosse structure en lecture seule, `const struct pt *` évite la copie.
+
+? `void zero(int t[10]) { t[0] = 0; }` On appelle `zero(tab)`. Pourquoi `tab[0]` change-t-il, alors que « tout est copié » ?
+- les tableaux font exception : ils sont passés par référence
++ le paramètre est en réalité un `int *` : on copie l'adresse du premier élément, qui mène au tableau de l'appelant
+- le 10 dans `int t[10]` indique au compilateur de partager le tableau au lieu de le copier, ce qu'il ne fait pas sans taille
+- il ne change pas : seule une copie du tableau est modifiée
+> Un tableau en argument se convertit en pointeur vers son premier élément, et `int t[10]` comme paramètre veut dire `int *t`. Le 10 est ignoré. La règle « tout est copié » tient toujours : c'est l'adresse qui est copiée.
+
+? Dans `void f(int t[10]) { printf("%zu\n", sizeof t); }`, qu'affiche `sizeof t` sur un Mac Apple silicon ?
+= 8
+> `t` est un `int *` : 8 octets, et non $10 \times 4 = 40$. Le compilateur avertit (`-Wsizeof-array-argument`). Passe toujours la taille d'un tableau en paramètre à part.
+
+? `void divmod(int a, int b, int *q, int *r) { *q = a / b; if (r) *r = a % b; }` Quel appel est un comportement indéfini ?
+- `divmod(7, 2, &q, NULL)`
+- `divmod(7, 2, &q, &r)`
++ `divmod(7, 2, NULL, &r)`
+- `divmod(7, 2, &q, &q)`
+> Seule la sortie `r` est facultative : la fonction teste `r` avant d'écrire. `*q` est écrit sans test, et écrire à `NULL` est indéfini. Avec `&q` deux fois, on écrit deux fois dans `q` : le reste gagne, mais c'est défini.
+
+? `long strtol(const char *s, char **end, int base);` Pourquoi `end` a-t-il deux étoiles ?
+- parce que `strtol` renvoie, par `end`, un tableau de chaînes : les morceaux restants après le nombre
++ il modifie un `char *` chez toi
+- pour pouvoir passer une chaîne constante : `char **` est la façon d'écrire « pointeur vers une chaîne non modifiable »
+- parce que `s` est déjà un pointeur
+> La question unique pour lire une API : « que doit modifier la fonction chez moi ? ». Ici, un `char *`. Il faut donc son adresse, un `char **` : `char *fin; strtol(s, &fin, 10);`.
+
+# tableaux | Tableaux et chaînes
+une: Un tableau se transforme en pointeur vers sa première case presque partout ; `t[i]` n'est qu'une écriture de `*(t + i)`.
+casse: Dans une fonction, `sizeof t` donne la taille du pointeur, pas celle du tableau.
+ref: C, partie A
+
+% pointeurArith
+
+? `int t[5] = {1, 2, 3, 4, 5}; int *p = t + 1; printf("%d\n", p[2] + *(t + 4) - 1[t]);` Qu'affiche ce code ?
+= 7
+> `p[2]` est `*(p + 2)`, soit `t[3] = 4`. `*(t + 4)` est `t[4] = 5`. `1[t]` est `*(1 + t)`, soit `t[1] = 2` : l'indexation est commutative. $4 + 5 - 2 = 7$.
+
+? `int t[10];` Sur un Mac Apple silicon, de combien d'**octets** `(char *)(&t + 1) - (char *)t` sépare-t-il les deux adresses ?
+= 40
+> `&t` est un pointeur vers le tableau entier, de type `int (*)[10]`. `&t + 1` avance d'un tableau : 40 octets. `t + 1`, lui, n'avancerait que d'un `int`, 4 octets. Même adresse de départ, types différents, pas différents.
+
+? `int t[4]; int *p;` Lesquelles de ces opérations sont **définies** ?
++ `p = t + 4;` (sans déréférencer `p`)
+- `p = t + 5;`
+- `p = t - 1;`
++ `for (p = t; p != t + 4; p++) *p = 0;`
+- `int x = t[4];`
+> On peut former l'adresse « un après la fin » (`t + 4`), pour les comparaisons, mais pas la déréférencer. Toute autre adresse hors de $[t, t+4]$, même jamais utilisée, est déjà un comportement indéfini : `t - 1` compris, ce qui rend faux certains parcours à l'envers.
+
+? `char a[] = "abc"; char *b = "abc";` Qu'est-ce qui est vrai ?
+- `sizeof a` et `sizeof b` valent 4 tous les deux : `"abc"` occupe 4 octets, terminateur compris, dans les deux cas
+- `a[0] = 'X'` et `b[0] = 'X'` sont tous les deux permis
++ `sizeof a` vaut 4, `sizeof b` vaut 8 ; écrire dans `a` est permis, dans `b` non
+- `a == b` est vrai : le compilateur range les deux `"abc"` au même endroit, et `a` s'y réfère
+> `a` est un tableau de 4 `char` (le terminateur compris), initialisé par copie : il t'appartient. `b` est un pointeur vers une chaîne littérale, rangée en lecture seule : 8 octets de pointeur, et y écrire plante sur un Mac Apple silicon. `==` compare des adresses : utilise `strcmp`.
+
+? `char s[8]; strncpy(s, "dromadaire", sizeof s);` Combien de `'\0'` y a-t-il dans `s` ?
+= 0
+> `strncpy` copie au plus 8 caractères, et n'ajoute **pas** de terminateur si la source est plus longue. `s` contient `dromadai`, sans `'\0'` : `printf("%s", s)` lit au-delà du tableau. `snprintf(s, sizeof s, "%s", src)` termine toujours la chaîne.
+
+? `int m[3][4];` Quel est le type de `m[1]`, et à combien d'octets de `m` commence-t-il ?
+- `int *`, à 4 octets
+- `int **`, à 8 octets : `m` est un tableau de pointeurs vers ses lignes
++ `int [4]`, à 16 octets
+- `int [3]`, à 12 octets
+> `m` est un tableau de 3 lignes, et chaque ligne est un `int [4]`. Les lignes se suivent sans pointeur intermédiaire : `m[1]` commence après la première ligne, $4 \times 4 = 16$ octets plus loin. C'est pourquoi `int m[3][4]` ne peut pas être passé là où l'on attend un `int **`.
+
+? Une fonction doit recevoir `int m[3][4]`. Quel prototype est correct ?
+- `void f(int **m);`
++ `void f(int (*m)[4], int nlignes);`
+- `void f(int *m[4], int nlignes);`
+- `void f(int m[][], int nlignes, int ncols);`
+> `m` se convertit en pointeur vers sa première ligne : `int (*)[4]`, « pointeur vers un tableau de 4 `int` ». `int *m[4]` est un tableau de 4 **pointeurs**. `int **` attendrait des pointeurs rangés en mémoire, qui n'existent pas. `int m[][]` est interdit : seule la première dimension peut manquer.
+
+? `uint32_t t[4]; char *c = (char *)t;` De combien d'**éléments de `t`** `(uint32_t *)(c + 8)` est-il au-delà de `t` ?
+= 2
+> `c + 8` avance de 8 octets, car `c` est un `char *`. 8 octets, ce sont 2 `uint32_t`. Le piège inverse est classique : `t + 8` avancerait de 8 **éléments**, soit 32 octets.
+
+? Comparer deux chaînes avec `if (s == "oui")` :
+- compare les caractères un à un, comme `strcmp(s, "oui") == 0`, car un littéral à droite force la comparaison de contenu
++ compare l'adresse `s` à celle du littéral : en pratique, presque toujours faux
+- ne compile pas
+- compare seulement le premier caractère, car `s` se convertit en `char` dans une comparaison
+> Un tableau, et une chaîne littérale, se convertit en l'adresse de son premier élément. `==` compare deux adresses. Le compilateur avertit (`-Wstring-compare`). `strcmp` compare le contenu, caractère par caractère, jusqu'au `'\0'`.
+
+? Recherche de motif en temps linéaire (Knuth-Morris-Pratt) : à quoi sert le tableau des « bords » ?
+- à trier les caractères du texte
++ à ne pas relire le texte
+- à compter les occurrences de chaque caractère du motif, pour sauter directement au prochain caractère utile du texte
+- à mémoriser, pour chaque position du texte, le plus long préfixe du motif qui s'y termine, pour ne jamais relire le texte
+> `bord[i]` est la longueur du plus long préfixe propre de `motif[0..i]` qui en est aussi un suffixe. Après une différence, le motif repart de là, et le pointeur dans le texte ne recule jamais. D'où $O(n + m)$, au lieu de $O(nm)$ pour la méthode naïve.
+
+? Fenêtre glissante sur une chaîne de longueur $n$ : la plus longue sous-chaîne sans caractère répété. Qu'est-ce qui est vrai ?
++ les deux bornes de la fenêtre ne font qu'avancer : chacune se déplace au plus $n$ fois
++ un tableau `int dernier[256]` des dernières positions remplace une recherche dans la fenêtre
+- il faut retrier la fenêtre à chaque pas
++ l'algorithme est en $O(n)$, même si une boucle est imbriquée dans une autre
+- indexer `dernier[c]` avec un `char c` est sans danger sur un Mac Apple silicon
+> Le coût total se compte en déplacements des bornes, pas en tours de boucle imbriqués : c'est l'analyse amortie. Attention : `char` est signé sur un Mac Apple silicon, donc un octet ≥ 128 donne un indice négatif. Convertis en `unsigned char` avant d'indexer.
+
+# pile | La pile et le tas
+une: Une variable locale vit jusqu'à l'accolade, un `malloc` jusqu'au `free` : chaque bloc a un propriétaire.
+casse: Renvoyer l'adresse d'une variable locale : la case existe encore, mais elle n'est plus à toi.
+ref: C, partie A
+
+? Lesquelles de ces fonctions renvoient un pointeur que l'appelant peut utiliser sans danger ?
+- `char *a(void) { char s[] = "abc"; return s; }`
++ `char *b(void) { return "abc"; }`
++ `char *c(void) { static char s[] = "abc"; return s; }`
+- `int *d(void) { int x = 1; int *p = &x; return p; }`
++ `int *e(int n) { return calloc(n, sizeof(int)); }`
+> `a` renvoie l'adresse d'un tableau local, détruit au retour. `d` aussi : passer par une variable `p` cache l'erreur au compilateur, sans la corriger. `b` renvoie un littéral, qui vit tout le programme (en lecture seule : l'appelant ne doit pas écrire dedans). `c` renvoie un objet statique.
+
+? `p = realloc(p, 2 * n);` Pourquoi cette ligne est-elle un piège ?
+- `realloc` ne peut pas agrandir un bloc
+- `realloc` libère toujours l'ancien bloc, même quand il l'agrandit sur place : `p` pointe alors vers de la mémoire libérée
++ `NULL` en cas d'échec : fuite
+- `realloc` exige une taille en éléments, pas en octets : `2 * n` double donc le nombre d'éléments
+> Garde le résultat dans une variable à part : `int *q = realloc(p, …); if (!q) { /* p est toujours valide */ } else p = q;`. En cas de succès, l'ancien bloc peut avoir été déplacé : tous les autres pointeurs vers lui sont alors invalides.
+
+? `int *p = malloc(4 * sizeof(int)); int *q = p; free(p); p = NULL; q[0] = 1;` Qu'est-ce qui est vrai ?
+- c'est correct : `p = NULL` a protégé le bloc
++ `q[0] = 1` écrit dans le bloc libéré : `p = NULL` n'a changé que `p`, et `q` reste un alias pendant du bloc
+- `free(p)` invalide toutes les copies de l'adresse : `q` vaut `NULL`, et l'écriture plante proprement
+- seul `p[0] = 1` aurait été une erreur
+> `free` reçoit une copie de l'adresse : il ne peut toucher aucune variable. `p = NULL` ne change que `p`. Chaque alias reste pendant. AddressSanitizer signale `heap-use-after-free` à l'écriture.
+
+? `double *t = malloc(n * sizeof(t));` Quelle est l'erreur ?
+- aucune
+- il faut caster le résultat en `double *`, sinon le bloc est aligné pour des octets et non pour des `double`
++ `sizeof(t)` mesure le pointeur, pas un `double` ; le bogue est masqué ici
+- `malloc` ne prend pas d'expression : il faut calculer la taille dans une variable avant l'appel
+> L'idiome sûr est `malloc(n * sizeof *t)` : la taille de **ce que pointe** `t`, qui suit le type si on le change. Sur un Mac Apple silicon, `sizeof(double)` et `sizeof(double *)` valent 8 tous les deux, ce qui cache le bogue.
+
+? Lesquels de ces `free` sont des comportements indéfinis ?
++ `int x; free(&x);`
++ `char *s = realloc(NULL, 16); free(s); free(s);`
++ `char *s = malloc(10); free(s + 1);`
++ `char *s = malloc(10); free(s); free(s);`
+- `char *s = malloc(0); free(s);`
+> `free` n'accepte que `NULL` ou une adresse renvoyée telle quelle par `malloc`, `calloc` ou `realloc`, et pas encore libérée. `realloc(NULL, n)` équivaut à `malloc(n)` : le double `free` reste un double `free`. `free(NULL)`, lui, ne fait rien, par définition.
+
+? Une arène réserve 1 Mio d'un coup et distribue des blocs en avançant un pointeur, chaque bloc étant aligné sur 16 octets. Après des demandes de 1, 17 et 32 octets, de combien d'octets le pointeur a-t-il avancé ?
+= 80
+> Chaque demande est arrondie au multiple de 16 supérieur : $1 \to 16$, $17 \to 32$, $32 \to 32$. Total : 80. L'arrondi se calcule par `(n + 15) & ~(size_t)15`. Libérer l'arène entière est une seule opération : c'est tout son intérêt.
+
+? `calloc(n, size)` contre `malloc(n * size)` : qu'apporte vraiment `calloc`, en plus de la mise à zéro ?
+- il est toujours plus rapide, car il demande au système des pages déjà mises à zéro au lieu d'écrire les zéros
+- il aligne le bloc sur une page de 16 Kio, ce qui accélère les accès au début du tableau
++ il vérifie que le produit `n * size` ne déborde pas
+- rien d'autre
+> Avec des tailles qui viennent de l'extérieur, `n * size` peut dépasser `SIZE_MAX` et revenir à un petit nombre : le bloc est minuscule, et les écritures débordent. `calloc` fait la multiplication en vérifiant. Avec `malloc`, teste `n > SIZE_MAX / size` avant.
+
+? Liste chaînée : `for (n = tete; n; n = n->suiv) free(n);` Qu'est-ce qui ne va pas ?
+- rien : chaque nœud est libéré une fois, et `n->suiv` est lu avant la fin du tour
++ après `free(n)`, l'incrément lit `n->suiv` dans un bloc libéré
+- la tête n'est pas libérée
+- il faut libérer les nœuds dans l'ordre inverse, en partant de la queue, pour ne jamais casser la chaîne
+> Lis le suivant **avant** de libérer : `while (n) { struct node *s = n->suiv; free(n); n = s; }`. Le code fautif marche souvent, parce que le bloc libéré garde son contenu un moment : c'est ce qui rend ces bogues sournois, et AddressSanitizer indispensable.
+
+? Lire une ligne de longueur quelconque avec un tampon qui grandit. Quelle stratégie de croissance donne un coût **amorti constant** par caractère ?
+- ajouter 64 octets à chaque fois que le tampon est plein
++ doubler la capacité à chaque fois que le tampon est plein
++ multiplier la capacité par 1,5 à chaque fois
+- allouer exactement la taille nécessaire à chaque caractère
+> Avec une croissance géométrique (facteur $k > 1$), le total des copies est une série géométrique : $O(n)$ pour $n$ caractères. Avec un pas fixe, il y a $n/64$ réallocations qui copient chacune jusqu'à $n$ octets : $O(n^2)$. Partir de 0 et doubler donne toujours 0 : commence à une capacité positive.
+
+? Qui doit libérer le tableau `argv` construit par une fonction `char **decoupe(const char *ligne)`, et comment ?
+- personne : il est sur la pile de `decoupe`
+- l'appelant, avec un seul `free(argv)`, même si chaque mot a été alloué à part : `free` suit les pointeurs du tableau
++ l'appelant, selon le contrat de `decoupe` ; si chaque mot a son `malloc`, il faut libérer chaque mot puis le tableau
+- `decoupe`, avant de revenir
+> La propriété doit être écrite dans le contrat : qui alloue, qui libère, comment. Un seul `free` suffit alors.
+
+# structures | Structures et alignement
+une: Les champs sont rangés dans l'ordre, chacun aligné sur sa taille : le compilateur ajoute des trous.
+casse: Comparer deux structures avec `memcmp` compare aussi les trous, qui contiennent n'importe quoi.
+ref: C, partie A
+
+% sizeofStruct
+
+% sizeofStruct
+
+? `struct s { char a; double b; char c; };` Sur un Mac Apple silicon, que vaut `sizeof(struct s)` ?
+= 24
+> `b` doit être aligné sur 8 : 7 octets de remplissage après `a`. `c` est à l'octet 16. La taille totale est arrondie au multiple de l'alignement maximal (8) : 24. Range les champs du plus grand au plus petit (`double b; char a; char c;`) et tu obtiens 16.
+
+? `struct t { char c; int i; short s; char d; };` À quel décalage (`offsetof`) se trouve le champ `d` ?
+= 10
+> `c` à 0. `i` doit être aligné sur 4 : il est à 4. `s` suit, à 8, et occupe 2 octets. `d` est à 10. La taille totale sera 12 : arrondie à l'alignement de `int`.
+
+? `struct pt *p;` Que désigne `*p.x` ?
+- le champ `x` de la structure pointée par `p`
++ `*(p.x)` : le compilateur refuse, car `p` est un pointeur, et `.` s'applique à une structure
+- l'adresse du champ `x`
+- `(*p).x` : `*` unaire est plus prioritaire que `.`, donc on déréférence d'abord `p`
+> `.` est plus prioritaire que `*` unaire. Il faut `(*p).x`, que l'on écrit `p->x`. Le message d'erreur parle de « member reference base type is a pointer ».
+
+? `struct buf { char *data; size_t n; }; struct buf a = make(); struct buf b = a; free(a.data); b.data[0] = 'x';` Que se passe-t-il ?
+- rien de grave : l'affectation de structure duplique aussi les blocs pointés par ses champs
++ `b.data` et `a.data` désignent le même bloc : `b.data[0] = 'x'` écrit dans un bloc libéré
+- la copie de structure n'est pas autorisée en C
+- `free(a.data)` met aussi `b.data` à `NULL`
+> `b = a` copie les champs, donc l'adresse, pas le bloc pointé. Deux structures « possèdent » maintenant le même bloc. Une copie profonde (allouer et copier `data`) ou une règle de propriété claire est nécessaire.
+
+? Pourquoi ne peut-on pas comparer deux structures avec `==`, ni même de façon fiable avec `memcmp` ?
+- `==` est permis, mais il est lent
++ `==` n'existe pas pour les structures, et `memcmp` compare aussi le remplissage
+- `memcmp` compare les champs dans l'ordre de leurs adresses, ce qui inverse le résultat sur une machine petit-boutiste
+- parce que les structures sont passées par adresse : `==` comparerait les adresses, pas les champs
+> Deux structures aux champs égaux peuvent différer dans leurs octets de remplissage. Compare champ par champ, et décide ce que « égal » veut dire pour les champs pointeurs : même adresse, ou même contenu ?
+
+? Table de hachage à chaînage, avec un tableau de `capacite` alvéoles. Qu'est-ce qui est vrai ?
++ le coût moyen d'une recherche dépend du facteur de charge `n / capacite`
++ doubler la capacité quand la charge dépasse 1 garde un coût amorti constant par insertion
+- une capacité première est obligatoire pour que la table fonctionne
+- après un agrandissement, chaque clé garde son alvéole, puisque son hachage ne change pas
+- la table doit garder ses clés triées
+> Avec une bonne fonction de hachage, chaque alvéole contient en moyenne `n / capacite` clés. Le hachage d'une clé ne change pas, mais son alvéole (`h % capacite`) si : il faut tout redistribuer.
+
+? Cache LRU en $O(1)$. Quelle combinaison de structures permet `get` et `put` en temps constant ?
+- un tableau trié par date d'accès
+- un tas binaire ordonné par date d'accès, avec la clé la plus ancienne à la racine pour l'évincer en premier
++ une table de hachage (clé vers nœud) et une liste **doublement** chaînée, dans l'ordre d'utilisation
+- une liste simplement chaînée seule
+> La table trouve le nœud en $O(1)$. La liste doublement chaînée permet de le **détacher** en $O(1)$ (on connaît son précédent) et de le remettre en tête. Le moins récemment utilisé est en queue. Un tas coûterait $O(\log n)$.
+
+? `struct msg { size_t n; char data[]; };` Comment alloue-t-on un message de `n` octets ?
+- `malloc(sizeof(struct msg))`, puis `m->data = malloc(n)` : `data` est un pointeur vers des octets alloués à part
++ `malloc(sizeof(struct msg) + n)` : le tableau flexible est à la fin, dans le même bloc
+- `malloc(n)` : `sizeof(struct msg)` vaut 0
+- on ne peut pas : un tableau sans taille n'est permis qu'en paramètre de fonction, pas dans une structure
+> Un membre tableau flexible n'occupe rien dans `sizeof` : on ajoute la place voulue à l'allocation. Un seul `malloc`, un seul `free`, et des données contiguës à l'en-tête. On ne peut pas l'affecter : `data` n'est pas un pointeur.
+
+? Tu écris une `struct personne { char *nom; int age; }` dans un fichier avec `fwrite(&p, sizeof p, 1, f)`, puis tu la relis dans un autre processus. Que vaut `nom` ?
+- le nom, car `fwrite` suit les pointeurs
++ une adresse sans signification
+- `NULL` : `fwrite` remplace les pointeurs par `NULL`, puisqu'une adresse n'a pas de sens dans un fichier
+- le nom, si les deux processus exécutent le même programme, qui range ses chaînes aux mêmes adresses
+> `fwrite` copie les octets de la structure, dont les 8 octets de l'adresse. Avec l'ASLR, même le même programme relancé n'aura pas la même adresse. Sérialise : écris la longueur du nom, puis ses caractères.
+
+? `struct flags { unsigned a : 1; unsigned b : 3; unsigned c : 4; };` Sur un Mac Apple silicon, que vaut `sizeof(struct flags)` ?
+= 4
+> Les champs de bits se rangent dans une unité de leur type de base, ici un `unsigned` de 4 octets : les 8 bits utilisés tiennent dans une seule unité. La disposition exacte (ordre des bits, remplissage) dépend de l'ABI : ne t'en sers pas pour lire un format de fichier.
+
+# doubles | Pointeurs de pointeurs
+une: Un `T **` désigne une case qui contient une flèche : c'est elle qu'on modifie pour insérer ou supprimer proprement.
+casse: Un `int **` n'est pas un tableau 2D : les lignes peuvent être n'importe où en mémoire.
+ref: C, partie A
+
+? `void push(struct node *tete, int v)` alloue un nœud et fait `n->suiv = tete; tete = n;`. Après `push(liste, 3)`, que contient `liste` ?
+- le nouveau nœud
++ l'ancienne tête : `tete` était une copie ; le nouveau nœud est perdu (fuite)
+- `NULL`
+- le nouveau nœud, seulement si la liste n'était pas vide : sinon `tete` vaut `NULL` et l'affectation est ignorée
+> Pour modifier le pointeur de tête de l'appelant, il faut son adresse : `void push(struct node **tete, int v)`, avec `n->suiv = *tete; *tete = n;`, appelée par `push(&liste, 3)`.
+
+? Supprimer la première valeur `v` d'une liste avec `struct node **pp = &tete;`. Quelle boucle est correcte, **y compris** quand `v` est en tête ?
+- `while (*pp && (*pp)->val != v) pp = (*pp)->suiv;`
++ `while (*pp && (*pp)->val != v) pp = &(*pp)->suiv;` puis, si `*pp`, `struct node *d = *pp; *pp = d->suiv; free(d);`
+- `while (pp && (*pp)->val != v) pp = &(*pp)->suiv;` puis `free(*pp); *pp = (*pp)->suiv;`
+- il faut traiter la tête à part : aucun `struct node **` ne peut la désigner, puisqu'elle n'est le `suiv` d'aucun nœud
+> `pp` désigne **le lien** qui mène au nœud courant : d'abord `tete`, puis les champs `suiv`. Retirer, c'est réécrire ce lien, et la tête n'est plus un cas particulier. La première boucle met un `struct node *` dans un `struct node **`. La troisième teste `pp` au lieu de `*pp`, et lit `(*pp)->suiv` après le `free`.
+
+? On inverse par groupes de 3 la liste `1 2 3 4 5 6 7 8` (un dernier groupe incomplet reste dans l'ordre). Quelle liste obtient-on ? (nombres séparés par des espaces)
+= 32165478
+> Groupes `1 2 3`, `4 5 6`, puis `7 8` incomplet. Chaque groupe complet est inversé, puis on raccorde la fin de chaque groupe au début du suivant : c'est là qu'un `struct node **` sur le lien d'entrée du groupe simplifie tout.
+
+? Algorithme du lièvre et de la tortue (Floyd) : la tortue avance d'un nœud, le lièvre de deux. Pourquoi, s'il y a un cycle, finissent-ils par se rencontrer ?
+- parce que le lièvre fait le tour du cycle deux fois plus vite, et revient toujours au point d'entrée du cycle en même temps que la tortue
++ une fois les deux dans le cycle, l'écart entre eux diminue d'**un** nœud par pas : il ne peut pas sauter par-dessus zéro
+- parce que la longueur d'un cycle est toujours paire
+- seulement si la liste a moins de $2^{32}$ nœuds
+> Dans le cycle de longueur $\lambda$, la distance du lièvre à la tortue (dans le sens du parcours) baisse de 1 à chaque pas. Elle atteint 0 en au plus $\lambda$ pas. Ensuite, repartir de la tête avec une tortue, et avancer les deux d'un pas, fait se rencontrer à l'**entrée** du cycle.
+
+? Pourquoi le tri fusion est-il le tri naturel d'une liste chaînée, plutôt que le tri rapide ?
+- le tri rapide ne trie pas les nombres négatifs
++ la fusion réaccroche des nœuds, sans accès par indice ni mémoire en plus : $O(n \log n)$ garanti, et stable
+- le tri fusion fait moins de comparaisons que le tri rapide dans tous les cas, et sur une liste les comparaisons coûtent plus que les déplacements
+- une liste ne peut pas être coupée en deux
+> Le tri rapide a besoin d'accès directs et d'échanges, coûteux sur une liste, et son pire cas est en $O(n^2)$. Couper une liste en deux se fait avec deux pointeurs (un lent, un rapide), et fusionner déplace des liens sans copier de données.
+
+? Fusionner $k$ listes triées de $n$ éléments au total, avec un tas binaire qui contient la tête de chaque liste. Quelle est la complexité ?
+~ O(n log k) | n log k | O(nlogk)
+> Chacun des $n$ éléments passe une fois par le tas, qui contient au plus $k$ éléments : $O(\log k)$ par élément. Fusionner les listes deux à deux, l'une après l'autre, coûterait $O(nk)$.
+
+? Insertion dans un arbre binaire de recherche avec `struct tnode **pp = &racine;`. Quelle boucle trouve l'endroit où accrocher le nouveau nœud ?
++ `while (*pp) pp = v < (*pp)->val ? &(*pp)->g : &(*pp)->d;` puis `*pp = nouveau;`
+- `while (pp) pp = v < (*pp)->val ? (*pp)->g : (*pp)->d;` puis `pp = nouveau;`
+- `while (*pp) *pp = v < (*pp)->val ? (*pp)->g : (*pp)->d;` puis `*pp = nouveau;`
+- il faut garder un pointeur vers le parent et savoir de quel côté accrocher, car `pp` ne peut pas désigner la racine
+> Comme pour les listes, `pp` désigne le **lien** à remplir, racine comprise. La troisième version écrit dans les liens pendant la descente, et détruit l'arbre. La quatrième marche, mais elle réintroduit le cas particulier de l'arbre vide.
+
+? Un tableau 2D irrégulier : `int **t = malloc(n * sizeof *t);` puis `t[i] = malloc(len[i] * sizeof **t);` pour chaque `i`. Comment le libérer ?
+- `free(t);` libère tout
+- `free(*t);` puis `free(t);` : les lignes sont contiguës en mémoire, à la suite de la première
++ `free(t[i])` pour chaque `i`, puis `free(t)`
+- `free(t)` puis `free(t[i])` pour chaque `i`
+> Un `free` par `malloc`. Libérer `t` d'abord, c'est lire ensuite `t[i]` dans un bloc libéré. Une alternative à un seul `malloc` : un tableau de pointeurs suivi des données dans le même bloc.
+
+? `struct node *cur;` Écris l'expression la plus simple qui équivaut à `&*cur->suiv`.
+~ cur->suiv | cur -> suiv
+> `&*E` vaut `E`. `->` est plus prioritaire que `*` et `&` : l'expression se lit `&(*(cur->suiv))`, soit `cur->suiv`. Par contre, `&cur->suiv` (un `struct node **`) est utile : c'est l'adresse du lien.
+
+? Un tableau dynamique doublé à chaque fois qu'il est plein, à partir d'une capacité de **0**. Que se passe-t-il au premier ajout ?
+- la capacité passe à 1, car `realloc` arrondit toute taille nulle à un élément
++ la capacité reste 0
+- `realloc` refuse une taille de 0, et le programme s'arrête proprement avec un message
+- la capacité passe à 2
+> Écris `cap = cap ? 2 * cap : 8;`. `realloc(p, 0)` peut renvoyer `NULL` ou un bloc minuscule : dans les deux cas, écrire dedans est faux.
+
+# generique | void* et fonctions
+une: Un `void *` porte une adresse sans type, un pointeur de fonction porte un comportement : c'est la généricité du C.
+casse: `memcpy` et `qsort` ont besoin de la taille : sans type, impossible de la deviner.
+ref: C, partie A
+
+? `int cmp(const void *a, const void *b) { return *(int *)a - *(int *)b; }` passé à `qsort`. Quand ce comparateur se trompe-t-il ?
+- jamais pour des `int`
++ quand `*a - *b` déborde, par exemple pour `INT_MIN` et 1 : le signe est faux
+- seulement avec des nombres négatifs, car `qsort` compare des valeurs non signées en interne
+- quand deux éléments sont égaux : `qsort` attend alors un résultat non nul pour rester stable
+> $-2^{31} - 1$ ne tient pas dans un `int`. En pratique, le résultat revient à $2^{31} - 1$, positif : `qsort` croit que `INT_MIN` est le plus grand. Écris `return (x > y) - (x < y);`, qui donne −1 ici, sans aucun calcul qui puisse déborder.
+
+? Tu tries un tableau de `char *` (des chaînes) avec `qsort(t, n, sizeof t[0], cmp)`. Quel comparateur est correct ?
+- `return strcmp(*(const char *)a, *(const char *)b);`
++ `return strcmp(*(char *const *)a, *(char *const *)b);`
+- `return strcmp((char *)a, (char *)b);`
+- `return strcmp((const char *)a, (const char *)b) < 0;`
+> `qsort` passe l'adresse de chaque **élément**. Un élément est un `char *` : on reçoit donc un `char **`, déguisé en `const void *`. Il faut un niveau de plus que ce qu'on trie. Les versions fausses comparent les octets des pointeurs eux-mêmes, comme si c'étaient des caractères.
+
+? `void *p = malloc(16);` Qu'est-ce qui est vrai ?
+- `*p = 0;` met le premier octet à zéro
++ `int *q = p;` compile en C sans conversion explicite
+- `p + 1` avance d'un octet, selon la norme C
++ `(char *)p + 1` avance d'un octet
+- `memset(p, 0, 16);` est faux : `memset` exige un `char *`
+> `memset` prend un `void *` : `p` convient tel quel. `void` n'a pas de taille : on ne peut ni déréférencer un `void *`, ni faire d'arithmétique dessus en C standard. Clang l'accepte en extension, avec un avertissement `-Wpointer-arith`.
+
+? Déclare `f`, un pointeur vers une fonction qui prend un `int` et renvoie un pointeur vers une fonction qui prend un `double` et renvoie un `int`. Écris juste le type de `f`, sans le nom (comme dans un `sizeof`).
+~ int (*(*)(int))(double) | int(*(*)(int))(double)
+> On part du nom et l'on s'éloigne : `(*f)` est un pointeur, `(*f)(int)` une fonction qui prend un `int`, `*(*f)(int)` dont le résultat est un pointeur, `(*(*f)(int))(double)` vers une fonction qui prend un `double`, et `int` est le type de retour. Avec un `typedef int (*fdi)(double);`, c'est simplement `fdi (*f)(int)`.
+
+? `memcpy(t + 1, t, 4 * sizeof *t);` pour décaler un tableau d'une case vers la droite. Qu'est-ce qui ne va pas ?
+- rien
+- il faut copier élément par élément, car `memcpy` ne copie que des blocs alignés sur 16 octets
++ les zones source et destination se chevauchent : `memcpy` est alors indéfini ; il faut `memmove`
+- `memcpy` attend une taille en éléments, pas en octets : il copie ici 16 éléments au lieu de 4
+> `memcpy` peut copier dans n'importe quel ordre, par blocs : avec des zones qui se chevauchent, il peut écraser la source avant de l'avoir lue. `memmove` gère le chevauchement, en copiant à rebours quand il le faut. AddressSanitizer signale `memcpy-param-overlap`.
+
+? Ton tri générique `tri(void *base, size_t n, size_t taille, int (*cmp)(const void *, const void *))`. Qu'est-ce qui est vrai ?
++ l'élément d'indice `i` est à `(char *)base + i * taille`
++ le comparateur reçoit les adresses de deux éléments, jamais leurs valeurs
++ échanger deux éléments demande de copier `taille` octets, avec un tampon ou octet par octet
++ pour être **stable**, un tri doit garder l'ordre relatif des éléments égaux ; un tri fusion le fait, un tri par tas non
+- `qsort` est garanti stable par la norme
+> Le code générique manipule des octets : il connaît la taille, jamais le type. La stabilité compte dès qu'on trie selon une clé puis une autre. La norme ne promet rien de tel pour `qsort`.
+
+? Pour que le compilateur cesse d'avertir, tu passes `(int (*)(const void *, const void *))strcmp_ints` à `qsort`, alors que la fonction est déclarée `int strcmp_ints(const int *, const int *)`. Qu'est-ce qui est vrai ?
+- c'est correct : les pointeurs ont tous la même représentation
++ un appel à travers un pointeur de fonction d'un autre type est indéfini, même si ça « marche »
+- c'est correct si les deux types de pointeurs ont la même taille
+- c'est correct : le cast convertit chaque argument `const void *` en `const int *` au moment de l'appel
+> Le cast fait taire l'avertissement, pas le problème. Écris un comparateur avec la bonne signature, `const void *`, et convertis à l'intérieur. Certaines plateformes passent différemment différents types de pointeurs, et les vérifications d'intégrité du flot de contrôle (CFI) refusent ces appels.
+
+? File de priorité générique (tas binaire) dans un tableau, racine à l'indice 0. Où sont les enfants du nœud `i` ?
+- `i + 1` et `i + 2`
++ `2i + 1` et `2i + 2`
+- `2i` et `2i + 1`
+- `i / 2` et `i / 2 + 1`
+> Avec la racine en 0 : enfants en $2i+1$ et $2i+2$, parent en $(i-1)/2$. La formule `2i`, `2i + 1` vaut pour une racine en 1. Se tromper d'une case donne un « tas » qui passe parfois les tests.
+
+? Une machine virtuelle à pile appelle ses fonctions natives par un tableau `int (*natives[])(int *pile, int n)`. Que vérifier avant `natives[k](…)`, si `k` vient du programme exécuté ?
+- rien : un indice de fonction est toujours valide
++ que `k` est dans les bornes du tableau : sinon, on saute à une adresse arbitraire
+- que `natives[k]` n'est pas `NULL` : toute autre valeur est forcément une fonction du tableau
+- que la pile n'est pas vide, puisque `k` est forcément valide s'il vient du compilateur de la machine virtuelle
+> Un pointeur de fonction lu hors limites est une cible classique d'attaque. Vérifie l'indice, puis le nombre d'arguments disponibles sur la pile, avant chaque appel.
+
+# indefini | Le comportement indéfini
+une: Le compilateur suppose que ton code n'en contient pas, et supprime ce qui n'a de sens que dans ce cas.
+casse: Le bug peut disparaître en `-O0` : on le cherche avec les sanitizers, pas avec `printf`.
+ref: C, partie A
+
+? ```c
+int f(int x) { return x + 1 > x; }
+```
+Compilé en `-O2`, que renvoie `f(INT_MAX)` ?
+- 0 : `INT_MAX + 1` revient à `INT_MIN` en complément à deux, et `INT_MIN > INT_MAX` est faux
++ 1 : le compilateur remplace la fonction par `return 1;`
+- le programme s'arrête avec une erreur
+- une valeur aléatoire
+> Le compilateur raisonne pour les cas définis : pour tout `x` sans dépassement, `x + 1 > x` est vrai. En `-O0`, on obtient souvent 0. Le résultat change donc avec les options, et c'est un signe sûr de comportement indéfini. UBSan (`-fsanitize=undefined`) le signale à l'exécution.
+
+? Lesquels de ces cas sont des comportements **indéfinis** en C ?
++ `int x = INT_MAX; x++;`
+- `unsigned u = 0; u--;`
++ `int y = 1 << 31;` (avec un `int` de 32 bits)
++ `int z = 1 << 32;`
+- `int a = -7 / 2;`
++ `i = i++ + 1;`
+> Le dépassement non signé est défini : modulo $2^n$, donc `u` vaut `UINT_MAX`. La division entière tronque vers zéro : −3. Un décalage de 31 sur un `int` positif donne un résultat non représentable, et décaler d'au moins la largeur du type est toujours indéfini. `i = i++ + 1` modifie `i` deux fois sans ordre entre les deux.
+
+? ```c
+void f(struct s *p) {
+    int n = p->n;
+    if (p == NULL) return;
+    ...
+}
+```
+Que peut faire le compilateur du test `p == NULL` ?
+- rien : un test explicite sur `NULL` est toujours conservé, le compilateur ne supprime que du code sans effet
++ le supprimer, puisque `p->n` a déjà supposé `p` non nul
+- le déplacer avant la lecture de `p->n`, pour que le programme reste sûr
+- avertir et le garder
+> C'est arrivé dans le noyau Linux : un test tardif supprimé ouvrait une faille. Teste **avant** d'utiliser. Le compilateur ne fait qu'appliquer la logique de la norme.
+
+? Que détecte chaque outil ?
++ AddressSanitizer : un débordement de tableau sur le tas, sur la pile, ou d'une globale
+- AddressSanitizer : la lecture d'une variable non initialisée
++ UBSan : un dépassement d'entier signé, un décalage trop grand
+- ThreadSanitizer : une course de données, même entre des accès qui n'ont pas eu lieu pendant ce lancement
+- ThreadSanitizer : tous les interblocages possibles du programme
+> La lecture non initialisée relève de MemorySanitizer (sous Linux) ou de Valgrind. TSan voit les courses entre accès qui ont **eu lieu** pendant l'exécution, sans ordre entre eux. Il signale aussi les inversions d'ordre de verrous, mais seulement sur les chemins exécutés. Aucun outil dynamique ne voit un chemin non exécuté.
+
+? `float f = 1.0f; uint32_t u = *(uint32_t *)&f;` pour lire les bits d'un `float`. Qu'est-ce qui est vrai ?
+- c'est la façon standard de faire
++ aliasing strict : interdit
+- c'est correct : la règle d'aliasing ne concerne que des types de tailles différentes, et ici les deux font 4 octets
+- c'est correct avec un `volatile`, qui interdit au compilateur de supposer quoi que ce soit sur l'accès
+> Un objet de type `float` ne doit être lu qu'à travers un `float` (ou un type caractère). `memcpy`, ou une `union` (autorisée en C), passe d'une représentation à l'autre sans violer la règle. Résultat attendu : `0x3f800000`.
+
+? Calculer la moyenne de deux `int` positifs sans déborder : `a + (b - a) / 2`. Pour `a = 2000000000` et `b = 2100000000`, que vaut-elle ?
+= 2050000000
+> $(a + b)/2$ déborderait : $a + b = 4{,}1 \times 10^9 > 2^{31} - 1$. `a + (b - a) / 2` reste dans les bornes quand $0 \le a \le b$. Ce bogue a vécu des années dans la recherche dichotomique de la bibliothèque Java.
+
+? Trier des `double` par leurs bits : on lit chaque `double` comme un `uint64_t`, puis on le transforme pour que l'ordre des entiers non signés soit celui des réels. Quelle transformation est correcte ?
+- aucune : les bits d'un `double` sont déjà dans l'ordre
+- inverser tous les bits de tous les nombres
++ si le bit de signe est 0, mettre ce bit à 1 ; s'il est 1, inverser **tous** les bits
+- inverser le bit de signe seulement, ce qui place les négatifs sous les positifs dans l'ordre non signé
+> Pour les positifs, l'ordre des bits suit déjà l'ordre des valeurs : il suffit de les placer au-dessus des négatifs. Les négatifs sont stockés en signe et valeur absolue : un plus grand module donne un plus grand entier, donc il faut inverser leur ordre, d'où l'inversion de tous les bits.
+
+? Ton programme passe tous ses tests en `-O0`, puis échoue en `-O2`. Quelle est l'hypothèse la plus probable ?
+- un bogue de l'optimiseur de clang, à signaler avec un exemple minimal
++ un comportement indéfini dans ton code, que l'optimiseur exploite
+- un problème de précision flottante : en `-O2`, les calculs passent par des registres plus larges, et les arrondis changent
+- un manque de mémoire en `-O2`
+> Les bogues de compilateur existent, mais ils sont rares. Commence par `-Wall -Wextra`, puis les sanitizers, en `-O1` : ils trouvent la plupart de ces causes en quelques minutes.
+
+? `int t[8]; for (int i = 0; i <= 8; i++) t[i] = 0;` Qu'est-ce qui est vrai ?
++ AddressSanitizer signale `stack-buffer-overflow` à `i == 8`
++ sans sanitizer, le programme peut sembler marcher, ou écraser une autre variable locale
++ `-Warray-bounds` peut l'avertir dès la compilation, car l'indice 8 est connu
++ en `-O2`, le compilateur peut transformer la boucle de façon inattendue, puisqu'une itération est indéfinie
+- le compilateur refuse ce code, car l'indice 8 est connu à la compilation
+> Le compilateur peut avertir (`-Warray-bounds`), sans y être obligé. Il a le droit de supposer que la dernière itération n'arrive jamais. GCC a déjà transformé ce genre de boucle en boucle infinie.
+
+# threads | Threads et synchronisation
+une: Des threads partagent la mémoire ; un verrou protège un invariant, une condition attend qu'il devienne vrai.
+casse: On teste une condition dans un `while`, jamais dans un `if` : le réveil peut être injustifié.
+ref: CSC5101, cours 1
+
+? `for (int i = 0; i < 4; i++) pthread_create(&t[i], NULL, f, &i);` et `f` affiche `*(int *)arg`. Qu'est-ce qui est vrai ?
++ deux threads peuvent afficher le même nombre
++ un thread peut lire `i` après la fin de la boucle, quand la variable n'existe plus
+- la sortie est toujours une permutation de 0 1 2 3, car `pthread_create` copie l'objet pointé par l'argument
++ passer `(void *)(intptr_t)i` et faire `(int)(intptr_t)arg` dans `f` corrige le problème
++ donner à chaque thread sa propre case, `int ids[4]`, et passer `&ids[i]`, corrige aussi le problème
+> `pthread_create` copie le **pointeur**, pas l'entier. Tous les threads lisent la même variable, que `main` continue de modifier : c'est une course de données, et après la boucle `i` n'existe plus.
+
+? La fonction d'un thread se termine par `int r = calcul(); return &r;`, et `main` fait `pthread_join(t, &res); printf("%d", *(int *)res);`. Que se passe-t-il ?
+- ça marche : `pthread_join` copie la valeur pointée avant que la pile du thread ne disparaisse
+- ça marche seulement si `r` est déclaré `volatile`
++ `res` pointe dans la pile d'un thread terminé : lire `*res` est un comportement indéfini, même si la bonne valeur s'affiche
+- le compilateur refuse de compiler `return &r;`
+> `join` rend le `void *` tel quel. La pile du thread est rendue quand il se termine : c'est le pointeur pendant classique, version threads. Renvoie un bloc alloué par `malloc` (que `main` libère), ou écris le résultat dans la structure d'arguments que `main` possède.
+
+? Deux consommateurs dorment dans `if (vide) pthread_cond_wait(&c, &m);` puis retirent un élément. Le producteur ajoute **un** élément et fait `pthread_cond_signal`. Pourquoi un consommateur peut-il retirer d'une file vide ?
+- parce que `pthread_cond_signal` réveille toujours tous les threads
++ un autre consommateur a pu prendre l'élément avant la reprise du mutex ; et les réveils intempestifs existent
+- parce que `pthread_cond_wait` revient sans reprendre le mutex : deux consommateurs retirent alors en même temps
+- cela ne peut pas arriver avec un seul producteur
+> Être réveillé ne veut pas dire que la condition est vraie **quand on reprend le mutex**. Un troisième thread a pu arriver entre-temps, et POSIX autorise les réveils sans signal. D'où la règle : `while`, jamais `if`.
+
+? Une file bornée n'utilise qu'**une** variable de condition, pour « pas pleine » comme pour « pas vide », avec `pthread_cond_signal`. Quel scénario bloque le programme ?
+- aucun : `signal` réveille forcément un thread qui peut avancer
+- deux producteurs réveillés par le même `signal` écrivent dans la même case, puisque la condition est partagée
+- un consommateur qui oublie de reprendre le mutex
++ `signal` réveille un autre consommateur au lieu du producteur bloqué : celui qui pouvait avancer dort toujours
+> Avec une condition partagée, `signal` peut réveiller un thread qui attend **l'autre** condition. Le réveil est alors gaspillé, et celui qui pouvait avancer dort toujours. Deux conditions séparées, ou `pthread_cond_broadcast`, évitent ce réveil perdu.
+
+? Que fait exactement `pthread_cond_wait(&c, &m)` ?
++ il relâche `m` et endort le thread en une seule opération indivisible ; au réveil, il reprend `m` avant de revenir
+- il endort le thread ; le programmeur doit relâcher `m` juste avant l'appel
+- il attend que `m` soit libre et que la condition soit signalée, puis revient avec `m` pris, sans jamais l'avoir relâché
+- il relâche `m`, dort, et revient **sans** `m` : il faut le reprendre à la main, et retester la condition sous le mutex
+> Si le relâchement et l'endormissement étaient séparés, un `signal` envoyé entre les deux serait perdu. C'est aussi pour ça qu'on modifie la condition **sous** le mutex : le signaleur ne peut pas passer dans cette fenêtre.
+
+? Le producteur fait `pret = 1; pthread_cond_signal(&c);` **sans** prendre le mutex, alors que le consommateur fait `lock; while (!pret) wait; unlock`. Quel est le risque principal ?
+- aucun : `pthread_cond_signal` est thread-safe
++ le signal peut tomber entre le test de `pret` et l'endormissement du consommateur, qui dort alors pour toujours
+- le producteur se bloque : POSIX exige que l'appelant de `pthread_cond_signal` tienne le mutex associé
+- le consommateur se réveille deux fois
+> Le mutex protège la fenêtre entre « je teste la condition » et « je m'endors ». Si l'écriture de la condition se fait hors du mutex, elle peut tomber dans cette fenêtre. Signaler en tenant le mutex, ou juste après l'avoir rendu, est correct. Ce qui compte, c'est d'**écrire la condition** sous le mutex.
+
+? `int done = 0;` Un thread fait `done = 1;`. `main` fait `while (!done) {}` puis continue. Compilé en `-O2`, que peut-il arriver ?
+- rien : la cohérence de cache d'ARM garantit que l'écriture finit par être vue, donc la boucle se termine
+- `main` attend au plus une tranche de temps de l'ordonnanceur
++ `main` peut boucler pour toujours : le compilateur a le droit de ne lire `done` qu'une seule fois, avant la boucle
+- le programme est correct si `done` est un `int` aligné
+> Une course de données est un comportement indéfini. Le compilateur suppose donc qu'aucun autre thread ne modifie `done` pendant la boucle, et il a le droit de la transformer en `if (!done) for (;;);`. `atomic_int done`, ou un mutex, rend la lecture réelle et synchronise.
+
+? Huit threads incrémentent chacun **son** compteur, rangé dans un tableau `long c[8]`. C'est quatre fois plus lent qu'avec un compteur par ligne de cache. À quel alignement, en octets, faut-il placer chaque compteur sur un Mac M2 pour supprimer le faux partage ?
+= 128
+> Les huit `long` (64 octets) tiennent dans une seule ligne. Chaque écriture arrache cette ligne aux autres cœurs : c'est le faux partage. Sur l'Apple M2, une ligne de cache fait 128 octets, contre 64 sur la plupart des x86. `struct { _Alignas(128) long n; }` donne à chaque compteur une ligne à lui.
+
+? Le thread A prend `m1` puis `m2` ; le thread B prend `m2` puis `m1`. Quelle est la correction standard ?
+- remplacer les deux mutex par des spinlocks
+- utiliser `pthread_mutex_trylock` sur le second, et rendre le premier puis réessayer en cas d'échec, sans autre précaution
++ imposer un ordre global : tous les threads prennent toujours `m1` avant `m2` (par exemple, par adresse croissante des mutex)
+- prendre les deux mutex dans un `pthread_once`
+> L'interblocage demande un cycle dans le graphe « attend ». Un ordre total sur les verrous rend tout cycle impossible. Le `trylock` avec recul marche aussi, mais il peut tourner en rond (*livelock*) si les deux threads reculent au même rythme. ThreadSanitizer signale l'inversion d'ordre même quand l'interblocage ne se produit pas.
+
+? Qu'est-ce qui est vrai de `pthread_join` et `pthread_detach` ?
++ un thread ni joint ni détaché garde ses ressources (sa pile, notamment) jusqu'à la fin du processus
+- après `pthread_detach(t)`, on peut encore appeler `pthread_join(t, …)` pour récupérer la valeur de retour
+- joindre deux fois le même thread renvoie simplement l'erreur `ESRCH` la seconde fois
+- `return` dans `main` attend la fin des threads détachés
++ `pthread_join` synchronise : tout ce que le thread a écrit est visible après le retour de `join`
+> Un thread fini mais non joint est un « zombie » : sa pile n'est rendue qu'au `join`. Un thread détaché libère ses ressources seul, et on ne peut plus le joindre. Joindre deux fois est un comportement indéfini : l'identifiant a pu être réutilisé par un nouveau thread entre-temps.
+
+? Huit threads font `pthread_mutex_lock(&m); compteur++; pthread_mutex_unlock(&m);` dix millions de fois en tout. C'est plus lent qu'avec un seul thread. Quelle est la meilleure correction ?
+- remplacer le mutex par un spinlock
+- remplacer `compteur++` par `atomic_fetch_add` sur le compteur partagé, qui évite le verrou et l'appel système
++ un compteur privé par thread (dans sa structure d'arguments), additionné après les `join`
+- augmenter la priorité des threads, pour que le détenteur du mutex ne soit jamais interrompu
+> Le spinlock et l'atomique gardent tous les threads sur **une** ligne de cache partagée : la ligne ping-pong, et le débit plafonne. Privatiser supprime tout partage pendant le calcul.
+
+? `printf` est appelé en même temps par deux threads, chacun avec une ligne entière. Que garantit POSIX ?
++ chaque appel est indivisible
+- rien : les caractères peuvent s'entremêler
+- les lignes sortent dans l'ordre de création des threads, car `stdout` sert les threads dans l'ordre de leur verrou
+- il faut protéger chaque `printf` par un mutex, sinon c'est une course de données sur le tampon de `stdout`
+> Chaque fonction de `stdio` verrouille le `FILE` pendant l'appel (`flockfile`). Deux `printf` concurrents ne se mélangent donc pas. Plusieurs appels successifs, eux, peuvent s'intercaler : pour écrire un bloc de lignes sans coupure, entoure-les de `flockfile(stdout)` et `funlockfile(stdout)`.
+
+# verrous | Construire un verrou
+une: TAS, ticket, MCS : le même service, mais plus ou moins de lignes de cache qui voyagent entre les cœurs.
+casse: Avec un ordre mémoire trop faible, l'exclusion mutuelle est respectée mais les données lues sont fausses.
+ref: CSC5101, cours 2
+
+? Lesquels de ces verrous sont **corrects** en C11 sur un Mac M2 ? Correct veut dire deux choses : l'exclusion mutuelle, et les données protégées écrites par un détenteur sont visibles du suivant.
++ `while (atomic_exchange_explicit(&l, 1, memory_order_acquire)) {}` … `atomic_store_explicit(&l, 0, memory_order_release);`
+- `while (atomic_exchange_explicit(&l, 1, memory_order_relaxed)) {}` … `atomic_store_explicit(&l, 0, memory_order_relaxed);`
+- `volatile int l;` puis `while (l) {} l = 1;` … `l = 0;`
++ `while (!atomic_compare_exchange_weak(&l, &(int){0}, 1)) {}` … `atomic_store(&l, 0);`
+> Le premier est le spinlock de référence : l'`acquire` de la prise se synchronise avec le `release` du rendu. Le deuxième garantit l'exclusion sur `l` lui-même, mais rien n'ordonne les accès aux **données** protégées : sur ARM, une écriture de la section critique peut devenir visible après le `store` qui rend le verrou.
+
+? `_Atomic int x = 3; int e = 0; bool ok = atomic_compare_exchange_strong(&x, &e, 5);` Que valent ensuite `ok`, `e` et `x` ?
+- `ok = 0, e = 0, x = 3`
+- `ok = 0, e = 0, x = 5`
++ `ok = 0, e = 3, x = 3`
+- `ok = 1, e = 3, x = 5`
+> `x` (3) ne vaut pas `e` (0) : l'échange échoue, `x` ne change pas, et `compare_exchange` **écrit la valeur trouvée dans `e`**. C'est ce qui permet de reboucler sans relire `x` à la main. C'est aussi un piège : une boucle qui oublie de remettre `e` à la valeur attendue réessaie avec la mauvaise valeur.
+
+? Dans un spinlock *test-and-test-and-set*, un thread attend avec `while (atomic_load(&l)) {}` avant de retenter `atomic_exchange`. Qu'est-ce que cette boucle de lecture change vraiment ?
+- le verrou devient équitable : les threads l'obtiennent dans leur ordre d'arrivée
+- la prise d'un verrou **libre** coûte moins cher, car la lecture préalable évite l'échange atomique quand personne n'attend
++ les attentes lisent une copie partagée de la ligne, sans la réclamer en écriture
+- elle ne change rien sur ARM, où `atomic_exchange` ne fait déjà que lire tant que le verrou est pris
+> Un `exchange` est une **écriture** : chaque tentative arrache la ligne aux autres caches (invalidation), qui ping-pong entre les cœurs. Une lecture laisse la ligne partagée dans tous les caches, et l'attente se fait sans trafic. Rien ne change pour l'équité, ni pour un verrou libre (le premier `exchange` réussit tout de suite).
+
+? Huit threads attendent un verrou. Le détenteur le rend. Combien de cœurs doivent recharger une ligne de cache invalidée, avec un **ticket lock** puis avec **MCS** ?
+- 1 et 1
+- 1 avec le ticket (seul le servi relit), 8 avec MCS
++ environ 8 avec le ticket, 1 avec MCS
+- environ 8 dans les deux cas
+> Avec le ticket lock, tous les threads tournent sur le même `screen` : l'incrémenter invalide la ligne chez les huit, qui la relisent tous alors qu'un seul est servi. Avec MCS, chaque thread tourne sur le `locked` de **son** nœud : le rendu écrit dans le nœud du seul successeur. C'est pour ça que MCS passe à l'échelle.
+
+? Dans `mcs_unlock`, le détenteur voit `me.next == NULL`, mais `compare_exchange(&tail, &me, NULL)` **échoue**. Que s'est-il passé, et que doit-il faire ?
+- la file est corrompue : un thread a libéré deux fois ; il faut abandonner
+- un autre thread a pris le verrou sans passer par la file pendant le rendu ; il faut refaire le CAS jusqu'à ce qu'il réussisse, puis repartir
++ un successeur a fait son `exchange` sur `tail` sans avoir encore écrit `pred->next` : attendre `me.next`, puis lui passer le verrou
+- `me.next` est une valeur périmée du cache ; il suffit de la relire une fois en `seq_cst`, puis de rendre le verrou en écrivant `NULL` dans `tail`
+> L'arrivée d'un thread se fait en deux temps : `exchange` sur `tail`, puis `pred->next = &me`. Entre les deux, la queue n'est plus toi, mais ton `next` est encore `NULL`. Refaire le CAS ne réussira jamais (la queue est le successeur), et partir sans attendre laisserait le successeur tourner pour toujours.
+
+? Litmus *store buffering* : `x = y = 0`, T0 : `x = 1; r0 = y;`, T1 : `y = 1; r1 = x;`. Quelles affirmations sur le résultat `r0 == 0 && r1 == 0` sont vraies ?
++ il est possible sous TSO (x86)
++ il est possible sur ARM, avec des accès ordinaires
+- il est impossible dès que les écritures sont `release` et les lectures `acquire`
++ il est impossible si les quatre accès sont `seq_cst`
+- il est possible sous la cohérence séquentielle (SC), si les deux threads démarrent en même temps
+> Sous SC, l'une des deux écritures vient en premier dans l'ordre global, et la lecture qui suit la voit. TSO autorise une lecture à doubler une écriture antérieure restée dans le tampon d'écriture ; ARM aussi, et bien plus.
+
+? Passage de message **sans atomiques** : T1 : `data = 42; ready = 1;`, T2 : `while (!ready) {} use(data);`. Sur un PC x86 (TSO), est-ce correct ?
+- oui : TSO garde l'ordre des écritures et l'ordre des lectures, donc T2 voit forcément `data == 42`
+- non, mais seulement à cause du tampon d'écriture de T1 : déclarer `data` et `ready` en `volatile` force son vidage
++ non : c'est une course de données en C ; le compilateur peut réordonner, ou ne lire `ready` qu'une fois
+- oui, à condition de compiler sans optimisation (`-O0`)
+> Le modèle mémoire qui compte est celui du **langage**. Une course de données est un comportement indéfini, et le compilateur raisonne comme si elle n'existait pas : il peut sortir la lecture de `ready` de la boucle, ou faire passer `data = 42` après `ready = 1`. `-O0` ne garantit rien, et `volatile` n'ordonne pas `data`.
+
+? À propos de l'algorithme de la boulangerie de Lamport, qu'est-ce qui est vrai ?
++ il n'utilise que des lectures et des écritures, sans instruction lecture-modification-écriture
+- avec des accès ordinaires, il est correct sur un Mac M2
++ il est correct si tous les accès aux variables partagées sont `seq_cst`
+- ses numéros de ticket restent bornés, quelle que soit la durée de l'exécution
++ deux threads peuvent tirer le même numéro ; l'égalité est départagée par leur identifiant
+> La preuve de Lamport suppose la cohérence séquentielle. Sur ARM, les lectures et les écritures se réordonnent, et deux threads entrent ensemble. Les numéros grandissent tant que le verrou n'est jamais entièrement libre : ils ne sont pas bornés.
+
+? Quatre threads font chacun 1 000 000 de `atomic_fetch_add_explicit(&c, 1, memory_order_relaxed)`. Après les `join`, que vaut `c` ?
+- une valeur entre 1 000 000 et 4 000 000, selon les entrelacements
++ exactement 4 000 000
+- 4 000 000 sur x86, mais moins sur ARM
+- on ne peut rien dire : sans `seq_cst`, le résultat est indéfini
+> `relaxed` garantit l'**atomicité** de chaque opération : aucun incrément ne se perd. Ce qu'il ne garantit pas, c'est l'ordre par rapport aux **autres** variables. Et le `join` synchronise : `main` voit la valeur finale.
+
+? Le mutex à futex a trois états : 0 libre, 1 pris sans dormeur, 2 pris avec des dormeurs possibles. Que perdrait-on avec seulement deux états, libre et pris ?
+- l'exclusion mutuelle : deux threads pourraient prendre le verrou ensemble
+- rien : `futex_wake` sans dormeur ne fait rien, et c'est le même coût
++ `unlock` devrait appeler `futex_wake`, un appel système, à chaque rendu
+- les réveils : sans l'état 2, `futex_wake` ne sait pas quelle adresse réveiller, et un dormeur peut rester bloqué
+> L'exclusion vient du `compare_exchange`, pas du nombre d'états. Avec deux états, la seule façon sûre est de toujours appeler `futex_wake`, et un appel système coûte des centaines de nanosecondes. L'état 2 permet au chemin sans concurrence de rester entièrement en espace utilisateur.
+
+? Pourquoi `futex_wait(addr, val)` prend-il la valeur attendue `val`, au lieu de simplement « dormir jusqu'au prochain réveil » ?
+- pour que le noyau sache combien de threads réveiller ensuite
+- pour éviter les réveils intempestifs : le noyau ne réveille que si `*addr` a changé depuis l'endormissement, ce qui dispense de retester
+- pour que le noyau écrive `val` dans `*addr` au moment de l'endormissement
++ le noyau compare `*addr` à `val` et endort de façon atomique : aucun `unlock` ne peut se glisser entre les deux
+> Sans cette vérification, il y a une fenêtre : le thread voit le verrou pris, l'autre le rend et appelle `futex_wake` (personne ne dort encore), puis le premier s'endort pour toujours. Le noyau ferme cette fenêtre en comparant sous son propre verrou. Les réveils intempestifs restent possibles : on reteste toujours au retour.
+
+? Un spinlock écrit avec `memory_order_relaxed` partout protège `n++`. Quatre threads font chacun 1 000 000 de sections critiques sur un Mac M2. Que peut-on dire du résultat ?
+- il vaut toujours 4 000 000 : l'exclusion mutuelle suffit, l'ordre mémoire ne compte que pour les données hors du verrou
++ il peut être inférieur à 4 000 000 : sans `acquire`/`release`, rien ne rend les écritures de `n` visibles au détenteur suivant
+- il vaut 4 000 000 sur ARM, qui exécute les atomiques dans l'ordre du programme
+- le programme ne compile pas : un verrou exige `acquire` et `release`
+> Le `relaxed` garantit qu'un seul thread voit l'échange réussir, mais pas que l'écriture de `n` du détenteur précédent soit visible au suivant : sans arête *synchronizes-with*, c'est une course de données sur `n`.
+
+? Ton spinlock TAS est très lent à 8 threads sur des sections critiques vides. Quelle modification réduit **le plus** le coût sous forte concurrence, sans changer d'algorithme de verrou ?
+- remplacer `atomic_exchange` par `atomic_compare_exchange_strong`, qui n'écrit que si le verrou est libre
+- passer de `seq_cst` à `acquire`/`release`, ce qui supprime une barrière complète à chaque tentative
++ TTAS et recul exponentiel
+- aligner le verrou sur 128 octets
+> Le coût vient du ping-pong de la ligne du verrou, que chaque tentative réclame en écriture. Lire en attendant, et espacer les tentatives, divise ce trafic. Un CAS qui échoue réclame lui aussi la ligne en exclusif. L'ordre mémoire change peu sur un seul mot très disputé.
+
+# sansverrou | Algorithmes non bloquants
+une: Un `compare_exchange` qui échoue prouve qu'un autre thread a réussi : le système avance toujours.
+casse: Le problème ABA : la valeur est revenue la même, mais la structure a changé.
+ref: CSC5101, cours 3
+
+? Loi d'Amdahl : 90 % du temps d'un programme se parallélise parfaitement, 10 % reste séquentiel. Quelle accélération maximale peut-on attendre sur 8 cœurs ? (une décimale)
+= 4.7 ; tol=0.02
+> $S = 1 / (0{,}1 + 0{,}9/8) = 1/0{,}2125 \approx 4{,}7$. Même avec une infinité de cœurs, on ne dépasserait pas $1/0{,}1 = 10$ : la partie séquentielle domine très vite.
+
+? Tu mesures une accélération de 3 sur 4 cœurs. Si l'on suppose la loi d'Amdahl, quelle fraction du programme est séquentielle ? (en %, arrondi à l'unité)
+~ 11 | 11% | 11 %
+> $1/(f + (1-f)/4) = 3$ donne $f + (1-f)/4 = 1/3$, soit $3f = 1/3$, $f = 1/9 \approx 11\ \%$.
+
+? Qu'est-ce qui est vrai des garanties de progression ?
++ *lock-free* : à tout moment, si des threads exécutent des opérations, l'une d'elles finit en un nombre fini de pas
+- *lock-free* : chaque opération de chaque thread finit en un nombre fini de pas
++ une pile de Treiber est *lock-free* mais pas *wait-free* : un thread peut voir son CAS échouer indéfiniment
++ un algorithme avec un spinlock n'est pas *lock-free* : si le détenteur est suspendu, plus personne ne progresse
+- *wait-free* implique *obstruction-free*, mais pas *lock-free*
+> La deuxième définition est celle de *wait-free*. Un CAS échoue parce qu'un **autre** CAS a réussi : le système progresse, même si un thread malchanceux peut rater à chaque fois. *wait-free* ⇒ *lock-free* ⇒ *obstruction-free* : chaque garantie implique les suivantes.
+
+? Pile de Treiber, `pop` : un thread lit `top = A` et `A->next = B`, puis il est suspendu. Pendant ce temps, d'autres threads dépilent A, dépilent B, puis rempilent A. Le thread reprend et fait `CAS(&top, A, B)`. Que se passe-t-il ?
+- le CAS échoue : le moniteur exclusif d'ARM détecte que la ligne de `top` a été modifiée depuis la lecture
+- le CAS réussit, et c'est correct : A est bien en tête, et le CAS relit lui-même `A->next`
++ le CAS réussit et installe B en tête, alors que B n'est plus dans la pile
+- le CAS boucle indéfiniment
+> C'est le problème **ABA** : le CAS compare des adresses, et `top` vaut de nouveau A. Le moniteur exclusif d'ARM ne change rien : `compare_exchange` refait sa propre paire `ldaxr`/`stlxr` au moment du CAS, longtemps après la lecture de `top`. La vérification passe, mais le `next` lu avant la suspension est périmé.
+
+? Pointeur étiqueté pour la pile de Treiber : l'adresse dans les 48 bits du bas, un compteur de 16 bits dans le haut, incrémenté à chaque modification. Qu'est-ce qui est vrai ?
++ le scénario ABA échoue désormais, car `top` porte un compteur différent même si l'adresse est la même
+- le pointeur étiqueté rend aussi sûre la lecture de `A->next` sur un nœud libéré par `free`
++ le compteur peut faire le tour (65 536 modifications pendant une suspension), et l'ABA redevient possible, avec une probabilité très faible
++ c'est correct parce que les adresses utilisateur d'arm64 et de x86-64 tiennent en 48 bits
++ l'étiquette doit changer à chaque modification de `top`, par `push` comme par `pop`
+> L'étiquette empêche le CAS de **réussir** à tort, mais la lecture de `A->next` a déjà eu lieu : si A a été rendu au système, c'est une lecture dans de la mémoire libérée. Avec 16 bits, le compteur peut revenir à la même valeur, ce qui est improbable mais pas impossible.
+
+? File de Michael et Scott : dans `enqueue`, un thread trouve `tail->next != NULL`. Que fait-il, et pourquoi ?
+- il recommence au début sans rien modifier, car un autre thread est en train d'ajouter
++ il aide : il avance `tail`
+- il ajoute son nœud derrière `tail->next`, sans toucher à `tail` : celui qui l'a mis en retard le corrigera
+- il prend un verrou pour réparer la file
+> Un ajout fait deux CAS : relier le nœud (`tail->next`), puis avancer `tail`. Si l'auteur est suspendu entre les deux, `tail` est en retard. Quiconque le voit répare : c'est l'**aide** (*helping*), qui garde l'algorithme *lock-free*. Sans elle, tout le monde attendrait le thread suspendu, comme avec un verrou.
+
+? Pourquoi `dequeue` lit-il `next->value` **avant** le CAS qui avance `head`, et pas après ?
+- pour que le CAS soit plus rapide
+- parce que le CAS sur `head` remet à zéro le champ `value` de l'ancien nœud factice
++ après le CAS, `next` peut être retiré et recyclé par un autre thread avant notre lecture
+- pour éviter une course avec `enqueue`, qui peut encore écrire `next->value` tant que `next` est la queue
+> Une fois le CAS réussi, le thread ne possède plus rien : `next` est la nouvelle tête factice. Un autre thread peut le retirer aussitôt. On lit donc la valeur pendant que `next` est encore protégé par le fait que `head` ne le dépasse pas encore. Le CAS qui réussit valide ensuite cette lecture.
+
+? Liste chaînée de Harris : pourquoi la marque « supprimé » est-elle un bit **du pointeur `next`** du nœud, et pas un booléen à côté ?
+- pour gagner de la mémoire
+- parce qu'un booléen séparé doublerait la taille du nœud et casserait son alignement sur 16 octets
+- pour que l'allocateur sache, en lisant `next`, que le nœud peut être libéré dès qu'il est marqué
++ pour qu'un seul CAS échoue si le lien **ou** la marque a changé
+> Avec un booléen séparé, un thread pourrait vérifier « non marqué », puis un autre marquer, puis le premier insérer derrière un nœud en cours de suppression, et le nouveau nœud serait perdu avec lui. En mettant la marque dans le mot que le CAS compare, les deux informations changent ensemble.
+
+? Pointeurs de danger : pour protéger `p` lu dans `head`, un thread fait `hp = p;` puis **relit** `head`. Pourquoi relire ?
+- pour vérifier que l'écriture de `hp` a réussi
+- pour vider le cache
++ `p` a pu être retiré avant la publication : seule une relecture après coup garantit que le scan verra `hp`
+- pour forcer l'écriture de `hp` à sortir du tampon d'écriture avant de lire `p->next`, comme le ferait une barrière
+> L'ordre compte : publier, **puis** vérifier que `p` est encore accessible. Si la relecture voit encore `p`, alors `p` n'était pas retiré au moment de la publication, et tout scan postérieur verra `hp`.
+
+? Quel est le **point de linéarisation** d'un `enqueue` réussi dans la file de Michael et Scott ?
+- le `malloc` du nouveau nœud
++ le CAS sur `tail->next`
+- le CAS qui avance `tail`, car c'est lui qui rend le nœud visible aux autres `enqueue`
+- la lecture de `tail` au début de la boucle, qui fixe la place du nœud dans la file
+> Dès que le nœud est relié, tout `dequeue` le trouvera en suivant les `next` : l'élément fait partie de la file. Le second CAS n'est qu'un raccourci, et il peut être fait par un autre thread, ou jamais par l'auteur.
+
+# stm | La mémoire transactionnelle
+une: On écrit `atomic { … }` ; le moteur exécute sans attendre, détecte les conflits et recommence.
+casse: Une transaction zombie calcule sur un état incohérent : elle peut diviser par zéro avant d'être annulée.
+ref: CSC5101, cours 4
+
+? Mémoire transactionnelle du cours : mise à jour différée, détection paresseuse, horloge globale. Une transaction démarre avec l'horloge à 10. Elle lit `x`, dont le compteur vaut 12. Que doit faire `read` ?
+- renvoyer la valeur : 12 est récent, donc la valeur est à jour
+- attendre que l'horloge atteigne 12
++ annuler la transaction
+- relire `x` jusqu'à obtenir un compteur inférieur à 10, car l'ancienne version est gardée tant qu'une transaction en a besoin
+> Toutes les lectures d'une transaction doivent venir d'un même instant, son début. Une case plus récente prouve qu'un commit a eu lieu depuis. Relire ne fera jamais baisser le compteur : il faut recommencer avec une nouvelle horloge de départ.
+
+? Pourquoi le commit installe-t-il une **case neuve** (valeur, compteur) par un seul `atomic_store` sur le pointeur, au lieu d'écrire la valeur puis le compteur dans la case existante ?
+- parce que `malloc` est plus rapide qu'une écriture
++ un lecteur sans verrou pourrait voir la nouvelle valeur avec l'ancien compteur
+- pour pouvoir libérer l'ancienne case tout de suite, puisque plus aucun pointeur du tableau ne la désigne
+- parce que le compteur et la valeur ne tiennent pas dans un mot de 64 bits, et qu'un `atomic_store` n'écrit qu'un mot
+> Écrire deux champs n'est pas atomique : un lecteur peut voir n'importe quel mélange. Publier un pointeur vers une case complète rend le changement indivisible.
+
+? `atomic { if (x > 0) y = 1 / x; }` dans une STM à détection **paresseuse**. Une autre transaction fait `x = 0` et valide entre la lecture de `x` et la division. Que risque la première ?
+- rien : elle sera annulée au commit, et ses effets disparaîtront avec elle, sans que personne les voie
++ planter avant le commit
+- elle valide avec `y = 1 / 0`
+- la STM l'empêche : `x` est dans l'ensemble de lecture, et toute écriture concurrente l'annule sur-le-champ
+> La détection paresseuse ne vérifie la cohérence qu'au commit. Entre-temps, la transaction peut calculer sur un état impossible. Une exception, une boucle infinie ou un accès hors limites n'attendent pas le commit.
+
+? Dans une transaction, le code fait `write(x, 5)` puis `read(x)`. Que doit renvoyer `read` ?
+- la valeur de `x` en mémoire, puisque l'écriture n'est pas encore validée
++ 5, la valeur du journal d'écriture de la transaction
+- `ABORTED`, car une transaction ne peut pas lire ce qu'elle a écrit
+- la valeur en mémoire si son compteur est plus petit que l'horloge, sinon 5
+> Avec la mise à jour différée, la mémoire ne voit les écritures qu'au commit. La transaction doit pourtant voir ses propres effets, sinon `x = x + 1; x = x + 1;` n'ajouterait que 1. `read` cherche donc d'abord dans le journal.
+
+? Pourquoi un `printf` ou un `write` dans une transaction pose-t-il problème ?
++ la transaction peut être annulée et rejouée : la ligne sortirait plusieurs fois
++ une transaction zombie peut écrire des valeurs incohérentes avant d'être annulée
+- parce que `printf` n'est pas réentrant
++ une sortie ne peut pas être « annulée » : elle échappe au journal de la STM
+- ce n'est un problème qu'avec la détection immédiate (*eager*)
+> Une STM ne peut défaire que ce qu'elle contrôle : la mémoire qu'elle instrumente. Les entrées-sorties sont irréversibles. Les solutions : différer l'action après le commit, ou passer la transaction en mode irrévocable (sérialisé).
+
+? Après un abandon, la transaction recommence **aussitôt**, et à 8 threads le débit s'effondre. Quelle est la cause la plus probable, et le remède ?
+- la STM a une fuite mémoire ; il faut libérer les anciennes cases
++ un *livelock* : les mêmes transactions se recroisent ; un recul aléatoire et exponentiel les désynchronise
+- le verrou de commit est trop gros : avec un verrou par case, des transactions sur des cases différentes ne se gêneraient plus
+- l'horloge globale déborde, car les abandons l'avancent aussi ; il faut un compteur sur 128 bits, ou la remettre à zéro
+> Deux transactions qui se gênent recommencent au même instant et se gênent encore. La solution du prof attend un nombre aléatoire d'itérations, et double la borne à chaque échec. C'est le même principe que le recul des spinlocks, ou d'Ethernet.
+
+? Huit threads incrémentent chacun `x` 1 000 fois par transaction, avec une STM correcte. Combien de **commits réussis** y a-t-il au total, quel que soit le nombre d'abandons ?
+= 8000
+> Chaque incrément est une transaction qui finit par valider exactement une fois. Les abandons ne valident rien.
+
+? Deux comptes bancaires, chacun protégé par son verrou. `virement(a, b)` prend le verrou de `a`, puis celui de `b`. Un virement de A vers B et un autre de B vers A ont lieu en même temps. Que faire ?
+- prendre les deux verrous avec `trylock` et abandonner si l'un échoue, sans réessayer
+- un seul verrou global pour tous les comptes : c'est la seule solution correcte, car deux verrous peuvent toujours s'interbloquer
++ prendre toujours les deux verrous dans un ordre fixe, par exemple par numéro de compte croissant
+- garder l'ordre `a` puis `b`, mais faire `sched_yield()` entre les deux prises, pour laisser l'autre virement finir
+> Le verrou global est correct mais sérialise tout. Céder le processeur ne fait que déplacer la fenêtre : les deux threads peuvent toujours tenir chacun un verrou. Pense aussi au cas `a == b`, qui ne doit prendre qu'un verrou.
+
+? Comparaison avec un verrou : qu'apporte la mémoire transactionnelle, et à quel prix ?
++ la **composabilité** : deux opérations atomiques composées dans une transaction restent atomiques, sans connaître leurs verrous internes
++ pas d'interblocage entre transactions, puisque personne ne tient de verrou pendant l'exécution
+- toujours un meilleur débit qu'un verrou à gros grain
++ un coût par accès : chaque `read` et chaque `write` passe par le journal
+- la possibilité de faire des entrées-sorties dans une section atomique
+> La force de la STM est d'écrire `atomic { deq(src); enq(dst); }` sans rien savoir des verrous de la file.
+
+# numa | Mémoires non uniformes
+une: Sur une grosse machine, une lecture coûte 2 à 3 fois plus si la page est sur l'autre nœud.
+casse: Premier contact : si un seul thread initialise tout, toutes les pages sont sur son nœud.
+ref: CSC5101, cours 5
+
+? Linux applique par défaut la politique du **premier contact** (*first touch*). Le thread principal fait `malloc` puis `memset` d'un tableau de 8 Gio, et 32 threads répartis sur 4 nœuds le traitent ensuite. Que se passe-t-il ?
+- les pages sont réparties sur les 4 nœuds : au-delà d'un seuil, `malloc` place chaque page sur un nœud différent
++ toutes les pages sont sur le nœud du thread principal
+- les pages migrent automatiquement vers le nœud qui les lit le plus
+- rien de particulier : la politique ne s'applique qu'à la pile
+> `malloc` ne réserve que des adresses. La page physique est choisie au **premier accès**, ici le `memset` du thread principal. Initialise en parallèle, chaque thread touchant la tranche qu'il traitera ; ou utilise `numactl --interleave`.
+
+? Pourquoi mesure-t-on la latence mémoire avec `cur = t[cur]` sur une permutation **aléatoire** à un seul cycle, plutôt qu'en lisant le tableau dans l'ordre ?
+- parce que la lecture dans l'ordre est trop lente à programmer
++ avec la chasse, chaque adresse dépend de la lecture précédente : ni préchargement, ni lectures en parallèle
+- parce que les caches ne fonctionnent qu'avec des accès aléatoires
+- pour que chaque ligne soit dans une page différente, ce qui mesure le TLB plutôt que les caches
+> Un seul cycle garantit qu'on visite chaque ligne avant de revenir au départ : le tampon ne peut pas rester en cache s'il est plus grand. La dépendance de données empêche le processeur de lancer la lecture suivante avant la fin de la précédente. Sur un Mac M2 : environ 2 ns en L1, environ 95 ns en DRAM.
+
+? Quel algorithme de mélange produit une permutation à **un seul cycle**, en tirant `j` strictement sous `i` (au lieu de `j ≤ i` pour Fisher-Yates) ?
+~ Sattolo | l'algorithme de Sattolo | algorithme de Sattolo
+> Avec `j < i`, l'élément `i` ne peut jamais rester à sa place, et l'on prouve par récurrence que le résultat est un cycle unique. Fisher-Yates donne une permutation quelconque, avec en moyenne $\ln n$ cycles : la chasse resterait coincée dans un petit cycle, qui tient en cache.
+
+? Produit de matrices `C += A * B`, en `double`, $n = 2048$, rangement par lignes. Pourquoi l'ordre de boucles `i, k, j` est-il bien plus rapide que `i, j, k` ?
+- il fait moins de multiplications, car `A[i][k]` sort de la boucle intérieure et sert $n$ fois
+- il évite les conversions entre `int` et `double`, car l'indice `k` sort du calcul flottant de la boucle intérieure
++ la boucle intérieure parcourt `B` et `C` par lignes, de façon contiguë et vectorisable
+- il utilise moins de mémoire
+> Même nombre d'opérations, $2n^3$. Une colonne de `B` touche une ligne de cache différente à chaque pas, et une page différente tous les quelques pas : le TLB et le cache ratent. En `i, k, j`, `A[i][k]` reste dans un registre et la boucle intérieure est un `C[i][j] += a * B[k][j]` que le compilateur vectorise.
+
+? Sur une machine à 4 nœuds, 32 threads lisent tous un tableau de 16 Gio. Quelles politiques de placement sont raisonnables, et pourquoi ?
++ *interleave* : les pages tournent sur les 4 nœuds, et les 4 contrôleurs mémoire partagent la charge
++ *first touch* avec une initialisation parallèle, si chaque thread lit surtout sa propre tranche
+- tout placer sur le nœud 0, car la latence locale y est la meilleure
+- *first touch* depuis le thread principal, puisque toutes les lectures sont partagées de toute façon
++ répliquer le tableau sur chaque nœud, s'il est en lecture seule et que la mémoire le permet
+> Quand tout le monde lit tout, le goulot est le **débit** des contrôleurs, pas la latence : *interleave* l'étale. Quand chacun lit sa part, la localité gagne. La réplication supprime tout accès distant, au prix de la mémoire.
+
+? On mesure, sur une machine NUMA : accès local 90 ns, accès distant 140 ns. Combien coûte un accès distant de plus, en proportion ? (le facteur NUMA)
+- 0,64 (90 / 140)
++ 1,56
+- 50
+- 2,0
+> $140 / 90 \approx 1{,}56$ : 56 % de plus. Le facteur NUMA d'une machine à deux sockets est typiquement entre 1,3 et 2. Ce rapport, et non la valeur absolue, dit combien gagne un bon placement.
+
+? `hwloc_set_cpubind` échoue sur un Mac Apple silicon, et `hwloc_alloc_membind` renvoie `NULL`. Que doit faire un programme bien écrit ?
+- s'arrêter : sans placement, la mesure n'a aucun sens, et un résultat faux est pire qu'aucun résultat
++ le signaler et continuer
+- réessayer en boucle jusqu'à ce que l'appel réussisse
+- appeler `sched_setaffinity` à la place : c'est l'appel POSIX qu'hwloc enveloppe, et il marche partout
+> macOS n'expose pas d'affinité stricte ni de politique NUMA, et le M2 n'a qu'un nœud. Un programme portable dégrade proprement : il mesure ce qu'il peut, et le dit. `sched_setaffinity` est propre à Linux.
+
+? Ton tampon de test fait 2 Kio, puis 256 Kio, puis 8 Mio, puis 64 Mio. La latence mesurée par chasse de pointeurs passe environ par 2, 7, 18 puis 95 ns. Qu'est-ce que cela révèle ?
++ 2 Kio tient dans le L1 du cœur
++ le saut vers 95 ns, au-delà de quelques Mio, correspond à la DRAM, au-delà du cache de niveau système
++ au-delà de quelques Mio, les ratés du TLB s'ajoutent aux ratés de cache
++ entre 256 Kio et 8 Mio, on passe d'abord par le L2, puis par le cache partagé de niveau système (SLC)
+- le saut final prouve que la machine est NUMA
+> Chaque palier de la courbe est un niveau de la hiérarchie. Ce qui grandit avec la taille, c'est la proportion d'accès qui ratent le niveau précédent, et aussi les ratés de TLB, pas la latence de la DRAM elle-même. Un seul nœud suffit à produire ce saut. Le NUMA se voit en changeant le **nœud** du tampon, à taille égale.
+
+? Huit threads ont chacun un tableau privé de 1 Mio, et le parcourent sans cesse. Avec deux threads par cœur physique (SMT), le débit total baisse. Quelle explication est la plus plausible ?
+- les threads se disputent un verrou caché dans `malloc`
++ deux threads d'un même cœur partagent son L1 et son L2 : leurs tableaux s'évincent
+- le SMT double toujours le débit, donc la mesure est fausse : il faut la répéter avec plus d'itérations
+- c'est le faux partage : les deux tableaux privés commencent sur la même ligne, puisqu'ils sont alloués côte à côte
+> Le SMT partage les ressources du cœur, caches compris. Il aide un code qui attend la mémoire en laissant l'autre thread calculer, mais il nuit à un code dont l'ensemble de travail tient tout juste dans le cache. Le faux partage demande des écritures sur une même ligne, et ici les tableaux sont privés.
+
+# nvmm | La mémoire non volatile
+une: Une mémoire lue et écrite avec des instructions ordinaires, et qui survit aux pannes, si on contrôle l'ordre d'arrivée des lignes de cache.
+casse: Une écriture faite n'est pas une écriture durable : elle peut être encore dans le cache.
+ref: CSC5101, cours 6
+
+? Que garantit `pfence()` (une barrière de persistance, `sfence` sur x86) ?
+- que tout ce qui a été écrit avant est durable en NVMM au retour, comme `fsync` pour un fichier
++ elle ordonne les `pwb` d'avant et ceux d'après, sans rien attendre
+- que les autres cœurs voient les écritures précédentes, ce qui est la condition pour qu'elles soient durables
+- qu'aucune écriture ne sera perdue en cas de panne
+> `pfence` ordonne : si une écriture d'après est durable, toutes celles d'avant le sont aussi. `psync` attend que tout soit arrivé. On utilise `pfence` entre les données et le drapeau qui les valide, et `psync` avant d'annoncer « c'est durable » à l'extérieur.
+
+? Un `struct` de 128 octets est écrit en NVMM, puis l'on fait `pwb(&s); pfence();`. Après une panne, une partie de la structure est perdue. Pourquoi ?
+- `pfence` ne suffit pas, il fallait `psync`, qui seul attend que les lignes soient vraiment écrites en NVMM
++ `pwb` ne couvre qu'une ligne
+- la NVMM ne garantit que des écritures atomiques de 8 octets : une structure plus grande peut toujours être déchirée
+- la structure aurait dû être `volatile`
+> `pwb(p)` agit sur la ligne qui contient `p`. Une structure de 128 octets alignée en couvre deux, et plus si elle est mal alignée. Il faut un `pwb` par ligne : c'est le piège « oublier une ligne » du cours.
+
+? Pour valider une entrée de journal, on écrit les données, puis `valide = true`. Dans quel ordre faut-il placer les `pwb` et les `pfence` ?
+- `données ; valide = true ; pwb(données) ; pfence() ; pwb(valide) ; psync()`
++ `données ; pwb(données) ; pfence() ; valide = true ; pwb(valide) ; pfence()`
+- `valide = true ; pwb(valide) ; données ; pwb(données) ; pfence()`
+- `données ; valide = true ; pfence() ; pwb(données) ; pwb(valide)`
+> Le drapeau ne doit pas pouvoir atteindre la NVMM avant les données : il faut une barrière **entre** les deux époques, et le drapeau ne doit être **écrit** qu'après elle.
+
+? Le thread de nettoyage s'arrête dès qu'il lit `committed == false` puis `stop == true`. Pourquoi est-ce un bogue (présent dans la solution du prof) ?
++ une course entre les deux lectures
+- parce que `stop` n'est pas atomique
+- parce que `committed` est lu sans `pwb` : le thread voit une valeur périmée, gardée dans son cache
+- ce n'est pas un bogue : `stop` n'est levé qu'après le dernier `my_pwrite`, donc toute opération validée est déjà visible
+> Le test « rien à faire » et le test « on doit s'arrêter » ne sont pas faits au même instant. Puisque `stop` n'est levé qu'après le dernier `my_pwrite`, il suffit de relire `committed` **après** avoir vu `stop` : si la case est encore vide, le journal l'est vraiment.
+
+? Récupération après une panne : le journal circulaire contient des entrées validées à partir de `tail`. Qu'est-ce qui est vrai ?
++ il faut les rejouer dans l'ordre, à partir de `tail` : deux entrées peuvent écrire au même endroit, et la plus récente doit gagner
++ rejouer une entrée déjà appliquée avant la panne est sans danger : écrire deux fois les mêmes octets au même endroit donne le même résultat
++ une case non validée (`committed` faux) ne doit pas être rejouée, même si ses données semblent là
++ il faut un `fsync` avant d'effacer le journal
+- l'ordre n'a pas d'importance si l'on rejoue toutes les entrées
+> Rejouer est **idempotent** : c'est ce qui rend la récupération simple. Une case non validée peut contenir des données à moitié écrites. `head` est volatil : il est perdu avec la panne, et ne sert à rien pour récupérer.
