@@ -402,7 +402,7 @@ cherche: En combien d'étapes au plus trouve-t-on la solution exacte ?
 - $n^2$
 - $\log n$
 - une infinité
-> En pratique, on s'arrête bien avant : environ $\sqrt{\kappa}$ itérations.
+> Les arrondis cassent cette garantie. En pratique, le nombre d'itérations suit $\sqrt{\kappa}$ : bien moins que $n$ si la matrice est bien conditionnée. Sinon, on préconditionne.
 
 # m-mit | Calculer valeurs propres et singulières | 49 | video | en | https://www.youtube.com/watch?v=d32WV1rKoVk
 de: Gilbert Strang, MIT 18.065
@@ -457,7 +457,7 @@ cherche: Quelle composante du vecteur propre choisit-on dans la preuve ?
 - la première, puis on recommence sur les autres
 - celle qui a la plus petite norme dans la matrice
 - une ligne tirée au hasard : toutes se valent
-> La plus grande en valeur absolue, dans le vecteur propre. On divise par elle : tous les rapports sont alors $\le 1$.
+> La plus grande en module, dans le vecteur propre. On divise par elle : tous les rapports sont alors de module $\le 1$.
 
 # m-block | Le blocage de cache, mesuré | 12 | video | en | https://www.youtube.com/watch?v=G92BCtfTwOE
 de: Creel
@@ -917,11 +917,11 @@ notions: localite, ilp
 cherche: Pourquoi modifier un élément sur 16 prend-il autant de temps que les modifier tous ?
 cherche: Dans quel exemple voit-on l'associativité ?
 
-? Un tableau d'`int` : la boucle avec un pas de 16 fait 16 fois moins de travail, mais prend presque le même temps. Pourquoi ?
-+ elles lisent les mêmes lignes de cache
+? Un grand tableau d'`int` : multiplier par 3 une case sur 16 prend presque autant de temps que les multiplier toutes. Pourquoi ?
++ les deux boucles lisent les mêmes lignes de cache
 - le processeur devine le pas et saute les calculs
 - la multiplication est gratuite sur un processeur récent
-- le compilateur transforme la première en la seconde
+- le compilateur transforme une boucle en l'autre
 > 16 `int` = 64 octets = une ligne : c'est la mémoire qui coûte, pas le calcul.
 
 # a-assoc | Le pas qui tue le cache | 10 | page | en | https://en.algorithmica.org/hpc/cpu-cache/associativity/
@@ -1074,12 +1074,12 @@ notions: portes
 cherche: Autour de quel axe tourne X ? Et Z ?
 cherche: Où est $\lvert+\rangle$ sur la sphère ?
 
-? Sur la sphère de Bloch, la porte X est une rotation de 180° autour de…
-+ l'axe x
-- l'axe z
-- l'axe y
-- aucun axe
-> Elle échange les deux pôles $\lvert0\rangle$ et $\lvert1\rangle$, et laisse $\lvert+\rangle$ sur place.
+? Sur la sphère de Bloch, quelle porte échange les deux pôles et laisse $\lvert+\rangle$ sur place ?
++ X
+- Y
+- Z
+- H
+> X est un demi-tour autour de l'axe x, et $\lvert+\rangle$ est sur cet axe. Y échange aussi les pôles, mais envoie $\lvert+\rangle$ sur $\lvert-\rangle$.
 
 # q-qec | Corriger les erreurs en grossissant | 17 | video | en | https://www.youtube.com/watch?v=dVkLNwSTBU0
 de: Google Quantum AI
@@ -1152,7 +1152,7 @@ cherche: Ajoute un deuxième H : retrouves-tu l'état de départ ?
 - 0 ou 1, à 50 % chacun
 - toujours $\lvert1\rangle$
 - un état mélangé
-> À coup sûr. Les deux chemins vers $\lvert1\rangle$ s'annulent : c'est l'interférence, ce qu'une pièce lancée deux fois ne fait jamais.
+> À coup sûr. En partant de $\lvert0\rangle$, les deux chemins vers $\lvert1\rangle$ s'annulent : c'est l'interférence, ce qu'une pièce lancée deux fois ne fait jamais.
 
 # i-md1 | La dynamique moléculaire, l'essentiel | 12 | video | en | https://www.youtube.com/watch?v=IlwC3PSyZ0Q
 de: The Computational Chemist

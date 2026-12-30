@@ -15,7 +15,7 @@ mpna | Cuthill et McKee ont publié leur numérotation en 1969. L'idée de la re
 mpna | Miroslav Fiedler a étudié sa fameuse valeur propre en 1973 pour elle-même, comme mesure de connexité. Le partitionnement de maillages est venu plus tard.
 mpna | La théorie des graphes commence en 1736 avec Euler et les ponts de Königsberg : impossible de les traverser tous une seule fois.
 mpna | La transformée de Fourier rapide porte les noms de Cooley et Tukey (1965). Gauss avait déjà la même idée vers 1805, dans des notes restées inédites de son vivant.
-ppcs | Dans son discours de 1984, Ken Thompson cache une porte dérobée dans un compilateur C, puis efface toute trace du source. Il a rendu son code public près de quarante ans plus tard.
+ppcs | Dans son discours du prix Turing, publié en 1984, Ken Thompson décrit la porte dérobée qu'il a cachée dans un compilateur C, sans laisser de trace dans le source. Il a rendu son code public près de quarante ans plus tard.
 ppcs | Tony Hoare a appelé la référence nulle, qu'il a inventée en 1965, son « erreur à un milliard de dollars ».
 ppcs | Hoare a inventé quicksort vers 1960, étudiant à Moscou, alors qu'il travaillait sur la traduction automatique du russe.
 ppcs | La mascotte de Go, le gopher, a été dessinée par l'illustratrice Renée French.
@@ -26,7 +26,7 @@ ppcs | UML est né quand trois auteurs de méthodes concurrentes, Booch, Rumbaug
 aoc | Les terminaux de 80 colonnes viennent de la carte perforée IBM de 1928 : 80 colonnes, 12 lignes, des trous rectangulaires. Le plan sous ta carte en a gardé les 12 lignes.
 aoc | En 1994, un bug de division du Pentium coûte 475 millions de dollars à Intel. L'erreur n'apparaissait que sur de rares couples de nombres.
 aoc | Ariane 5, vol 501, 4 juin 1996 : un nombre flottant de 64 bits converti en entier de 16 bits déborde. La fusée est perdue moins de 40 secondes après le décollage.
-aoc | 0,1 n'existe pas en binaire. En 1991, l'horloge d'une batterie Patriot, qui comptait en dixièmes de seconde, avait dérivé de 0,34 s après cent heures.
+aoc | 0,1 n'a pas d'écriture binaire finie. En 1991, l'horloge d'une batterie Patriot, qui comptait en dixièmes de seconde, avait dérivé de 0,34 s après cent heures.
 aoc | William Kahan a reçu le prix Turing en 1989 pour son travail sur les flottants. La norme IEEE 754 qu'il a portée date de 1985.
 aoc | Gordon Moore, en 1965, prédisait un doublement du nombre de transistors chaque *année*. Il a corrigé en « tous les deux ans » en 1975.
 aoc | « Octet » se dit *byte* : le mot est inventé par Werner Buchholz en 1956, chez IBM. « Bit » vient de John Tukey, et Shannon l'a rendu célèbre en 1948.
@@ -43,11 +43,11 @@ ism | En 1964, Aneesur Rahman simule 864 atomes d'argon sur un CDC 3600. Son art
 ism | La première simulation d'eau liquide (Rahman et Stillinger, 1971) contenait 216 molécules. Un ordinateur portable en simule cent mille.
 ism | Lorenz découvre le chaos en retapant 0,506 au lieu de 0,506127 : deux mois de météo simulée plus loin, plus rien ne se ressemble.
 ism | La capside du VIH a été simulée atome par atome : 60 millions d'atomes avec l'eau, sur 128 000 cœurs.
-ism | Le prix Nobel de chimie 2024 a récompensé la conception de protéines (David Baker) et leur prédiction par AlphaFold (Demis Hassabis, John Jumper).
+ism | Le prix Nobel de chimie 2024 a récompensé la conception de protéines (David Baker) et la prédiction de leur structure par AlphaFold (Demis Hassabis, John Jumper).
 cuda | CUDA sort en 2007. Avant, pour calculer sur une carte graphique, il fallait déguiser ses données en textures et ses calculs en pixels.
 par | Seymour Cray, à propos du parallélisme massif : « Pour labourer un champ, tu préfères deux bœufs solides ou 1 024 poulets ? » Les poulets ont gagné.
 par | L'article d'Amdahl (1967) fait trois pages et ne contient pas la formule qui porte son nom : elle y est racontée avec des mots.
-par | La première norme MPI date de 1994, celle d'OpenMP de 1997. Presque tous les codes de calcul en service utilisent encore les deux.
+par | La première norme MPI date de 1994, celle d'OpenMP de 1997. Trente ans plus tard, on écrit encore des codes de calcul avec les deux.
 par | Le banc circulaire du Cray-1 cachait ses alimentations électriques. On l'a appelé le canapé le plus cher du monde.
 par | « Fugaku » est un autre nom du mont Fuji : haut, pour la performance, et large à la base, pour le nombre d'utilisateurs.
 csc | Dans le problème ABA, tout a l'air normal : la valeur est la même qu'avant. C'est l'histoire qui a changé, et le `compare_exchange` ne lit pas l'histoire.
@@ -58,4 +58,4 @@ dda | L'algorithme de k-means a été écrit par Stuart Lloyd aux Bell Labs en 1
 dda | RANSAC (Fischler et Bolles, 1981) servait à retrouver la position d'une caméra à partir de points repérés sur une photo.
 immc | Robert Hooke a d'abord publié sa loi sous forme d'anagramme, en 1676 : *ceiiinosssttuv*. Deux ans plus tard, la solution : *ut tensio, sic vis*, telle extension, telle force.
 immc | Osborne Reynolds a vu la turbulence naître en 1883 avec un filet de colorant dans un tube de verre.
-immc | Prouver que les équations de Navier-Stokes ont toujours une solution régulière en 3D rapporte un million de dollars. Le prix attend toujours.
+immc | Un des sept problèmes du millénaire, posés en 2000 : prouver que les équations de Navier-Stokes incompressibles ont toujours une solution régulière en 3D, ou trouver un contre-exemple. Récompense : un million de dollars.
