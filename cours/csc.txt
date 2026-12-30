@@ -1023,7 +1023,7 @@ ref: CSC5101, cours 4
 > La force de la STM est d'écrire `atomic { deq(src); enq(dst); }` sans rien savoir des verrous de la file.
 
 # numa | Mémoires non uniformes
-une: Sur une grosse machine, une lecture coûte 2 à 3 fois plus si la page est sur l'autre nœud.
+une: Sur la machine du cours, une lecture coûte 1,8 à 2,5 fois plus si la page est sur un autre nœud.
 casse: Premier contact : si un seul thread initialise tout, toutes les pages sont sur son nœud.
 ref: CSC5101, cours 5
 

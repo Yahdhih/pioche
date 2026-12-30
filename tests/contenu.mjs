@@ -29,6 +29,7 @@ export function verifier(q, ou) {
     if (q.options.length > 6) pb.push(`${ou} : ${q.options.length} options : ${q.q.slice(0, 60)}`);
     // les réponses sont mélangées à l'écran : une explication ne peut pas les désigner par leur place
     if (/(^|[.:] )(La|Le|Les deux) (premi[eè]re?s?|deuxième|troisième|quatrième|derni[eè]re?s?|autres?)( (option|réponse|version|ligne)s?)?[ ,]+(est|sont|ne|n'|a|lit|met|donne|marche)(?![a-zà-ÿ])/.test(q.e || '')) pb.push(`${ou} : réponse désignée par sa place : ${q.e.slice(0, 90)}`);
+    if (/(^|[.:;(] ?)([Cc]as|[Cc]hoix|[Rr]éponses?|[Oo]ptions?|[Pp]ropositions?) ([1-6]|[A-D])\b(?!-)/.test(q.e || '')) pb.push(`${ou} : réponse désignée par un numéro : ${q.e.slice(0, 90)}`);
     if (q.type === 'choix' && q.options.length > 2) { const l = q.options.map(o => longueur(o.t)), max = Math.max(...l), ex = q.options.filter((o, i) => l[i] === max); nc++; if (ex.some(o => o.ok)) gain += 1 / ex.length; }
   }
   if (q.type === 'nombre' && !Number.isFinite(q.rep)) pb.push(`${ou} : nombre illisible : ${q.q.slice(0, 60)}`);

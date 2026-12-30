@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { lireCours, lireMissions } from '../js/parse.js';
 import { alea } from '../js/gen/outils.js';
 import * as M from '../js/moteur.js';
+import { lireReponse, bonNombre, bonTexte } from '../js/saisie.js';
 
 const D = new URL('../cours/', import.meta.url);
 const cours = readdirSync(D).filter(f => f.endsWith('.txt') && !['missions.txt', 'eclats.txt'].includes(f)).map(f => lireCours(readFileSync(new URL(f, D), 'utf8')));
@@ -63,4 +64,11 @@ for (const [nom, talent, jours, cartes] of [['élève moyen', 0.6, 60, 70], ['é
 { const e = M.etatNeuf(); e.serie = { n: 5, dernier: '2027-01-04', record: 5, gels: 1 }; assert.deepEqual(M.ouvrirJour(e, '2027-01-06'), { gels: 1 }); assert.equal(e.serie.n, 5); assert.deepEqual(M.ouvrirJour(e, '2027-01-08'), { perdue: 5 }); assert.equal(e.serie.n, 0); }
 // missions : toutes atteignables, avec au moins 3 questions
 { const r = alea(5), e = M.etatNeuf(); let min = 99; for (const m of C.missions) min = Math.min(min, M.questionsMission(e, C, m, r).length); console.log('missions : au moins', min, 'questions au retour'); assert.ok(min >= 3); for (const [a, b] of [[0, 6], [7, 16], [17, 40]]) assert.ok(M.choisirMission(e, C, r, { min: a, max: b })); }
+// lecture des réponses tapées : toutes les écritures naturelles, et rien d'autre
+{
+  const lit = [['0,5', 0.5], ['.5', 0.5], ['1/2', 0.5], ['50 %', 0.5], ['50 %', 50, '%'], ['50', 50, '%'], ['5 %', 50, '‰'], ['−56', -56], ['-1/4', -0.25], ['1 750 000', 1750000], ['1,5e6', 1.5e6], ['2^10', 1024], ['10⁻³', 0.001], ['1,6·10^5', 160000], ['3 x 10⁸', 3e8], ['5.', 5], ['0x10', 16], ['96 ko', 96, 'ko'], ['500 cycles', 500, 'cycles'], ['50 gflop/s', 50, 'GFlop/s'], ['0,4 e', 0.4, 'e'], ['30s', 30, 's']];
+  for (const [t, v, u] of lit) assert.ok(Math.abs(lireReponse(t, u) - v) <= Math.abs(v) * 1e-12, `${t} (${u || 'sans unité'}) lu ${lireReponse(t, u)}`);
+  for (const [t, u] of [['', ''], ['abc', ''], ['12 pommes', ''], ['96 Mo', 'ko'], ['30 µs', 's'], ['1/0', ''], ['1.750.000', ''], ['3+4', ''], ['--5', ''], ['%', '%']]) assert.ok(Number.isNaN(lireReponse(t, u)), `${t} aurait dû être refusé, lu ${lireReponse(t, u)}`);
+  assert.ok(bonNombre(8.8, { rep: 9, tol: 0.03 })); assert.ok(!bonNombre(8.6, { rep: 9, tol: 0.03 })); assert.ok(bonTexte(' RESULT[0].data ', { acceptes: ['result[0].data'] }));
+}
 console.log('moteur : tout est bon');

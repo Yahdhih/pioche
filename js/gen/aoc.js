@@ -3,7 +3,7 @@ import { nb, qcm, calcul, choix } from './outils.js';
 export default {
   repetitions(r) {
     const c = r.un([10, 20, 25, 40, 50]), e = r.un([1, 2, 5]), b = 25, n = Math.ceil(b / (e / 100) / c);
-    return calcul(r, { q: `Un noyau dure ${c} cycles, le chronomètre ajoute environ ${b} cycles. Combien de répétitions au minimum pour que ce biais pèse moins de ${e} % ?`, rep: n, faux: [Math.ceil(n / 2), n * 2, Math.ceil(b / e), n * 10, c], e: `Il faut mesurer au moins ${b} / ${nb(e / 100)} = ${nb(b / (e / 100))} cycles, soit ${nb(b / (e / 100))} / ${c}.` });
+    return calcul(r, { q: `Un noyau dure ${c} cycles, le chronomètre ajoute environ ${b} cycles. Combien de répétitions au minimum pour que ce biais pèse au plus ${e} % ?`, rep: n, faux: [Math.ceil(n / 2), n * 2, Math.ceil(b / e), n * 10, c], e: `Il faut mesurer au moins ${b} / ${nb(e / 100)} = ${nb(b / (e / 100))} cycles, soit ${nb(b / (e / 100))} / ${c}.` });
   },
   stabiliteCalc(r) {
     const mi = r.un([100, 200, 400, 500]), p = r.un([1, 2, 3, 4, 6, 8, 12, 15]), me = mi * (1 + p / 100), ok = p < 5;
@@ -28,8 +28,8 @@ export default {
     return calcul(r, { q: `${p} % du temps est vectorisable en \`float\` ${j} (${w} voies). Accélération maximale du programme ?`, rep: +g.toPrecision(3), tol: 0.03, faux: [w, w * p / 100, 1 / (1 - p / 100), g / 2, w / 2].map(x => +x.toPrecision(3)), e: `Amdahl encore : 1 / (${nb(1 - p / 100)} + ${nb(p / 100)}/${w}). La partie scalaire décide.` });
   },
   asmLargeur(r) {
-    const s = r.un(['SS', 'SD', 'PS', 'PD']), [reg, b] = r.un([['xmm', 128], ['ymm', 256], ['zmm', 512]]), v = s[0] === 'S' ? 1 : b / (s[1] === 'S' ? 32 : 64), op = r.un(['VADD', 'VMUL', 'VFMADD231']);
-    return calcul(r, { q: `\`${op}${s}\` sur des registres \`%${reg}\` : combien de nombres sont calculés par instruction ?`, rep: v, faux: [b / 32, b / 64, 1, b / 16, b / 128], e: `${s[0] === 'S' ? '`S…` : scalaire, un seul nombre, quel que soit le registre.' : `\`P${s[1]}\` : paquet complet de \`${s[1] === 'S' ? 'float' : 'double'}\`, ${b} / ${s[1] === 'S' ? 32 : 64}.`}` });
+    const s = r.un(['SS', 'SD', 'PS', 'PD']), [reg, b] = s[0] === 'S' ? ['xmm', 128] : r.un([['xmm', 128], ['ymm', 256], ['zmm', 512]]), v = s[0] === 'S' ? 1 : b / (s[1] === 'S' ? 32 : 64), op = r.un(['VADD', 'VMUL', 'VFMADD231']);
+    return calcul(r, { q: `\`${op}${s}\` sur des registres \`%${reg}\` : combien de nombres sont calculés par instruction ?`, rep: v, faux: [b / 32, b / 64, 1, b / 16, b / 128], e: `${s[0] === 'S' ? `\`${s}\` : scalaire, un seul nombre, même si le registre peut en contenir ${s[1] === 'S' ? 4 : 2}.` : `\`P${s[1]}\` : paquet complet de \`${s[1] === 'S' ? 'float' : 'double'}\`, ${b} / ${s[1] === 'S' ? 32 : 64}.`}` });
   },
   gaspillageLigne(r) {
     const [t, o] = r.un([['double', 8], ['float', 4]]), s = r.un([1, 2, 4, 8, 16]), util = Math.max(o, 64 / s >= o ? 64 / s : o), p = 100 * util / 64;
@@ -41,7 +41,7 @@ export default {
   },
   associativite(r) {
     const k = r.un([16, 17, 20]), g = r.oui(), v = r.un([1, 0.5]), s = `1e${k}`, a = g ? `(${s} + ${nb(v)}) - ${s}` : `(${s} - ${s}) + ${nb(v)}`, x = 10 ** k, val = g ? (x + v) - x : v;
-    return { type: 'choix', q: `En \`double\`, que vaut \`${a}\` ?`, options: qcm(val, [0, v, 2 * v, x], y => y === x ? s : nb(y)), e: `Un \`double\` garde environ 16 chiffres : ${nb(v)} disparaît devant ${s} ${g ? ', et la soustraction donne 0' : 'seulement si on l\'ajoute avant de soustraire'}. L'ordre compte.` };
+    return { type: 'choix', q: `En \`double\`, que vaut \`${a}\` ?`, options: qcm(val, [0, v, 2 * v, x], y => y === x ? s : nb(y)), e: `Un \`double\` garde environ 16 chiffres : ${nb(v)} disparaît devant ${s}${g ? ', et la soustraction donne 0' : ' seulement si on l\'ajoute avant de soustraire'}. L'ordre compte.` };
   },
   speedupMac(r) {
     const p = r.un([2, 4, 6, 8]), t1 = r.un([8, 10, 12, 16, 20]), ef = r.un([0.5, 0.6, 0.75, 0.8, 0.9]), tp = +(t1 / (p * ef)).toFixed(2), s = t1 / tp;

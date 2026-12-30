@@ -56,7 +56,7 @@ ref: EDP, chap. 1
 + Un surcoût de parallélisation qui grandit avec P
 > Communications, synchronisations : la partie séquentielle réelle ne dépend pas de P. Si e augmente, c'est le coût de la parallélisation qui apparaît.
 
-? On baisse la fréquence du processeur de 20 % et le temps d'exécution du code ne change presque pas. Le code est :
+? Un code de calcul, sans entrées-sorties. On baisse la fréquence du processeur de 20 %, et son temps d'exécution ne change presque pas. Ce code est :
 - CPU-bound
 + memory-bound
 - IO-bound forcément
@@ -96,7 +96,7 @@ ref: EDP, chap. 2
 - Un benchmark exécutable
 + Des moyennes ou des distributions
 - Un enregistrement vidéo de l'écran
-> La modélisation demande peu de détails. La simulation et la mesure utilisent des charges datées : traces ou charges exécutables.
+> La modélisation demande peu de détails. La simulation accepte des distributions ou des traces datées ; la mesure, des charges exécutables ou rejouées.
 
 ? Un alignement temporel « fort » signifie que la charge :
 + retrace tous les événements du système
@@ -147,12 +147,12 @@ ref: EDP, chap. 2
 - Le nombre de sources qui envoient en même temps
 > Pour des rafales de 5 requêtes en moyenne, p = 0,2.
 
-? Une charge provient de k sources. Quelle loi sert à générer les temps entre arrivées ?
+? Chaque temps entre deux arrivées est la somme de $k$ durées exponentielles indépendantes, de même taux. Quelle loi suit-il ?
 + La loi d'Erlang à k étages
 - La loi uniforme
 - La loi géométrique
 - La loi normale
-> Avec k = 1, on retrouve le cas d'une source unique : Erlang(1, λ) correspond au cas poissonnien.
+> Avec $k = 1$, on retrouve la loi exponentielle : des arrivées poissonniennes. Plus $k$ est grand, plus les arrivées sont régulières.
 
 ? D'après le cours, d'où peuvent provenir les charges réelles ?
 - D'un générateur aléatoire, et de lui seulement
@@ -226,7 +226,7 @@ ref: EDP, chap. 3
 + les grandeurs du système ne dépendent plus du temps
 - la file est toujours vide
 - le taux d'arrivée augmente régulièrement
-> Le régime transitoire apparaît à l'amorce ou lors d'une modification. La stabilité n'a de sens qu'en régime permanent.
+> Le régime transitoire apparaît à l'amorce ou lors d'une modification. Un système instable, lui, n'atteint jamais le régime permanent.
 
 ? Dans une file M/M/1, que fait le temps de réponse moyen quand ρ s'approche de 1 ?
 - Il tend vers le temps de service
@@ -239,7 +239,7 @@ ref: EDP, chap. 3
 - Des arrivées poissonniennes
 - Un routage probabiliste
 + Des files de capacité limitée à 10 clients
-- Un serveur par station et une discipline FIFO
+- Des temps de service exponentiels
 > Dans un réseau de Jackson, les files ont une capacité illimitée et il n'y a qu'une classe de clients.
 
 # simulation | Simuler un système
@@ -252,7 +252,7 @@ ref: EDP, chap. 4
 + Un logiciel imite une machine, avec une forte surcharge
 - Un calcul par des formules de files d'attente, très rapide
 - Une mesure faite directement sur le système réel étudié
-> Ses résultats sont précis, mais c'est lent. C'est le niveau d'abstraction le plus bas : une machine virtuelle en est un exemple.
+> Ses résultats sont précis, mais c'est lent. C'est le niveau d'abstraction le plus bas. Exemple : QEMU, quand il imite un autre processeur.
 
 ? La méthode Monte Carlo est une simulation :
 - à événements discrets, avec une horloge

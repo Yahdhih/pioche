@@ -36,8 +36,8 @@ export default {
     return calcul(r, { q: `Arbre binomial, racine 0 : à l'étape $i$ (0, 1, 2…), tout rang $k < 2^i$ envoie à $k + 2^i$. À quelle étape le rang ${q} reçoit-il ?`, rep: etape, faux: [q, etape + 1, etape - 1, source].filter(x => x >= 0), e: `La plus grande puissance de 2 sous ${q} est ${2 ** etape} = $2^{${etape}}$.` });
   },
   halo(r) {
-    const N = r.un([1000, 2000, 4000, 8000]), P = r.un([4, 16, 64, 100, 400]), b = r.oui(), c = Math.sqrt(P);
-    if (N % c) return choix('Découper un carré en blocs plutôt qu\'en bandes devient intéressant quand…', '$P > 4$', ['$P > 2$', 'toujours', '$N$ est petit'], '$4N/\\sqrt P < 2N$ dès que $\\sqrt P > 2$.');
+    const N = r.un([1000, 2000, 4000, 8000]), P = r.un([16, 64, 100, 400]), b = r.oui(), c = Math.sqrt(P);
+    if (r.oui(0.12)) return choix('Découper un carré en blocs plutôt qu\'en bandes devient intéressant quand…', '$P > 4$', ['$P > 2$', 'toujours', '$N$ est petit'], '$4N/\\sqrt P < 2N$ dès que $\\sqrt P > 2$.');
     return calcul(r, { q: `Grille ${nb(N)} × ${nb(N)} sur ${P} processus, découpée en ${b ? 'blocs carrés' : 'bandes'}. Combien de points envoie un processus intérieur à chaque pas ?`, rep: b ? 4 * N / c : 2 * N, faux: [2 * N, 4 * N / c, 4 * N, N, 4 * N / P], e: b ? `4 côtés de ${nb(N)}/${c} = ${nb(N / c)} points. En bandes : ${nb(2 * N)}, quel que soit P.` : `2 bords de ${nb(N)} points, quel que soit P. En blocs carrés : ${nb(4 * N / c)}.` });
   },
   commSplit(r) {

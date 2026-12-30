@@ -2,13 +2,13 @@ import { nb, qcm, calcul, choix, table } from './outils.js';
 
 // Table de vérité des channels : [état, opération] -> effet.
 export const CANAL = {
-  'sans tampon, personne en face|c <- v': 'bloque', 'sans tampon, personne en face|<-c': 'bloque',
+  'sans tampon, personne en face pour l\'instant|c <- v': 'bloque', 'sans tampon, personne en face pour l\'instant|<-c': 'bloque',
   'sans tampon, une goroutine attend en face|c <- v': 'passe', 'avec tampon, pas plein|c <- v': 'passe', 'avec tampon, plein|c <- v': 'bloque',
   'avec tampon, vide|<-c': 'bloque', 'avec tampon, non vide|<-c': 'passe',
   'fermé|c <- v': 'panique', 'fermé, tampon non vide|<-c': 'passe', 'fermé et vide|<-c': 'zero', 'fermé|close(c)': 'panique',
   'nil|c <- v': 'toujours', 'nil|<-c': 'toujours', 'nil|close(c)': 'panique'
 };
-const EFFET = { bloque: 'bloque jusqu\'à ce que l\'autre côté agisse', passe: 'passe tout de suite', panique: '`panic` : le programme s\'arrête', zero: 'rend tout de suite la valeur zéro', toujours: 'bloque pour toujours' };
+const EFFET = { bloque: 'bloque jusqu\'à ce que l\'autre côté agisse', passe: 'passe tout de suite : une vraie valeur est transmise', panique: '`panic` : le programme s\'arrête', zero: 'passe tout de suite, mais avec la valeur zéro', toujours: 'bloque pour toujours' };
 
 export function priorite(j) { return Math.round(1e5 * j.qos + 1e4 * j.age + 1e4 * j.fs); }
 
@@ -62,8 +62,9 @@ export default {
     return { type: 'choix', q: 'Poids : QOS 100 000, âge 10 000, fairshare 10 000. Quel job passe en premier ?', fig: table(['job', 'QOS', 'âge', 'fairshare'], J.map(j => [j.n, nb(j.qos), nb(j.age), nb(j.fs)])), options: J.map((j, k) => ({ ok: k === i, t: 'job ' + j.n })), e: `Priorités : ${J.map((j, k) => `${j.n} = ${nb(p[k])}`).join(', ')}. Avec ces poids, la QOS écrase le reste.` };
   },
   backfill(r) {
-    const tot = r.un([8, 10, 16]), occ = r.ent(Math.floor(tot / 2), tot - 3), lib = tot - occ, d = r.un([2, 3, 4]), gros = r.ent(lib + 1, tot);
-    const J = r.melange([[r.ent(1, lib), r.un([1, d]), true], [r.ent(1, lib), d + r.ent(1, 4), false], [lib + r.ent(1, 2), 1, false]]), noms = ['X', 'Y', 'Z'];
-    return { type: 'choix', q: `${tot} nœuds, ${occ} occupés encore ${d} h. En tête de file, un job de ${gros} nœuds attend. Lequel de ces petits jobs peut passer **sans le retarder à coup sûr** ?`, fig: table(['job', 'nœuds', 'durée demandée'], J.map((j, i) => [noms[i], j[0], j[1] + ' h'])), options: J.map((j, i) => ({ ok: j[2], t: 'job ' + noms[i] })), e: `Il y a ${lib} nœuds libres pendant ${d} h. Il faut tenir dedans en nœuds *et* finir à temps : d'où l'intérêt de demander une durée honnête.` };
+    const tot = r.un([8, 10, 16]), occ = r.ent(Math.floor(tot / 2), tot - 3), lib = tot - occ, d = r.un([2, 3, 4]), gros = r.ent(occ + 1, tot), long = r.ent(tot - gros + 1, lib);
+    // Un job plus long que l'attente ne gêne que s'il ne laisse pas assez de nœuds au gros job.
+    const J = r.melange([[r.ent(1, lib), r.un([1, d]), 'bon'], [long, d + r.ent(1, 4), 'long'], [lib + r.ent(1, 2), 1, 'large']]), noms = ['X', 'Y', 'Z'], nom = c => noms[J.findIndex(j => j[2] === c)];
+    return { type: 'choix', q: `${tot} nœuds, ${occ} occupés encore ${d} h. En tête de file, un job de ${gros} nœuds attend. Lequel de ces petits jobs peut démarrer **tout de suite**, sans retarder le gros ?`, fig: table(['job', 'nœuds', 'durée demandée'], J.map((j, i) => [noms[i], j[0], j[1] + ' h'])), options: J.map((j, i) => ({ ok: j[2] === 'bon', t: 'job ' + noms[i] })), e: `Il y a ${lib} nœuds libres pendant ${d} h. Le job ${nom('large')} n'y tient pas. Le job ${nom('long')} tournerait encore quand le gros doit partir, et ne lui laisserait que ${tot - long} nœuds sur ${gros}. D'où l'intérêt de demander une durée honnête.` };
   }
 };

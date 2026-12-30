@@ -11,7 +11,7 @@ export default {
   },
   entropieVolume(r) {
     const k = r.un([2, 3, 4, 10]), v = Math.log(k);
-    return r.oui(0.6) ? calcul(r, { q: `Un gaz parfait passe à un volume ${k} fois plus grand, à température constante. Variation d'entropie, en unités de $N k_B$ ?`, rep: +v.toPrecision(3), tol: 0.03, faux: [k, -v, v * 3, v / 2, 1 / k].map(x => +x.toPrecision(3)), e: `$\\Delta S = N k_B \\ln(V_2/V_1) = \\ln ${k}$. Chaque atome a ${k} fois plus de places possibles.` })
+    return r.oui(0.6) ? calcul(r, { q: `Un gaz parfait passe à un volume ${k} fois plus grand, à température constante. Variation d'entropie, en unités de $N k_B$ ?`, rep: +v.toPrecision(3), tol: 0.03, faux: [k, -v, v * 3, v / 2, 1 / k].map(x => +x.toPrecision(3)), e: `$\\Delta S = N k_B \\ln(V_2/V_1)$, soit $\\ln ${k}$ en unités de $N k_B$. Chaque atome a ${k} fois plus de places possibles.` })
       : calcul(r, { q: `Même gaz, volume ${k} fois plus grand, à $T$ constante. De combien varie l'énergie libre $F$, en unités de $N k_BT$ ?`, rep: +(-v).toPrecision(3), tol: 0.03, faux: [v, -k, k, -v / 2].map(x => +x.toPrecision(3)), e: '$U$ ne change pas, donc $\\Delta F = -T\\Delta S$ : elle baisse, la détente est spontanée.' });
   },
   metropolis(r) {
@@ -38,8 +38,9 @@ export default {
     return calcul(r, { q: `Eau : $\\rho = 0{,}0331$ molécule/Å³. En moyenne ${nb(n)} voisine${n >= 2 ? 's' : ''} entre ${nb(R)} et ${nb(R + dr)} Å. Que vaut $g(r)$ ?`, rep: +(n / id).toPrecision(2), tol: 0.06, faux: [n, g * 2, g / 2, n / 0.0331 / 100, g + 1].map(x => +x.toPrecision(2)), e: `Coquille : $4\\pi r^2 dr \\approx ${tex(id / 0.0331)}$ Å³, soit ${nb(id)} attendue au hasard. $g = ${tex(n)} / ${tex(id)}$.` });
   },
   imageMinimale(r) {
-    const L = r.un([20, 30, 40]), a = r.ent(1, 6), b = L - r.ent(1, 7), d = b - a, v = d - L * Math.round(d / L);
-    return calcul(r, { q: `Boîte périodique de ${L} Å. Atomes en $x = ${a}$ et $x = ${b}$. Écart $\\Delta x$ de l'image la plus proche, du premier vers le second ?`, rep: v, u: 'Å', faux: [d, -v, L - a, v + 1, d - L / 2], e: `$${d} - ${L} \\times \\mathrm{arrondi}(${d}/${L}) = ${v}$ : le plus court chemin passe par le bord.` });
+    let L, a, b; do { L = r.un([20, 30, 40]); a = r.ent(1, 6); b = L - r.ent(1, 7); } while (2 * (b - a) === L); // à L/2, deux images seraient aussi proches
+    const d = b - a, v = d - L * Math.round(d / L);
+    return calcul(r, { q: `Boîte périodique de ${L} Å. Atomes en $x = ${a}$ et $x = ${b}$. Écart $\\Delta x$ de l'image la plus proche, du premier vers le second ?`, rep: v, u: 'Å', faux: [d, -v, L - a, v + 1, d - L / 2], e: `$${d} - ${L} \\times \\mathrm{arrondi}(${d}/${L}) = ${v}$ : ${v === d ? 'l\'image d\'origine est déjà la plus proche' : 'le plus court chemin passe par le bord'}.` });
   },
   eauBoite(r) {
     const L = r.un([16, 20, 25, 30, 40, 50, 100]), n = Math.round(0.0331 * L ** 3);

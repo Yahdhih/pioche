@@ -82,7 +82,7 @@ ref: CUDA cours 1
 + la mémoire : 1 flop pour 12 octets
 - le lancement du noyau, bien trop lent
 - le nombre de cœurs en double précision
-> L'intensité arithmétique vaut $1/12$ flop par octet, et l'équilibre de la machine est $8141 / 320 \approx 25$. Le noyau passe son temps à attendre la mémoire : au mieux $320 / 12 \approx 27$ milliards d'additions par seconde, 0,3 % de la crête.
+> L'intensité arithmétique vaut $1/12$ flop par octet, et l'équilibre de la machine est $8000 / 320 = 25$ flops par octet. Le noyau passe son temps à attendre la mémoire : au mieux $320 / 12 \approx 27$ milliards d'additions par seconde, 0,3 % de la crête.
 
 ? Lesquels sont des modèles de programmation **portables** (plusieurs vendeurs de GPU), selon le cours ?
 + OpenCL
@@ -97,7 +97,7 @@ ref: CUDA cours 1
 + la même mémoire, répartie entre les deux usages
 - le cache L2
 - les registres
-> La même mémoire physique sert de L1 et de mémoire partagée ; un accès à la mémoire partagée ne passe par aucun cache, un accès à la mémoire globale traverse L1 et L2. On retrouvera ce partage avec `cudaFuncSetCacheConfig` et l'occupation.
+> La même mémoire physique sert de L1 et de mémoire partagée ; un accès à la mémoire partagée, lui, ne passe par aucun cache. On retrouvera ce partage avec `cudaFuncSetCacheConfig` et l'occupation.
 
 # grille | Grille, blocs, threads
 une: On lance une grille de blocs de threads ; chaque thread exécute tout le noyau et calcule lui-même quelle case il traite.
@@ -111,7 +111,7 @@ ref: CUDA cours 1
 + initialiser l'hôte, allouer sur le GPU, copier hôte → GPU, lancer, copier GPU → hôte, libérer le GPU, libérer l'hôte
 - initialiser l'hôte, copier hôte → GPU, allouer sur le GPU, lancer, libérer le GPU, copier GPU → hôte, libérer l'hôte
 - lancer le noyau, puis laisser le pilote allouer et copier automatiquement
-> On ne peut copier que vers une zone déjà allouée, et on ne lance le noyau qu'une fois les données arrivées. Libérer le GPU **avant** d'avoir rapatrié le résultat le perd. Le pilote n'alloue rien tout seul — sauf avec la mémoire unifiée, qui fait les copies mais pas l'allocation.
+> On ne peut copier que vers une zone déjà allouée, et on ne lance le noyau qu'une fois les données arrivées. Libérer le GPU **avant** d'avoir rapatrié le résultat le perd. Le pilote n'alloue jamais à ta place : la mémoire unifiée supprime les copies explicites, pas l'allocation.
 
 ? Avec `noyau<<<dim3(3, 2), dim3(4, 3)>>>(…)`, combien de threads sont lancés au total ?
 - 12
@@ -164,7 +164,7 @@ ref: CUDA cours 1
 - de l'hôte, seulement avec `<<< >>>`
 > D'un noyau ou d'une autre fonction `__device__`. Pour l'appeler des deux côtés, il faut `__host__ __device__`, qui la compile deux fois. `<<< >>>` est réservé aux `__global__`.
 
-? Une grille 3D de blocs 3D : `gridDim = (4, 3, 2)`, `blockDim = (8, 4, 2)`. Quel est l'indice global du thread `threadIdx = (5, 2, 1)` du bloc `blockIdx = (1, 2, 1)` ?
+? Une grille 3D de blocs 3D : `gridDim = (4, 3, 2)`, `blockDim = (8, 4, 2)`. Quel est l'indice global du thread `threadIdx = (5, 2, 1)` du bloc `blockIdx = (1, 2, 1)`, en numérotant bloc après bloc, `x` le plus rapide ?
 = 1397
 > Bloc : $(b_z G_y + b_y) G_x + b_x = (1 \times 3 + 2) \times 4 + 1 = 21$. Taille d'un bloc : $8 \times 4 \times 2 = 64$. Dans le bloc : $(t_z B_y + t_y) B_x + t_x = (1 \times 4 + 2) \times 8 + 5 = 53$. Global : $21 \times 64 + 53 = 1344 + 53 = 1397$.
 
@@ -180,14 +180,14 @@ ref: CUDA cours 1
 + `y * W + x`
 - `x * W + y`
 - `y * H + x`
-> Ligne par ligne : avant la ligne `y`, il y a `y` lignes complètes de `W` pixels, puis `x` pixels. `x * W + y` serait juste pour une image rangée colonne par colonne, ce qui n'est pas la convention du C.
+> Ligne par ligne : avant la ligne `y`, il y a `y` lignes complètes de `W` pixels, puis `x` pixels. `x * H + y` serait juste pour une image rangée colonne par colonne (`H` lignes), ce qui n'est pas la convention du C.
 
 ? Un noyau utilise la boucle *grid-stride* `for (i = idx; i < n; i += blockDim.x * gridDim.x)`. On le lance avec `<<<32, 64>>>` et $n = 10\,000$. Combien d'éléments le thread d'indice global 0 traite-t-il ?
 - 1
 - 4
 + 5
 - 157
-> Le pas vaut $32 \times 64 = 2048$. Le thread 0 traite $0, 2048, 4096, 6144, 8192$ : 5 éléments ($10\,240 \ge n$ arrête la boucle). Le thread 1807 n'en traite que 4 : $1807 + 4 \times 2048 = 10\,000$ n'est pas $< n$.
+> Le pas vaut $32 \times 64 = 2048$. Le thread 0 traite $0, 2048, 4096, 6144, 8192$ : 5 éléments ($10\,240 \ge n$ arrête la boucle). Le thread 1808 n'en traite que 4 : $1808 + 4 \times 2048 = 10\,000$ n'est pas $< n$.
 
 ? Dans l'émulation sur CPU du TD1, on parcourt les blocs puis les threads avec des boucles imbriquées. Un noyau donne le bon résultat dans cette émulation, mais un résultat différent si on inverse l'ordre des boucles. Que peut-on en conclure ?
 - l'émulation est fausse : il faut l'ordre exact du GPU
@@ -419,7 +419,7 @@ ref: CUDA cours 2
 = 2
 > $\mathrm{pgcd}(6, 32) = 2$ : les threads $i$ et $i + 16$ tombent dans le même banc ($6 \times 16 = 96 \equiv 0 \pmod{32}$) avec des mots différents.
 
-? Tous les threads d'un warp lisent `t[0]` en mémoire partagée. Combien de cycles ?
+? Tous les threads d'un warp lisent `t[0]` en mémoire partagée. Combien d'accès la mémoire doit-elle faire ?
 + un seul : le mot est diffusé
 - 32 : tous dans le banc 0
 - 2
@@ -519,7 +519,7 @@ ref: CUDA cours 2
 + des warps entiers sautent la branche, sans diverger
 - il n'a plus besoin de `__syncthreads()` entre les étapes
 - il additionne dans un ordre plus précis en `float`
-> Le nombre d'additions est le même. Avec l'adressage entrelacé, à l'étape `pas = 1`, un thread sur deux travaille dans **chaque** warp ; avec l'adressage séquentiel, les threads `0` à `pas − 1` travaillent, soit `pas / 32` warps complets.
+> Le nombre d'additions est le même. Avec l'adressage entrelacé, à l'étape `pas = 1`, un thread sur deux travaille dans **chaque** warp ; avec l'adressage séquentiel, seuls les threads `0` à `pas − 1` travaillent : tant que `pas` vaut au moins 32, ce sont `pas / 32` warps complets, et tous les autres sautent la branche.
 
 ? Un warp exécute `v += __shfl_down_sync(0xffffffff, v, 16)` puis la même chose avec 8, 4, 2, 1. Chaque lane `l` avait `v = l`. Que vaut `v` dans la lane 0 à la fin ?
 = 496
@@ -570,7 +570,7 @@ ref: CUDA cours 3
 > La sémantique d'un flux est séquentielle : le second noyau ne commence qu'après la fin du premier. La synchronisation globale ne sert qu'à l'hôte, quand **lui** a besoin d'un résultat.
 
 ? Pourquoi `cudaMemcpyAsync` a-t-il besoin de mémoire épinglée pour être vraiment asynchrone ?
-- le GPU ne peut lire aucune mémoire paginable
+- CUDA refuse toute copie depuis la mémoire paginable
 + l'adresse physique d'une page paginable peut changer
 - la mémoire épinglée est bien plus rapide à allouer
 - la mémoire paginable est trop petite pour une copie
@@ -658,12 +658,12 @@ ref: CUDA cours 3
 - 1
 > Un contexte primaire par GPU et par processus, partagé par tous les threads qui visent ce GPU.
 
-? Un thread a appelé `cuCtxCreate(&c, 0, 1)` puis `cudaSetDevice(0)`. Que se passe-t-il ?
+? Un thread a appelé `cuCtxCreate(&c, 0, 1)` puis `cudaSetDevice(0)`. Que se passe-t-il, d'après l'algorithme du cours ?
 - le contexte primaire du GPU 0 devient courant
 + un second contexte classique est créé et empilé
 - une erreur : on ne peut pas mélanger les deux API
 - rien : le premier contexte classique reste courant
-> C'est l'algorithme du cours : la pile n'étant pas vide, `cudaSetDevice` y cherche un contexte du GPU 0. Il n'en trouve pas (celui de la pile est au GPU 1), donc il en crée un et l'empile.
+> La pile n'étant pas vide, `cudaSetDevice` y cherche un contexte du GPU 0. Il n'en trouve pas (celui de la pile est au GPU 1), donc il en crée un et l'empile. Attention, la documentation actuelle de NVIDIA dit autre chose : `cudaSetDevice` y rend toujours courant le contexte **primaire** du GPU demandé.
 
 ? Avec deux GPU, un programme appelle `cudaSetDevice(3)` sans vérifier le code de retour, puis `cudaMalloc`. Où a lieu l'allocation ?
 - nulle part : le programme plante au `cudaSetDevice`
@@ -751,12 +751,12 @@ ref: CUDA cours 3
 - OpenMP l'exige dès qu'il y a une région parallèle
 > Un seul flux impose l'ordre de soumission à tous les threads. Des flux distincts (16 ou 128 selon le GPU) laissent le GPU recouvrir leur travail.
 
-? Dans une région parallèle OpenMP, chaque thread fait `cuCtxCreate(&c, 0, rang % nbGPU)` puis `cudaMalloc(&d_a, …)`. Après la région, le thread principal fait `cudaMemcpy(h, d_a, …)` avec le `d_a` d'un autre thread. Que se passe-t-il ?
-- la copie marche : c'est le même GPU
-+ une erreur : les deux contextes sont différents
-- la copie marche, grâce à l'adressage unifié (UVA)
-- la copie marche si le GPU est le numéro 0
-> Même sur le même GPU, deux contextes classiques ont deux espaces d'adressage. Avec `cudaSetDevice`, les threads d'un même GPU partageraient le contexte primaire et la copie serait correcte.
+? Dans une région parallèle OpenMP, chaque thread fait `cuCtxCreate(&c, 0, rang % nbGPU)` puis `cudaMalloc(&d_a, …)`. Après la région, le thread principal lance un noyau qui lit le `d_a` d'un autre thread. Que se passe-t-il ?
+- le noyau marche si les deux threads ont le même GPU
++ une erreur : ce `d_a` vit dans un autre contexte
+- le noyau marche, grâce à l'adressage unifié (UVA)
+- le noyau marche si le GPU est le numéro 0
+> Un noyau ne voit que la mémoire de son contexte, même quand les deux contextes sont sur le même GPU. Avec `cudaSetDevice`, les threads d'un même GPU partageraient le contexte primaire, et ce noyau pourrait lire `d_a`.
 
 ? Combien d'appels à `ncclCommInitRank` faut-il pour une clique de 4 GPU, quand 8 processus MPI se partagent ces 4 GPU ?
 - 8

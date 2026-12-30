@@ -138,7 +138,7 @@ ref: IMMC, chap. 2
 - $\varepsilon_{11}=a\,x_2^2$
 - $\varepsilon_{12}=a\,x_1x_2$
 + $\varepsilon_{11}=a\,x_2^2,\ \varepsilon_{22}=a\,x_1^2,\ \varepsilon_{12}=2a\,x_1x_2$
-> Condition : $\varepsilon_{11,22}+\varepsilon_{22,11}=2\varepsilon_{12,12}$. Cas 1 : $0=0$. Cas 2 : $2a\neq 0$. Cas 3 : $0\neq 2a$. Cas 4 : $2a+2a=4a$, vérifié.
+> Condition : $\varepsilon_{11,22}+\varepsilon_{22,11}=2\varepsilon_{12,12}$. Elle est vérifiée par $a\,x_1^2$ dans $\varepsilon_{11}$ ($0=0$) et par le champ à trois composantes ($2a+2a=4a$). Seul, $a\,x_2^2$ dans $\varepsilon_{11}$ donne $2a\neq 0$, et $a\,x_1x_2$ dans $\varepsilon_{12}$ donne $0\neq 2a$.
 
 # contraintes | Le tenseur des contraintes
 une: $\sigma\cdot\vec n$ donne la force par unité de surface sur la facette de normale $\vec n$ : un tableau symétrique pour toutes les facettes.

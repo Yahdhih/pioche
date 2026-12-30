@@ -22,7 +22,7 @@ export default {
   intensiteBoucle(r) {
     const [c, f, l, e] = r.un([['s += x[i] * y[i];', 2, 2, 0], ['y[i] = a * x[i] + y[i];', 2, 2, 1], ['a[i] = b[i] + s * c[i];', 2, 2, 1], ['c[i] = a[i] + b[i];', 1, 2, 1], ['x[i] = a * x[i];', 1, 1, 1], ['s += x[i];', 1, 1, 0], ['z[i] = x[i] * y[i] + w[i] * v[i];', 3, 4, 1], ['s += x[i] * x[i];', 2, 1, 0]]);
     const [t, o] = r.oui(0.75) ? ['double', 8] : ['float', 4], b = (l + e) * o, frac = (a, z) => { const g = (p, q) => q ? g(q, p % q) : p, k = g(a, z); return z / k === 1 ? String(a / k) : `${a / k}/${z / k}`; };
-    return { type: 'choix', q: `Intensité de cette boucle, en flops par octet (tableaux de \`${t}\`, trop grands pour les caches) ?\n\`\`\`c\nfor (i = 0; i < n; i++)\n  ${c}\n\`\`\``, options: qcm(frac(f, b), [frac(f, l * o), frac(1, b), frac(f, 2 * b), frac(2 * f, b), frac(f, l + e), frac(f, b + o)], x => x), e: `${f} flop${f > 1 ? 's' : ''} par tour ; ${l} lecture${l > 1 ? 's' : ''}${e ? ' et 1 écriture' : ''} de ${o} octets = ${b} octets.` };
+    return { type: 'choix', q: `Intensité de cette boucle, en flops par octet (tableaux de \`${t}\`, trop grands pour les caches ; on ne compte pas le *write-allocate*) ?\n\`\`\`c\nfor (i = 0; i < n; i++)\n  ${c}\n\`\`\``, options: qcm(frac(f, b), [frac(f, l * o), frac(1, b), frac(f, 2 * b), frac(2 * f, b), frac(f, l + e), frac(f, b + o)], x => x), e: `${f} flop${f > 1 ? 's' : ''} par tour ; ${l} lecture${l > 1 ? 's' : ''}${e ? ' et 1 écriture' : ''} de ${o} octets = ${b} octets.` };
   },
   roofline(r) {
     const P = r.un([500, 1000, 1500, 2000, 3000]), B = r.un([100, 200, 300, 400]), I = r.un([0.125, 0.25, 0.5, 1, 2, 4, 8, 16, 32]), R = Math.min(P, I * B);
@@ -36,7 +36,7 @@ export default {
   },
   tailleBloc(r) {
     const [n, k] = r.un([['32 Kio', 32], ['48 Kio', 48], ['256 Kio', 256], ['512 Kio', 512], ['1 Mio', 1024], ['2 Mio', 2048]]), c = k * 1024, b = Math.floor(Math.sqrt(c / 24));
-    return calcul(r, { q: `Cache de ${n}. Quelle est la plus grande taille $b$ telle que trois blocs $b \\times b$ de \`double\` y tiennent ?`, rep: b, tol: 0.02, faux: [Math.floor(Math.sqrt(c / 8)), Math.floor(Math.sqrt(c / 3)), Math.floor(c / 24 / 100), Math.floor(Math.sqrt(c / 48)), Math.floor(Math.sqrt(c / 24) * 2)], e: `$3b^2 \\times 8 \\le ${tex(c)}$, donc $b \\le \\sqrt{${tex(c)}/24} \\approx ${b}$.` });
+    return calcul(r, { q: `Cache de ${n}. Quelle est la plus grande taille $b$ telle que trois blocs $b \\times b$ de \`double\` y tiennent ?`, rep: b, tol: 0.02, faux: [Math.floor(Math.sqrt(c / 8)), Math.floor(Math.sqrt(c / 3)), Math.floor(c / 24 / 100), Math.floor(Math.sqrt(c / 48)), Math.floor(Math.sqrt(c / 24) * 2)], e: `$3b^2 \\times 8 \\le ${tex(c)}$, donc $b \\le \\sqrt{${tex(c)}/24} \\approx ${tex(Math.sqrt(c / 24), 5)}$ : on prend l'entier juste en dessous, ${b}.` });
   },
   packing(r) {
     const KC = r.un([256, 384, 512]), NC = r.un([2048, 4096, 8192]), MC = r.un([64, 96, 128, 192]), gros = r.oui();
@@ -64,8 +64,8 @@ export default {
     return calcul(r, { q: `Que vaut $A_{${i},${j}}$ (indices à partir de 0) ?\n${t}`, rep: M[i][j], faux: [0, ...r.melange(val)].filter(x => x !== M[i][j]).slice(0, 4), e: `La ligne ${i} occupe les cases ${row[i]} à ${row[i + 1] - 1} ; ${plein ? `on y trouve la colonne ${j}` : `la colonne ${j} n'y est pas : la valeur est nulle`}.` });
   },
   csrOctets(r) {
-    const n = r.un([1e5, 1e6, 1e7]), k = r.un([5, 7, 10, 27]), o = (12 * n * k + 4 * (n + 1)) / 1e6, v = Math.round(o);
-    return calcul(r, { q: `${nb(n)} lignes, ${k} non-nuls par ligne, \`double\` et indices de 32 bits. Combien de Mo en CSR ?`, rep: v, tol: 0.02, u: 'Mo', faux: [Math.round(8 * n * k / 1e6), Math.round(16 * n * k / 1e6), Math.round(12 * n * k / 1e5), Math.round(4 * n * k / 1e6)], e: `12 octets par non-nul + 4 par ligne : 12 × ${nb(n * k)} + 4 × ${nb(n)}. En COO : ${nb(Math.round(16 * n * k / 1e6))} Mo.` });
+    const n = r.un([1e5, 1e6, 1e7]), k = r.un([5, 7, 10, 27]), p = x => +(x / 1e6).toPrecision(3);
+    return calcul(r, { q: `${nb(n)} lignes, ${k} non-nuls par ligne, \`double\` et indices de 32 bits. Combien de Mo en CSR ?`, rep: p(12 * n * k + 4 * (n + 1)), tol: 0.02, u: 'Mo', faux: [8, 16, 120, 4].map(x => p(x * n * k)), e: `12 octets par non-nul + 4 par ligne : 12 × ${nb(n * k)} + 4 × ${nb(n)}. En COO : ${nb(p(16 * n * k))} Mo.` });
   },
   ellSurcout(r) {
     const m = r.un([5, 7, 10, 20]), x = r.un([50, 100, 1000, 10000, 40]), f = x / m;
@@ -106,7 +106,7 @@ export default {
   },
   svdStockage(r) {
     const m = r.un([1000, 2000, 5000, 10000]), n = r.un([500, 1000, 2000]), k = r.un([10, 20, 50]), g = m * n / (k * (m + n + 1));
-    return calcul(r, { q: `Une matrice ${nb(m)} × ${nb(n)} remplacée par sa meilleure approximation de rang ${k}. Combien de nombres faut-il garder ?`, rep: k * (m + n + 1), faux: [k * m * n / 100, m * n, k * (m + n + 1) / 2, k * k, k * m], e: `$k(m + n + 1)$ : $k$ colonnes de U, $k$ de V, $k$ valeurs singulières. ${nb(g, 2)} fois moins que la matrice pleine.` });
+    return calcul(r, { q: `Une matrice ${nb(m)} × ${nb(n)} remplacée par sa SVD tronquée au rang ${k}. Combien de nombres faut-il garder, si $U_k$, les valeurs singulières et $V_k$ sont rangés à part ?`, rep: k * (m + n + 1), faux: [k * m * n / 100, m * n, k * (m + n + 1) / 2, k * k, k * m], e: `$k(m + n + 1)$ : $k$ colonnes de U, $k$ de V, $k$ valeurs singulières. ${nb(g, 2)} fois moins que la matrice pleine.` });
   },
   svdPasses(r) {
     const q = r.ent(0, 3);

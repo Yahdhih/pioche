@@ -117,7 +117,8 @@ main:focus { outline: none; }
 .saisie { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .champ { display: inline-flex; align-items: baseline; gap: 10px; border-bottom: 2.5px solid var(--encre); padding: 4px 2px; } .champ input { width: 9.5em; background: none; border: 0; outline: 0; font: 600 24px/1.3 var(--mono); } .champ input::placeholder { color: color-mix(in oklab, var(--encre), transparent 58%); font-weight: 400; }
 .unite { font-family: var(--mono); } .poser { font-weight: 600; padding: 9px 16px; border: 1.5px solid var(--encre); border-radius: 3px; } .poser:hover { background: var(--encre); color: var(--carton); }
-.posee .poser { visibility: hidden; } .saisie.bonne .poser, .saisie.mauvaise .poser { display: none; } .saisie.bonne .champ { border-color: var(--juste); color: var(--juste); } .saisie.mauvaise .champ { border-color: var(--faux); color: var(--faux); } .saisie.mauvaise .champ input { text-decoration: line-through; text-decoration-thickness: 2px; }
+.signe { display: none; align-self: stretch; font: 600 20px/1 var(--mono); padding: 0 15px; border: 1.5px solid var(--encre); border-radius: 3px; } @media (pointer: coarse) { .signe { display: block; } } .illisible { flex-basis: 100%; margin: 0; } .illisible:empty { display: none; }
+.posee .poser, .posee .signe { visibility: hidden; } .saisie:is(.bonne, .mauvaise) :is(.poser, .signe, .illisible) { display: none; } .saisie.bonne .champ { border-color: var(--juste); color: var(--juste); } .saisie.mauvaise .champ { border-color: var(--faux); color: var(--faux); } .saisie.mauvaise .champ input { text-decoration: line-through; text-decoration-thickness: 2px; }
 .solution { font-size: 17px; } .solution strong { color: var(--juste); }
 
 .rangee { counter-reset: r; display: grid; gap: 5px; margin-bottom: 14px; } .rangee:empty { display: none; }

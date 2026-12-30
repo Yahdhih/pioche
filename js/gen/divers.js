@@ -14,7 +14,7 @@ export default {
   },
   pointeurArith(r) {
     const t = r.un(['char', 'short', 'int', 'double', 'long']), k = r.ent(2, 6), a = r.un([1000, 2000, 4096]), T = TY[t];
-    if (r.oui(0.65)) return calcul(r, { q: `\`${t} *p\` contient l'adresse ${a}. Quelle adresse vaut \`p + ${k}\` (machine 64 bits) ?`, rep: a + k * T, faux: [a + k, a + k * 4, a + k * 8, a + k * T * 2], e: `On avance de ${k} **éléments** de ${T} octet${T > 1 ? 's' : ''}.` });
+    if (r.oui(0.65)) return calcul(r, { q: `\`${t} *p\` contient l'adresse ${a}. Quelle adresse vaut \`p + ${k}\` (Linux ou Mac, 64 bits) ?`, rep: a + k * T, faux: [a + k, a + k * 4, a + k * 8, a + k * T * 2], e: `On avance de ${k} **éléments** de ${T} octet${T > 1 ? 's' : ''}.` });
     return calcul(r, { q: `\`${t} *p, *q\` : \`p\` vaut ${a}, \`q\` vaut ${a + k * T}. Que vaut \`q - p\` ?`, rep: k, faux: [k * T, k * T * 2, k + 1, 1], e: 'Une différence de pointeurs se compte en éléments, pas en octets.' });
   },
   sizeofStruct(r) {
@@ -27,7 +27,7 @@ export default {
   // --- CUDA
   warpCompte(r) {
     const b = r.un([4, 8, 16, 64]), t = r.un([32, 48, 64, 100, 128, 200, 256]), w = Math.ceil(t / 32);
-    return calcul(r, { q: `Une grille de ${b} blocs de ${t} threads. Combien de warps en tout ?`, rep: b * w, faux: [b * t / 32, b * t, w, b * (w + 1), Math.ceil(b * t / 64)].filter(Number.isInteger), e: `${t} threads = ${w} warp${w > 1 ? 's' : ''} par bloc${t % 32 ? `, le dernier à moitié vide (${t % 32} threads)` : ''} : un warp ne mélange jamais deux blocs.` });
+    return calcul(r, { q: `Une grille de ${b} blocs de ${t} threads. Combien de warps en tout ?`, rep: b * w, faux: [b * t / 32, b * t, w, b * (w + 1), Math.ceil(b * t / 64)].filter(Number.isInteger), e: `${t} threads = ${w} warp${w > 1 ? 's' : ''} par bloc${t % 32 ? `, le dernier incomplet (${t % 32} threads)` : ''} : un warp ne mélange jamais deux blocs.` });
   },
   creteGpu(r) {
     const s = r.un([20, 40, 80, 108]), c = r.un([64, 128]), f = r.un([1.2, 1.4, 1.5, 1.7]), P = s * c * f * 2 / 1000;
@@ -76,7 +76,7 @@ export default {
   // --- Milieux continus
   divergenceVitesse(r) {
     const a = r.ent(-4, 4), b = r.ent(-4, 4), z = r.oui() ? -a - b : r.ent(-4, 4), d = a + b + z, f = (c, v) => c === 0 ? '0' : `${c === 1 ? '' : c === -1 ? '-' : c}${v}`;
-    return r.oui() ? calcul(r, { q: `$\\vec V = (${f(a, 'x')},\\; ${f(b, 'y')},\\; ${f(z, 'z')})$. Que vaut $\\mathrm{div}\\,\\vec V$ ?`, rep: d, faux: [a * b * z, Math.abs(a) + Math.abs(b) + Math.abs(z), -d, a + b, d + 1, d - 2], e: `${nb(a)} + ${nb(b)} + ${nb(z)}. ${d ? 'Non nulle : les particules changent de volume.' : 'Nulle : écoulement incompressible.'}` })
+    return r.oui() ? calcul(r, { q: `$\\vec V = (${f(a, 'x')},\\; ${f(b, 'y')},\\; ${f(z, 'z')})$. Que vaut $\\mathrm{div}\\,\\vec V$ ?`, rep: d, faux: [a * b * z, Math.abs(a) + Math.abs(b) + Math.abs(z), -d, a + b, d + 1, d - 2], e: `${nb(a)} ${b < 0 ? '−' : '+'} ${nb(Math.abs(b))} ${z < 0 ? '−' : '+'} ${nb(Math.abs(z))}. ${d ? 'Non nulle : les particules changent de volume.' : 'Nulle : écoulement incompressible.'}` })
       : choix(`L'écoulement $\\vec V = (${f(a, 'x')},\\; ${f(b, 'y')},\\; ${f(z, 'z')})$ est-il incompressible ?`, d ? 'non' : 'oui', ['oui', 'non'], `$\\mathrm{div}\\,\\vec V = ${d}$.`);
   },
   mohr(r) {

@@ -3,12 +3,9 @@
 import { rendre, fil, ligneCode, echap } from './rendu.js';
 import { hollerith } from './plan.js';
 import { son } from './son.js';
+import { lireReponse, bonNombre, bonTexte } from './saisie.js';
 
 export const PARIS = { 1: ['au hasard', '+10'], 2: ['je pense', '+20 / −10'], 3: ['sûr', '+30 / −40'] };
-const normaliser = t => t.toLowerCase().normalize('NFKC').replace(/[\s\u00a0\u202f]/g, '').replace(/[’]/g, '\'').replace(/^["'`]|["'`]$/g, '');
-export const lireReponse = t => { const s = t.trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.').replace('−', '-').replace(/%$/, ''); if (/^-?\d*\.?\d+\/\d+$/.test(s)) { const [a, b] = s.split('/').map(Number); return b ? a / b : NaN; } return s === '' ? NaN : Number(s); };
-export const bonNombre = (x, q) => Number.isFinite(x) && Math.abs(x - q.rep) <= Math.max(1e-9, Math.abs(q.rep) * (q.tol || 0) + (q.tol ? 1e-9 : 0));
-export const bonTexte = (t, q) => q.acceptes.some(a => normaliser(a) === normaliser(t));
 const nombreFr = x => String(x).replace('.', ',').replace('-', '−');
 
 const grand = matchMedia('(pointer: fine)');
@@ -47,8 +44,8 @@ export class Carte {
     } else if (q.type === 'nombre' || q.type === 'texte') {
       z.className = 'reponses saisie';
       if (!z.firstChild) {
-        z.innerHTML = `<label class="champ"><span class="sr">Ta réponse</span><input type="text" ${q.type === 'nombre' ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.type === 'nombre' ? 'un nombre' : 'ta réponse'}">${q.u ? `<span class="unite">${echap(q.u)}</span>` : ''}</label><button type="button" class="poser">Poser</button>`;
-        this.champ = z.querySelector('input'); this.champ.addEventListener('input', () => { if (this.phase === 'pari') { this.phase = 'question'; this.dessinerPied(); } });
+        z.innerHTML = `<label class="champ"><span class="sr">Ta réponse</span><input type="text" ${q.type === 'nombre' ? 'inputmode="decimal"' : ''} autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${q.type === 'nombre' ? 'un nombre' : 'ta réponse'}">${q.u ? `<span class="unite">${echap(q.u)}</span>` : ''}</label>${q.type === 'nombre' ? '<button type="button" class="signe" aria-label="Changer le signe">±</button>' : ''}<button type="button" class="poser">Poser</button><p class="aide illisible" role="status"></p>`;
+        this.champ = z.querySelector('input'); this.champ.addEventListener('input', () => { z.querySelector('.illisible').textContent = ''; if (this.phase === 'pari') { this.phase = 'question'; this.dessinerPied(); } });
         if (grand.matches) requestAnimationFrame(() => this.champ.focus({ preventScroll: true }));
       }
       this.champ.readOnly = fini; z.classList.toggle('posee', this.phase !== 'question');
@@ -86,6 +83,7 @@ export class Carte {
     if (this.phase === 'corrige') return;
     const b = ev.target.closest('button'); if (!b) return;
     if (b.classList.contains('poser')) return this.poser();
+    if (b.classList.contains('signe')) { const c = this.champ; c.value = /^\s*[-−]/.test(c.value) ? c.value.replace(/^\s*[-−]/, '') : '-' + c.value; c.dispatchEvent(new Event('input')); return c.focus(); }
     if (b.classList.contains('montrer')) return this.montrer();
     if (b.dataset.g !== undefined) { this.courant = +b.dataset.g; this.liens.delete(this.courant); this.phase = 'question'; this.dessiner(); return this.dessinerPied(); }
     if (b.dataset.i !== undefined) this.choisir(+b.dataset.i);
@@ -93,7 +91,7 @@ export class Carte {
   clicPied(ev) {
     const b = ev.target.closest('button'); if (!b || b.disabled) return;
     if (b.dataset.part !== undefined) return this.valider(2, +b.dataset.part);
-    if (b.dataset.p !== undefined) { if (b.dataset.p === '0' && this.champ) { if (!this.champ.value.trim()) return this.champ.focus(); } this.valider(+b.dataset.p); }
+    if (b.dataset.p !== undefined) { if (b.dataset.p === '0' && this.champ && !this.lisible()) return; this.valider(+b.dataset.p); }
   }
   choisir(i) {
     const t = this.q.type;
@@ -115,7 +113,14 @@ export class Carte {
     if (!this.o.pari) return this.valider(0);
     this.phase = 'pari'; this.dessiner(); this.dessinerPied();
   }
-  poser() { if (!this.champ.value.trim()) return this.champ.focus(); if (!this.o.pari) return this.valider(0); this.champ.blur(); this.phase = 'pari'; this.dessiner(); this.dessinerPied(); }
+  // Une saisie qu'on ne sait pas lire ne coûte rien : on le dit, et on attend.
+  lisible() {
+    const t = this.champ.value.trim(), u = this.q.u;
+    if (t && (this.q.type !== 'nombre' || !Number.isNaN(lireReponse(t, u)))) return true;
+    if (t) this.zone.querySelector('.illisible').textContent = `Je ne lis pas ce nombre. ${u ? `L'unité est déjà écrite (${u}) : tape` : 'Tape'} seulement le nombre, par exemple 0,5 ou 1/2 ou 2^10.`;
+    this.champ.focus(); return false;
+  }
+  poser() { if (!this.lisible()) return; if (!this.o.pari) return this.valider(0); this.champ.blur(); this.phase = 'pari'; this.dessiner(); this.dessinerPied(); }
   montrer() { this.note = this.zone.querySelector('textarea')?.value.trim(); this.phase = 'pari'; this.dessiner(); this.dessinerPied(); }
   annuler() {
     if (this.phase === 'corrige') return;
@@ -130,7 +135,7 @@ export class Carte {
     const q = this.q;
     if (q.type === 'choix' || q.type === 'vf') return +!!this.options[this.choix]?.ok;
     if (q.type === 'multi') { const n = this.options.length; const j = this.options.filter((o, i) => o.ok === this.coches.has(i)).length; return j === n ? 1 : Math.max(0, (j / n - 0.4) / 0.6) * 0.9; }
-    if (q.type === 'nombre') return +bonNombre(lireReponse(this.champ.value), q);
+    if (q.type === 'nombre') return +bonNombre(lireReponse(this.champ.value, q.u), q);
     if (q.type === 'texte') return +bonTexte(this.champ.value, q);
     if (q.type === 'ordre') { const j = this.suite.filter((k, i) => this.items[k].i === i).length; return j === this.items.length ? 1 : j / this.items.length * 0.9; }
     if (q.type === 'paires') { const j = [...this.liens].filter(([g, d]) => this.gauche[g].i === this.droite[d].i).length; return j / this.gauche.length; }

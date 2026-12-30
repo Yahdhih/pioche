@@ -1,4 +1,4 @@
-import { nb, qcm, calcul } from './outils.js';
+import { nb, tex, qcm, calcul } from './outils.js';
 
 // --- petit simulateur de vecteurs d'état (qubit 0 = bit de poids faible) ----------------
 const S2 = Math.SQRT1_2;
@@ -86,6 +86,6 @@ export default {
   },
   qGrover(r) {
     const n = r.un([4, 6, 8, 10, 12]), N = 2 ** n, k = Math.floor(Math.PI / 4 * Math.sqrt(N));
-    return calcul(r, { q: `Grover sur ${n} qubits (${nb(N)} éléments, une seule solution). Combien d'itérations environ ?`, rep: k, tol: 0.05, faux: [Math.round(Math.sqrt(N)), n, N / 2, 2 * k, N], e: `$\\frac{\\pi}{4}\\sqrt{${N}} \\approx ${k}$, contre ${nb(N / 2)} essais classiques en moyenne. En faire le double ramènerait presque à zéro.` });
+    return calcul(r, { q: `Grover sur ${n} qubits (${nb(N)} éléments, une seule solution). Combien d'itérations environ ?`, rep: k, tol: 0.09, faux: [Math.round(Math.sqrt(N)), n, N / 2, 2 * k, N], e: `$\\frac{\\pi}{4}\\sqrt{${N}} \\approx ${tex(Math.PI / 4 * Math.sqrt(N))}$ : on s'arrête vers ${k}, contre ${nb(N / 2)} essais classiques en moyenne. En faire le double ramènerait presque à zéro.` });
   }
 };

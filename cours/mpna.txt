@@ -762,7 +762,7 @@ ref: MPNA séance 3, p. 39-40
 - aucun changement
 - deux fois moins d'itérations
 - 100 fois plus d'itérations
-> $\ln 0{,}85 / \ln 0{,}99 = 0{,}1625/0{,}01005 \approx 16$.
+> $\ln 0{,}85 / \ln 0{,}99 \approx 0{,}1625/0{,}01005 \approx 16$.
 
 ? Qu'est-ce que la « masse pendante » (*dangling mass*) ?
 + le rang porté par les pages sans lien sortant
