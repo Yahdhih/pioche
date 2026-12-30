@@ -124,7 +124,7 @@ ref: Qiskit, « Construct circuits »
 - il mesure tous les qubits avant de continuer
 - il remet tous les qubits à l'état $|0\rangle$
 - il fait attendre la machine un temps fixé
-> Le transpileur ne fusionne pas des portes de part et d'autre. Elle ne compte pas dans `size()`, mais peut augmenter `depth()` : deux portes séparées par la barrière ne partagent plus la même couche.
+> Le transpileur ne fusionne pas des portes de part et d'autre. La barrière ne compte pas dans `size()`, mais peut augmenter `depth()` : deux portes séparées par la barrière ne partagent plus la même couche.
 
 ? Que fait `qc.reset(0)` ?
 + il remet le qubit 0 dans l'état $|0\rangle$

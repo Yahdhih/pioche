@@ -1,0 +1,11 @@
+/* Écrit par outils/repli.mjs : ne pas modifier à la main. */
+@supports not (color: light-dark(#000, #fff)) {
+  :root { --fond: #e3e7e1; --panneau: #f3f5f1; --trait: #bfc8c0; --trait-doux: #d2d9d1; --texte: #1a2022; --texte2: #4d5856; --accent: #1f6bb0; --mieux: #0b6a51; --moins: #a62c3b; --rouge: #cf3a4b; --ambre: #c98f00; --verte: #128a70; --grise: #8a9593; --or: #c98f00; --o3: #12507f; --o2: #3d86c6; --o0: #d2d9d1; --cal1: #7db1df; --cal2: #478ccb; --cal3: #1f6bb0; --cal4: #0d4170; --bulle-fond: #1a2022; --bulle-texte: #f3f5f1; --zone: #a9c9e6; --bord-or: #a07300; --bord-marque: #9c8b56; --ombre: rgb(26 32 34 / .22); }
+  .carte { --carton: var(--stock); }
+  :root[data-theme='dark'] { --fond: #161b1d; --panneau: #1e2527; --trait: #353f42; --trait-doux: #283033; --texte: #e7eae6; --texte2: #a3aeac; --accent: #4f9bdc; --mieux: #5ccaa4; --moins: #f0868f; --rouge: #e5484f; --ambre: #c6970f; --verte: #22a07f; --grise: #6f7b79; --or: #ffdf87; --o3: #a9d3f7; --o2: #4f9bdc; --o0: #2c3639; --cal1: #28567e; --cal2: #3a7bb3; --cal3: #5fa8e6; --cal4: #b4d9f9; --bulle-fond: #e7eae6; --bulle-texte: #161b1d; --zone: #35556f; --bord-or: transparent; --bord-marque: transparent; --ombre: rgb(0 0 0 / .55); }
+  :where(:root[data-theme='dark']) .carte { --carton: color-mix(in oklab, var(--stock), #000 6%); }
+  @media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --fond: #161b1d; --panneau: #1e2527; --trait: #353f42; --trait-doux: #283033; --texte: #e7eae6; --texte2: #a3aeac; --accent: #4f9bdc; --mieux: #5ccaa4; --moins: #f0868f; --rouge: #e5484f; --ambre: #c6970f; --verte: #22a07f; --grise: #6f7b79; --or: #ffdf87; --o3: #a9d3f7; --o2: #4f9bdc; --o0: #2c3639; --cal1: #28567e; --cal2: #3a7bb3; --cal3: #5fa8e6; --cal4: #b4d9f9; --bulle-fond: #e7eae6; --bulle-texte: #161b1d; --zone: #35556f; --bord-or: transparent; --bord-marque: transparent; --ombre: rgb(0 0 0 / .55); }
+  :where(:root:not([data-theme='light'])) .carte { --carton: color-mix(in oklab, var(--stock), #000 6%); }
+  }
+}

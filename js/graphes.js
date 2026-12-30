@@ -5,7 +5,7 @@ import { fr, jourCourt, jourLong } from './commun.js';
 import { ecartJours, plusJours } from './moteur.js';
 
 const veiller = (el, dessiner) => {
-  let l = 0; const o = new ResizeObserver(() => { const w = Math.round(el.clientWidth); if (w && Math.abs(w - l) > 1) { l = w; dessiner(w); } });
+  let l = 0; const o = new ResizeObserver(() => requestAnimationFrame(() => { const w = Math.round(el.clientWidth); if (w && Math.abs(w - l) > 1) { l = w; dessiner(w); } }));
   o.observe(el); return () => o.disconnect();
 };
 function bulleDans(el) {

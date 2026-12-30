@@ -346,7 +346,7 @@ ref: PPCS CM2, p. 2 et 46-50
 - 1968
 - 1989
 - 2009
-> CACM, trente ans avant Go (p. 46).
+> CACM, trente ans avant Go (p. 47).
 
 ? Dans CSP, que se passe-t-il quand un processus veut envoyer et que personne ne reçoit ?
 + il attend un receveur
@@ -449,12 +449,12 @@ ref: PPCS CM3, p. 46-59
 4) close(results)
 > Fermer `results` avant que les workers aient fini ferait paniquer une écriture (p. 51).
 
-? Dans le code du cours, quel est le bug de `addMatWorker` quand chaque goroutine exécute toute la boucle ?
-+ chaque élément est ajouté plusieurs fois
-- la matrice est lue colonne par colonne, à l'envers
-- les goroutines ne démarrent jamais, faute de `go`
-- il manque un `return` à la fin de la boucle
-> Et avec une course de données. Il fallait donner à chaque worker sa propre plage de lignes (p. 46 et 52).
+? Pour additionner deux matrices, on lance 8 goroutines, et chacune parcourt **toute** la matrice en faisant `mat1[i] = mat1[i] + mat2[i]`. Qu'obtient-on ?
++ `mat2` est ajoutée plusieurs fois
+- le bon résultat, environ 8 fois plus vite
+- le bon résultat, mais sans gain de temps
+- une erreur : `mat1` n'est pas partagée
+> Et avec une course de données. Chaque worker doit connaître sa partition, une plage d'indices à lui (p. 46 et 52).
 
 % goBlocs
 
@@ -520,7 +520,7 @@ une: La factory cache le choix du type concret derrière une fonction qui rend u
 casse: Une façade qui sait tout faire devient elle-même le sous-système compliqué.
 ref: PPCS CM3, p. 71-76
 
-? Que renvoie une factory en Go ?
+? Une *factory* doit cacher à l'appelant quelle implémentation elle a choisie. Que renvoie-t-elle en Go ?
 + une interface
 - un pointeur nul
 - un channel

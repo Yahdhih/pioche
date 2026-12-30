@@ -25,7 +25,7 @@ function fiche(app, el, n) {
   const q = n.questions.filter(q => e.q[q.id]).length;
   el.innerHTML = typo(`<p class="retour-lien"><a href="#collection">Collection</a></p>
   <article class="carte fiche" data-cours="${n.cours}"><header class="carte-tete"><span class="carte-code">${echap(c.court)}</span><span class="carte-nature">${echap(c.nom)}</span></header><div class="carte-corps">
-    <h1>${fil(n.nom)}</h1><p class="une">${fil(n.une)}</p><p class="casse"><b>Ça casse quand</b> ${fil(n.casse)}</p><p class="source"><span></span><span>${echap(n.ref)}</span></p></div></article>
+    <h1>${fil(n.nom)}</h1><p class="une">${fil(n.une)}</p><p class="casse"><b>Ça casse quand</b> ${fil(n.casse)}</p><p class="source"><span>${/p\. \d/.test(n.ref) ? 'Pages du fichier PDF' : ''}</span><span>${echap(n.ref)}</span></p></div></article>
   <dl class="tuiles">
     <div><dt>État</dt><dd class="mot"><i class="etat ${s}"></i>${DIRE[s].split(' :')[0]}</dd></div><div><dt>Confiance</dt><dd>${fr(100 * x.c)} %</dd></div><div><dt>Réponses</dt><dd>${x.b}<small>justes sur ${x.k}</small></dd></div><div><dt>Questions vues</dt><dd>${q}<small>sur ${n.questions.length}</small></dd></div>
     <div><dt>Rappel</dt><dd class="mot">${x.du ? (x.du <= j ? 'aujourd\'hui' : jourLong(x.du)) : 'en cours'}</dd></div></dl>

@@ -194,7 +194,7 @@ ref: ISM1, p. 27
 - la diffusion d'un ion
 > $10^{12}$ pas : c'est la raison d'être de machines dédiées (p. 18 et 27).
 
-? Remets dans l'ordre un pas de dynamique moléculaire de type saute-mouton (*leap-frog*).
+? Remets dans l'ordre un pas de dynamique moléculaire de type saute-mouton (*leap-frog*), avec un thermostat appliqué en fin de pas.
 1) calculer les forces à partir des positions
 2) mettre à jour les vitesses
 3) mettre à jour les positions
@@ -261,7 +261,7 @@ ref: ISM2, p. 8-14 et 28-33
 - à répartir la charge entre quatre atomes
 > Par exemple NO₃⁻ ou l'urée. Les quatre atomes ne se suivent pas le long d'une chaîne (p. 30-32).
 
-? Pourquoi exclut-on les atomes séparés de une ou deux liaisons des interactions non liées ?
+? Pourquoi exclut-on des interactions non liées les atomes séparés d'une ou deux liaisons ?
 + la liaison et l'angle décrivent déjà leur énergie
 - ils sont trop loin l'un de l'autre pour interagir
 - ils n'ont jamais de charge électrique dans le modèle
@@ -526,12 +526,12 @@ ref: ISM2, p. 16 ; ISM3, p. 16-18
 - on double le pas de temps quand un atome passe $R_c$
 > L'énergie et ses dérivées. Un polynôme de degré 5 suffit pour annuler aussi les deux premières dérivées (p. 18).
 
-? Pour Lennard-Jones, la correction au-delà de $R_c$ change-t-elle les trajectoires ?
+? Pour Lennard-Jones, à volume fixé, la correction au-delà de $R_c$ change-t-elle les trajectoires ?
 + non : c'est une constante d'énergie
 - oui : elle attire tous les atomes vers le centre
 - oui : elle ralentit les atomes les plus rapides
 - on ne peut pas le savoir : elle ne se calcule pas
-> En moyenne, les forces lointaines s'annulent. Elle compte pour l'énergie et la pression, pas pour la dynamique (p. 17).
+> En moyenne, les forces lointaines s'annulent. Elle compte pour l'énergie et la pression, pas pour la dynamique, tant que le volume ne bouge pas (p. 17).
 
 ? Un atome franchit $R_c$ avec une coupure brutale. Que voit-on ?
 + un saut d'énergie qu'aucune force n'a produit
@@ -549,7 +549,7 @@ ref: ISM2, p. 16 ; ISM3, p. 16-18
 + une dérivée première nulle aux deux bouts
 + une dérivée seconde nulle aux deux bouts
 - un maximum au milieu
-> La dérivée première nulle garde l'énergie et les forces continues ; la dérivée seconde nulle garde aussi continue la pente des forces (ISM3, p. 18).
+> Le passage de 1 à 0 garde l'énergie continue ; la dérivée première nulle, les forces ; la dérivée seconde nulle, la pente des forces (ISM3, p. 18).
 
 # ewald | Les sommes d'Ewald
 une: On coupe $1/r$ en deux séries qui convergent vite : une courte portée dans l'espace réel, une longue portée dans l'espace de Fourier.

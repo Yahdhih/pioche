@@ -1,9 +1,10 @@
-// Écrit sw.js : la liste des fichiers à garder hors ligne et leur empreinte.
+// Écrit css/repli.css, puis sw.js : la liste des fichiers à garder hors ligne et leur empreinte.
 // À relancer après chaque modification, sinon les visiteurs gardent l'ancienne version.
 //   node outils/horsligne.mjs             écrit sw.js
 //   node outils/horsligne.mjs --verifier  échoue si sw.js n'est plus à jour
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import './repli.mjs';
 
 const racine = new URL('../', import.meta.url), fichiers = ['index.html', 'manifest.webmanifest'];
 const parcourir = d => { for (const f of readdirSync(new URL(d, racine), { withFileTypes: true })) { if (f.name.startsWith('.')) continue; f.isDirectory() ? parcourir(d + f.name + '/') : fichiers.push(d + f.name); } };

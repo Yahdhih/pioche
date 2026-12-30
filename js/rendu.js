@@ -9,9 +9,10 @@ const formule = (tex, bloc) => {
 };
 
 const colorer = c => {
-  const re = /(\/\/[^\n]*|(?<![\w$"'])#(?!include|define|pragma|if|endif)[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(int|long|char|void|float|double|unsigned|size_t|struct|const|static|return|if|else|for|while|do|break|continue|let|var|in|end|then|type|function|func|go|chan|defer|range|select|case|default|package|import|from|def|class|True|False|None|nil|true|false|sizeof|NULL|new|atomic|volatile|switch|define|i32|i1|i8|i64|ptr|load|store|add|mul|icmp|br|ret|phi|label)\b|\b(0x[\da-fA-F]+|\d+(?:\.\d+)?)\b/g;
+  const re = /(\/\/[^\n]*|#(?!include|define|pragma|if|endif)[^\n]*|\/\*[\s\S]*?\*\/)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(int|long|char|void|float|double|unsigned|size_t|struct|const|static|return|if|else|for|while|do|break|continue|let|var|in|end|then|type|function|func|go|chan|defer|range|select|case|default|package|import|from|def|class|True|False|None|nil|true|false|sizeof|NULL|new|atomic|volatile|switch|define|i32|i1|i8|i64|ptr|load|store|add|mul|icmp|br|ret|phi|label)\b|\b(0x[\da-fA-F]+|\d+(?:\.\d+)?)\b/g;
   let r = '', i = 0, m;
   while ((m = re.exec(c))) {
+    if (m[0][0] === '#' && /[\w$"']/.test(c[m.index - 1] ?? '')) { re.lastIndex = m.index + 1; continue; }   // un # collé à un mot n'ouvre pas un commentaire
     r += echap(c.slice(i, m.index));
     const cl = m[1] ? 'c-com' : m[2] ? 'c-txt' : m[3] ? 'c-mot' : 'c-num';
     r += `<span class="${cl}">${echap(m[0])}</span>`;

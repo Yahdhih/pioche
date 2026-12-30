@@ -220,7 +220,7 @@ ref: PP-C8, p. 3-18
 - $P/2$
 - $\log_2 P$
 - $P$
-> Même pour 10 000 processus : autant de messages qu'en chaîne, mais presque tous en parallèle (p. 12-16). Avec $P$ impair, il en faut 3 : le dernier rang et le rang 0, voisins, sont tous deux pairs.
+> Même pour 10 000 processus : autant de messages qu'en chaîne, mais la moitié circule en même temps à chaque étape (p. 12-16). Avec $P$ impair, il en faut 3 : le dernier rang et le rang 0, voisins, sont tous deux pairs.
 
 ? Pour montrer la lenteur d'un anneau, pourquoi le cours utilise-t-il `MPI_Ssend` et pas `MPI_Send` ?
 + il attend la réception, sans tampon

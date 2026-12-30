@@ -149,7 +149,7 @@ cherche: Quel est son prix au démarrage ?
 ? Que sait un compilateur JIT qu'un compilateur classique ne sait pas ?
 + les types et branches vus pendant l'exécution
 - la norme exacte du langage que le programme utilise
-- la taille et le nombre de registres du processeur
+- le nom et le code de toutes les fonctions du programme
 - rien de plus : il est seulement plus rapide à lancer
 > Ce qui se passe vraiment, ici, maintenant. Il peut spécialiser le code pour le cas observé, et revenir en arrière si l'hypothèse casse.
 
@@ -1588,7 +1588,7 @@ notions: profond, biais
 cherche: Résous la spirale avec le moins de neurones possible.
 cherche: Remplace l'activation par « Linear » : que devient la frontière ?
 
-? Avec une activation linéaire, quelle frontière peut apprendre un réseau de 5 couches ?
+? Avec une activation linéaire et seulement $x_1$ et $x_2$ en entrée, quelle frontière peut apprendre un réseau de 5 couches ?
 + une droite, rien d'autre
 - une spirale
 - un cercle

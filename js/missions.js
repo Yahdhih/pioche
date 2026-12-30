@@ -18,7 +18,7 @@ export function vueMissions(app, el, param) {
   function lien(m) {
     if (m.type !== 'pdf') { const h = new URL(m.url).hostname.replace(/^www\./, ''); return `<p class="depart"><a class="bouton" href="${echap(m.url)}" target="_blank" rel="noopener noreferrer">${m.type === 'video' ? 'Regarder' : m.type === 'labo' ? 'Ouvrir le labo' : 'Lire'}</a><span class="note">${echap(h)}, s'ouvre dans un autre onglet</span></p>`; }
     const [chemin, pages] = m.url.split(/, (?=p\. )/);
-    return `<p class="depart"><button type="button" class="bouton" data-copier="${echap(chemin)}">Copier le chemin</button><span class="note">Dans tes cours, sur ton ordinateur : <code>${echap(chemin.split('/').pop())}</code>${pages ? `, <b>${echap(pages)}</b>` : ''}</span></p>`;
+    return `<p class="depart"><button type="button" class="bouton" data-copier="${echap(chemin)}">Copier le chemin</button><span class="note">Dans tes cours, sur ton ordinateur : <code>${echap(chemin.split('/').pop())}</code>${pages ? `, <b>${echap(pages)}</b> du PDF` : ''}</span></p>`;
   }
   const fiche = (m, boutons, extra = '') => `<article class="carte mission" data-cours="${m.cours}"><header class="carte-tete"><span class="carte-code">${echap(C.parCours.get(m.cours).court)}</span><span class="carte-nature">mission, ${TYPES_MISSION[m.type]}${m.type === 'pdf' ? '' : ' ' + (LANGUES[m.langue] ?? '')}</span><span class="duree">${m.min} min</span></header>
     <div class="carte-corps"><h2>${fil(m.titre)}</h2><p class="auteur">${echap(m.de)}</p>${m.cherche.length ? `<div class="cherche"><h3>À chercher en route</h3><ul>${m.cherche.map(q => `<li>${fil(q)}</li>`).join('')}</ul></div>` : ''}${extra}</div><div class="carte-pied"><div class="actions">${boutons}</div></div></article>`;

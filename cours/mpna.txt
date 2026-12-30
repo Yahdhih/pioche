@@ -53,10 +53,10 @@ ref: MPNA séance 1, p. 16
 ? Range ces noyaux par intensité arithmétique croissante (grands tableaux, `double`).
 1) AXPY
 2) produit scalaire
-3) SpMV en CSR, avec beaucoup de non-nuls par ligne
+3) SpMV en CSR, indices de 32 bits, beaucoup de non-nuls par ligne
 4) GEMV
 5) GEMM bien bloquée
-> 1/12, 1/8, environ 1/6, 1/4, puis jusqu'à $n/16$ : seule GEMM a une intensité qui grandit avec $n$ (p. 16).
+> 1/12, 1/8, environ 1/6, 1/4, puis bien plus pour GEMM : $n/16$ au mieux (p. 16), et environ $b/8$ avec des blocs de taille $b$ (p. 23).
 
 % intensiteBoucle
 
@@ -324,7 +324,7 @@ ref: MPNA séance 2, p. 15-20
 - à l'indice $i \cdot n + j$
 - à l'indice $i + j$
 - à l'indice $row\_ptr[i] + j$
-> Les éléments de même rang des lignes voisines sont contigus : idéal pour SIMD et GPU (p. 15).
+> Les éléments de même rang des lignes voisines sont contigus : idéal pour SIMD et GPU (p. 16).
 
 ? Que devient SELL-C-σ avec $C = 1$ ?
 + CSR
@@ -374,7 +374,7 @@ ref: MPNA séance 2, p. 25-31
 
 ? Un nœud a 300 Go/s de mémoire. Quelle est la meilleure performance possible d'un SpMV d'intensité 1/6 ?
 = 50 ; u=GFlop/s
-> $300 / 6 = 50$ GFlop/s, même sur une machine de 3 TFlop/s (p. 25).
+> $300 / 6 = 50$ GFlop/s, même sur une machine de 3 TFlop/s (p. 26).
 
 ? Pour accélérer un SpMV, quelle action réduit vraiment les octets ?
 + stocker les valeurs en `float`
@@ -554,10 +554,10 @@ ref: MPNA séance 3, p. 13-16
 % krylovArnoldi
 
 ? Pourquoi dit-on que les méthodes de Krylov sont « polynomiales » ?
-+ on cherche la solution sous la forme $p(A)\,b$
-- son coût est un polynôme de la taille $n$
-- elle calcule d'abord le polynôme caractéristique de $A$
-- elle interpole la solution entre plusieurs points
++ elles cherchent la solution sous la forme $p(A)\,b$
+- leur coût est un polynôme de la taille $n$
+- elles calculent d'abord le polynôme caractéristique de $A$
+- elles interpolent la solution entre plusieurs points
 > $p$ est un polynôme : on cherche celui qui amplifie les valeurs propres voulues (p. 13).
 
 # fantomes | Orthogonalité perdue et redémarrages

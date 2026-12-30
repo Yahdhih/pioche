@@ -60,7 +60,7 @@ ref: C, partie A
 - le programme affiche 7
 + un comportement indéfini : le format et le type de l'argument ne correspondent pas
 - le programme ne compile pas : passer une adresse là où le format attend un `int` est une erreur de type en C
-> Le format doit correspondre exactement au type de l'argument. Sur arm64, un `int` et un pointeur passent dans des registres de tailles différentes : on peut voir les 32 bits du bas de l'adresse, ou autre chose. `%p` attend un `void *`.
+> Le format doit correspondre exactement au type de l'argument. En pratique, sur ce Mac, on voit souvent les 32 bits du bas de l'adresse, parce que les arguments variables y passent par la pile ; rien ne le garantit. `%p` attend un `void *`.
 
 ? Où vivent ces objets dans un processus ?
 + une variable locale non `static` : dans le cadre de pile de la fonction
@@ -413,7 +413,7 @@ ref: C, partie A
 - l'appelant, avec un seul `free(argv)`, même si chaque mot a été alloué à part : `free` suit les pointeurs du tableau
 + l'appelant, selon le contrat de `decoupe` ; si chaque mot a son `malloc`, il faut libérer chaque mot puis le tableau
 - `decoupe`, avant de revenir
-> La propriété doit être écrite dans le contrat : qui alloue, qui libère, comment. Un seul `free` suffit alors.
+> La propriété doit être écrite dans le contrat : qui alloue, qui libère, comment. Un seul `free` ne suffirait que si le tableau et tous les mots étaient dans un même bloc.
 
 # structures | Structures et alignement
 une: Les champs sont rangés dans l'ordre, chacun aligné sur sa taille : le compilateur ajoute des trous.
@@ -569,7 +569,7 @@ ref: C, partie A
 + `return strcmp(*(char *const *)a, *(char *const *)b);`
 - `return strcmp((char *)a, (char *)b);`
 - `return strcmp((const char *)a, (const char *)b) < 0;`
-> `qsort` passe l'adresse de chaque **élément**. Un élément est un `char *` : on reçoit donc un `char **`, déguisé en `const void *`. Il faut un niveau de plus que ce qu'on trie. Les versions fausses comparent les octets des pointeurs eux-mêmes, comme si c'étaient des caractères.
+> `qsort` passe l'adresse de chaque **élément**. Un élément est un `char *` : on reçoit donc un `char **`, déguisé en `const void *`. Il faut un niveau de plus que ce qu'on trie. Convertir `a` directement en `char *` compare les octets des pointeurs eux-mêmes ; `*(const char *)a` n'est qu'un seul caractère, et clang refuse de compiler.
 
 ? `void *p = malloc(16);` Qu'est-ce qui est vrai ?
 - `*p = 0;` met le premier octet à zéro
@@ -693,7 +693,7 @@ Que peut faire le compilateur du test `p == NULL` ?
 ? `int t[8]; for (int i = 0; i <= 8; i++) t[i] = 0;` Qu'est-ce qui est vrai ?
 + AddressSanitizer signale `stack-buffer-overflow` à `i == 8`
 + sans sanitizer, le programme peut sembler marcher, ou écraser une autre variable locale
-+ `-Warray-bounds` peut l'avertir dès la compilation, car l'indice 8 est connu
++ `-Warray-bounds` peut le signaler dès la compilation, car l'indice 8 est connu
 + en `-O2`, le compilateur peut transformer la boucle de façon inattendue, puisqu'une itération est indéfinie
 - le compilateur refuse ce code, car l'indice 8 est connu à la compilation
 > Le compilateur peut avertir (`-Warray-bounds`), sans y être obligé. Il a le droit de supposer que la dernière itération n'arrive jamais. GCC a déjà transformé ce genre de boucle en boucle infinie.
@@ -917,7 +917,7 @@ ref: CSC5101, cours 3
 - le pointeur étiqueté rend aussi sûre la lecture de `A->next` sur un nœud libéré par `free`
 + le compteur peut faire le tour (65 536 modifications pendant une suspension), et l'ABA redevient possible, avec une probabilité très faible
 + c'est correct parce que les adresses utilisateur d'arm64 et de x86-64 tiennent en 48 bits
-+ l'étiquette doit changer à chaque modification de `top`, par `push` comme par `pop`
++ l'adresse et le compteur changent ensemble, dans un seul CAS de 64 bits
 > L'étiquette empêche le CAS de **réussir** à tort, mais la lecture de `A->next` a déjà eu lieu : si A a été rendu au système, c'est une lecture dans de la mémoire libérée. Avec 16 bits, le compteur peut revenir à la même valeur, ce qui est improbable mais pas impossible.
 
 ? File de Michael et Scott : dans `enqueue`, un thread trouve `tail->next != NULL`. Que fait-il, et pourquoi ?
@@ -974,12 +974,12 @@ ref: CSC5101, cours 4
 - parce que le compteur et la valeur ne tiennent pas dans un mot de 64 bits, et qu'un `atomic_store` n'écrit qu'un mot
 > Écrire deux champs n'est pas atomique : un lecteur peut voir n'importe quel mélange. Publier un pointeur vers une case complète rend le changement indivisible.
 
-? `atomic { if (x > 0) y = 1 / x; }` dans une STM à détection **paresseuse**. Une autre transaction fait `x = 0` et valide entre la lecture de `x` et la division. Que risque la première ?
+? `atomic { if (x > 0) y = 1 / x; }` dans une STM qui ne vérifie ses lectures qu'au **commit**. Une autre transaction fait `x = 0` et valide entre le test et la division, qui relit `x`. Que risque la première ?
 - rien : elle sera annulée au commit, et ses effets disparaîtront avec elle, sans que personne les voie
 + planter avant le commit
 - elle valide avec `y = 1 / 0`
 - la STM l'empêche : `x` est dans l'ensemble de lecture, et toute écriture concurrente l'annule sur-le-champ
-> La détection paresseuse ne vérifie la cohérence qu'au commit. Entre-temps, la transaction peut calculer sur un état impossible. Une exception, une boucle infinie ou un accès hors limites n'attendent pas le commit.
+> C'est une transaction **zombie** : condamnée, elle continue sur un état impossible. Une division par zéro, une boucle infinie ou un accès hors limites n'attendent pas le commit. La solution du cours est une horloge globale : `read` annule dès qu'il voit une valeur trop récente.
 
 ? Dans une transaction, le code fait `write(x, 5)` puis `read(x)`. Que doit renvoyer `read` ?
 - la valeur de `x` en mémoire, puisque l'écriture n'est pas encore validée
@@ -1060,7 +1060,7 @@ ref: CSC5101, cours 5
 + répliquer le tableau sur chaque nœud, s'il est en lecture seule et que la mémoire le permet
 > Quand tout le monde lit tout, le goulot est le **débit** des contrôleurs, pas la latence : *interleave* l'étale. Quand chacun lit sa part, la localité gagne. La réplication supprime tout accès distant, au prix de la mémoire.
 
-? On mesure, sur une machine NUMA : accès local 90 ns, accès distant 140 ns. Combien coûte un accès distant de plus, en proportion ? (le facteur NUMA)
+? On mesure, sur une machine NUMA : accès local 90 ns, accès distant 140 ns. Que vaut le facteur NUMA, c'est-à-dire le rapport entre l'accès distant et l'accès local ?
 - 0,64 (90 / 140)
 + 1,56
 - 50
@@ -1094,19 +1094,19 @@ une: Une mémoire lue et écrite avec des instructions ordinaires, et qui survit
 casse: Une écriture faite n'est pas une écriture durable : elle peut être encore dans le cache.
 ref: CSC5101, cours 6
 
-? Que garantit `pfence()` (une barrière de persistance, `sfence` sur x86) ?
+? Que garantit `pfence()`, la barrière de persistance du cours ?
 - que tout ce qui a été écrit avant est durable en NVMM au retour, comme `fsync` pour un fichier
 + elle ordonne les `pwb` d'avant et ceux d'après, sans rien attendre
 - que les autres cœurs voient les écritures précédentes, ce qui est la condition pour qu'elles soient durables
 - qu'aucune écriture ne sera perdue en cas de panne
-> `pfence` ordonne : si une écriture d'après est durable, toutes celles d'avant le sont aussi. `psync` attend que tout soit arrivé. On utilise `pfence` entre les données et le drapeau qui les valide, et `psync` avant d'annoncer « c'est durable » à l'extérieur.
+> `pfence` ordonne : si une écriture d'après est durable, toutes celles d'avant le sont aussi. `psync` attend en plus que tout soit arrivé (sur x86, le cours réalise les deux avec `sfence`). On utilise `pfence` entre les données et le drapeau qui les valide, et `psync` avant d'annoncer « c'est durable » à l'extérieur.
 
-? Un `struct` de 128 octets est écrit en NVMM, puis l'on fait `pwb(&s); pfence();`. Après une panne, une partie de la structure est perdue. Pourquoi ?
-- `pfence` ne suffit pas, il fallait `psync`, qui seul attend que les lignes soient vraiment écrites en NVMM
+? Lignes de cache de 64 octets. On écrit un `struct s` de 128 octets en NVMM, puis `pwb(&s); psync();`. La panne arrive **après** le `psync`, et la moitié de la structure est quand même perdue. Pourquoi ?
+- il manque un `pfence` entre le `pwb` et le `psync`, donc rien n'est ordonné
 + `pwb` ne couvre qu'une ligne
-- la NVMM ne garantit que des écritures atomiques de 8 octets : une structure plus grande peut toujours être déchirée
+- la NVMM ne garde que les écritures de 8 octets au plus
 - la structure aurait dû être `volatile`
-> `pwb(p)` agit sur la ligne qui contient `p`. Une structure de 128 octets alignée en couvre deux, et plus si elle est mal alignée. Il faut un `pwb` par ligne : c'est le piège « oublier une ligne » du cours.
+> `pwb(p)` agit sur la ligne qui contient `p`. Une structure de 128 octets alignée en couvre deux, et plus si elle est mal alignée. Il faut un `pwb` par ligne. Le `psync`, lui, était bien placé : il fait déjà office de `pfence`.
 
 ? Pour valider une entrée de journal, on écrit les données, puis `valide = true`. Dans quel ordre faut-il placer les `pwb` et les `pfence` ?
 - `données ; valide = true ; pwb(données) ; pfence() ; pwb(valide) ; psync()`

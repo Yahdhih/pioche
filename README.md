@@ -67,6 +67,8 @@ Trois règles d'écriture :
 - **La bonne réponse n'est pas la plus longue.** Sinon, on gagne sans rien savoir.
 - **Une explication cite la réponse, jamais sa place** : les réponses sont mélangées à l'écran.
 
+Les pages citées sont celles du fichier PDF, qui diffèrent parfois du numéro imprimé en bas.
+
 Les missions sont dans `cours/missions.txt`, les anecdotes des coffres dans `cours/eclats.txt`, et les exercices calculés dans `js/gen/`.
 
 ## Le code
@@ -85,7 +87,7 @@ npm test
 
 Ils vérifient la forme de chaque question et de chaque formule, tirent des centaines de variantes de chaque générateur et simulent trois joueurs pendant 60 jours.
 
-Après toute modification, relancer `npm run version` : il met à jour `sw.js`, qui garde le site hors ligne.
+Après toute modification, relancer `npm run version` : il met à jour `sw.js`, qui garde le site hors ligne, et `css/repli.css`, les couleurs pour les navigateurs d'avant 2024.
 
 ## Merci à
 

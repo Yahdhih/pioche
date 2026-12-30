@@ -420,7 +420,7 @@ ref: AOC intro, p. 45-48
 - les pointeurs ne sont jamais alignés sur un vecteur
 > Écrire `a[i]` pourrait changer `b[i+1]`. Le compilateur ajoute un test à l'exécution, ou renonce (p. 45).
 
-! V J'écris dans une case à travers un pointeur `restrict`, et je la lis à travers un autre : le comportement est indéfini.
+! V Dans un même bloc, j'écris dans une case à travers un pointeur `restrict`, et je la lis à travers un pointeur indépendant : le comportement est indéfini.
 > Le compilateur te croit sur parole.
 
 ? Que dit `#pragma omp simd` ?
@@ -506,7 +506,7 @@ une: `parallel for` partage les tours, `reduction` évite la course, `schedule` 
 casse: Paralléliser une petite boucle interne coûte plus cher que le calcul : on parallélise à gros grain.
 ref: AOC intro, p. 54-62
 
-? Quelle ligne provoque une course de données ?
+? Sur quelle ligne plusieurs threads écrivent-ils la même variable en même temps ?
 | double s = 0;
 | #pragma omp parallel for
 | for (int i = 0; i < n; i++)

@@ -127,7 +127,7 @@ ref: Compil 2.1, p. 2-6
 > La priorité de `*` est encodée par la profondeur : plus un opérateur est prioritaire, plus il est bas dans l'arbre.
 
 ! F Les commentaires sont conservés dans l'AST pour les étages suivants.
-> Ils sont jetés dès le lexer : ils n'ont pas d'effet sur le sens (p. 3).
+> Ils sont jetés dès le lexer : ils n'ont pas d'effet sur le sens (p. 4).
 
 ? Où passent les parenthèses de `(1 + 2) * 3` dans l'AST ?
 + nulle part : la forme de l'arbre suffit
@@ -313,7 +313,7 @@ ref: Compil 2.5, p. 3-19
 - *Shift, Left shift, Reduce*, avec 1 seule pile d'états
 - *Simple Left Recursive*, en 1 seul passage sur le texte
 - *Stack, Lookahead, Reduce*, avec 1 règle par jeton
-> Simple, lecture de gauche à droite, dérivation la plus à droite, et un jeton de prévision (p. 3).
+> Simple, lecture de gauche à droite, dérivation la plus à droite (p. 2), et un jeton de prévision.
 
 % slrTable
 
@@ -335,7 +335,7 @@ ref: Compil 2.5, p. 3-19
 - un automate fini tout seul
 - deux automates finis en parallèle
 - un automate fini avec un seul compteur
-> C'est l'automate à pile : la pile est la mémoire qui manque à un automate fini pour compter.
+> C'est l'automate à pile : la pile garde, dans l'ordre, ce qui est ouvert et reste à fermer. Un compteur suffit pour `((()))`, pas pour `([{}])`.
 
 ? Par défaut, quel type d'analyseur Bison engendre-t-il ?
 + LALR(1)
@@ -480,7 +480,7 @@ ref: Compil 4.1, p. 2-10
 - 1
 - 2
 - 3
-> push a, push b, add, pop c : pas d'opérandes nommés, tout passe par le sommet de pile.
+> `push a`, `push b`, `add`, `pop c`. L'opération `add` ne nomme aucun opérande : elle prend les deux valeurs au sommet de la pile.
 
 % troisAdresses
 
