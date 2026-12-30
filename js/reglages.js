@@ -24,7 +24,7 @@ export function vueReglages(app, el) {
       <p class="actions"><button type="button" class="lien danger" data-a="zero">Repartir de zéro</button></p></section>
     <section class="bloc regles"><h2>Les règles</h2><dl>
       <dt>La carte suivante est cachée</dt><dd>Le hasard mélange trois sources : les notions en cours, les rappels du jour et les vieux souvenirs. Tu ne vois que le cours, jamais la notion.</dd>
-      <dt>Trois notions en cours</dt><dd>Quand l'une est sue, une inconnue prend sa place. Elle reste un « ? » jusqu'à la première rencontre, où tu devines avant d'apprendre.</dd>
+      <dt>L'inconnue</dt><dd>De trois à huit notions sont en cours. Quand l'une est sue, une inconnue prend sa place, et une autre peut surgir à tout moment. À la première rencontre, tu devines avant d'apprendre.</dd>
       <dt>Le pari</dt><dd>« Sûr » rapporte 30 mais coûte 40. Le mieux est de dire la vérité : « sûr » au-dessus de 75 % de chances, « je pense » entre 50 et 75, « au hasard » en dessous.</dd>
       <dt>Les rappels</dt><dd>Une notion sue revient le lendemain, puis à 3, 7, 21 et 45 jours. Une notion retrouvée trois jours différents est acquise, et son trou devient doré.</dd>
       <dt>Les erreurs</dt><dd>Une carte ratée revient quelques cartes plus tard, puis les jours suivants, jusqu'à trois réussites sur trois jours.</dd>

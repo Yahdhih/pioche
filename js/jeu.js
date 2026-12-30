@@ -31,7 +31,7 @@ export function vueJeu(app, el, param) {
       ${chiffre('Jours de suite', e.serie.n, e.serie.gels ? `<small>${e.serie.gels} gel${e.serie.gels > 1 ? 's' : ''}</small>` : '', '10 cartes au moins pour valider un jour')}
       </dl>
       <div class="objectif" title="Temps actif aujourd'hui"><div class="barre" role="progressbar" aria-label="Objectif du jour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * p)}"><i style="width:${100 * p}%"></i></div><span>${Math.floor(m.temps / 60)} / ${e.reglages.objectif} min</span></div>
-      <ul class="front" aria-label="Notions en cours">${e.front.slice(0, 4).map(id => { const n = C.notions.get(id), x = e.n[id]; return x.neuf ? '<li class="tuile neuve"><span class="jauge"><i style="--h:0%"></i></span><span class="tuile-nom">?</span></li>' : `<li class="tuile ${M.statut(e, id)}" data-cours="${n.cours}"><span class="jauge"><i style="--h:${Math.round(100 * x.c)}%"></i></span><span class="tuile-nom">${fil(n.nom)}</span><span class="tuile-c">${fr(100 * x.c)}</span></li>`; }).join('')}</ul>`;
+      <ul class="front" aria-label="Notions en cours">${e.front.map(id => { const n = C.notions.get(id), x = e.n[id]; return x.neuf ? '<li class="tuile neuve"><span class="jauge"><i style="--h:0%"></i></span><span class="tuile-nom">?</span></li>' : `<li class="tuile ${M.statut(e, id)}" data-cours="${n.cours}"><span class="jauge"><i style="--h:${Math.round(100 * x.c)}%"></i></span><span class="tuile-nom">${echap(C.parCours.get(n.cours).court)}</span><span class="tuile-c">${fr(100 * x.c)}</span></li>`; }).join('')}</ul>`;
     app.entete();
   }
   const peindrePlan = () => { planZone.querySelector('.plan')?.remove(); planZone.insertAdjacentHTML('afterbegin', plan(e, C, jour(), { vise })); };

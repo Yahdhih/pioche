@@ -20,10 +20,10 @@ ref: ISM1, p. 4-7
 > Si toutes les configurations sont bien visitées, seul le modèle d'énergie peut être en cause (p. 26).
 
 ? Cherche-t-on à calculer la trajectoire exacte de chaque atome ?
-+ non : on veut des distributions réalistes
-- oui, comme en astrophysique
-- oui, mais seulement au début
-- cela dépend du nombre de cœurs
++ non : des distributions réalistes suffisent
+- oui, comme pour les planètes en astrophysique
+- oui, mais seulement pendant les premiers pas
+- oui, dès qu'on a assez de cœurs de calcul
 > Le système est chaotique : deux trajectoires voisines se séparent vite. Les moyennes, elles, sont stables (p. 21).
 
 ? Combien vaut 1 ångström ?
@@ -35,9 +35,9 @@ ref: ISM1, p. 4-7
 
 ? Une protéine se simule typiquement pendant…
 + des nanosecondes à des microsecondes
-- des secondes
-- des heures
-- des années
+- des millisecondes à des secondes
+- des secondes à quelques minutes
+- des heures à des jours entiers
 > Avec un pas de 1 fs, une microseconde demande déjà un milliard de pas. La machine Anton vise la milliseconde (p. 18).
 
 # boltzmann | La loi de Boltzmann
@@ -49,12 +49,12 @@ ref: ISM1, p. 5 et 20-22
 
 % boltzmannRapport
 
-? Que devient la distribution quand $T$ augmente ?
-+ elle s'aplatit : les états d'énergie élevée deviennent moins rares
-- elle se concentre sur le minimum
-- elle ne change pas
-- elle s'inverse
-> $\Delta U / k_BT$ diminue.
+? Que devient la distribution de Boltzmann quand $T$ augmente ?
++ elle s'aplatit
+- elle se resserre sur le minimum
+- elle ne change pas de forme
+- elle s'inverse : les hautes énergies dominent
+> $\Delta U / k_BT$ diminue : les états d'énergie élevée deviennent moins rares.
 
 ? De quoi dépend l'énergie potentielle $U$ dans ce cours ?
 + des positions seulement
@@ -64,11 +64,11 @@ ref: ISM1, p. 5 et 20-22
 > Les vitesses n'entrent que dans l'énergie cinétique $K$ : elles se factorisent dans $Z$ (p. 20-22).
 
 ? À quoi sert la fonction de partition $Z$ ?
-+ à normaliser : la somme des probabilités vaut 1
-- à calculer les forces
-- à fixer la température
-- à compter les processeurs
-> On ne sait presque jamais la calculer. Metropolis s'en passe : il n'utilise que des rapports.
++ à normaliser les probabilités
+- à calculer les forces entre les atomes
+- à fixer la température de la simulation
+- à répartir les atomes entre les processeurs
+> Leur somme doit valoir 1. On ne sait presque jamais calculer $Z$. Metropolis s'en passe : il n'utilise que des rapports.
 
 ? Quel est le but d'une simulation moléculaire, selon le cours ?
 + obtenir des distributions réalistes, pour calculer des moyennes
@@ -78,18 +78,18 @@ ref: ISM1, p. 5 et 20-22
 > À l'inverse de l'astrophysique, la trajectoire exacte n'intéresse personne (ISM1, p. 21).
 
 ? Pourquoi les vitesses sortent-elles du calcul de $Z$ ?
-+ elles sont indépendantes des positions : leur intégrale n'est qu'un préfacteur
-- elles sont nulles à l'équilibre
-- elles sont trop petites pour compter
-- elles valent toutes la même chose
-> Il ne reste que l'intégrale sur les positions, avec $e^{-U/k_BT}$ (ISM1, p. 22).
++ elles sont indépendantes des positions
+- elles sont toutes nulles à l'équilibre
+- elles sont trop petites pour compter dans l'énergie
+- elles valent toutes la même chose à l'équilibre
+> Leur intégrale n'est qu'un préfacteur. Il reste l'intégrale sur les positions, avec $e^{-U/k_BT}$ (ISM1, p. 22).
 
 ? L'état A a l'énergie la plus basse. L'état B a mille fois plus de configurations. Lequel domine ?
-+ ça dépend de $T$ : à haute température, le nombre l'emporte
-- toujours A
-- toujours B
-- toujours à égalité
-> C'est la lutte entre énergie et entropie, résumée par l'énergie libre.
++ cela dépend de la température
+- toujours A : l'énergie basse gagne
+- toujours B : le nombre gagne
+- aucun : ils sont toujours à égalité
+> À haute température, le nombre l'emporte. C'est la lutte entre énergie et entropie, résumée par l'énergie libre.
 
 # entropie | Entropie et énergie libre
 une: $F = U - TS$ : à température fixée, un système minimise $F$, un compromis entre énergie basse et nombre de configurations.
@@ -105,14 +105,14 @@ ref: ISM1, p. 23-25 et 29-30
 
 % entropieVolume
 
-? Autour d'un ion, la probabilité de trouver une particule à la distance $r$ contient un facteur $4\pi r^2$. Quelle conséquence ?
-+ elle tend vers 0 quand $r \to 0$, même si l'énergie y est basse
-- elle est maximale en $r = 0$
-- elle ne dépend pas de $r$
-- elle diverge
-> Une coquille minuscule contient très peu de place (p. 29).
+? Autour d'un atome, la probabilité de trouver une particule à la distance $r$ contient un facteur $4\pi r^2$. Si l'énergie reste finie, quelle conséquence ?
++ elle tend vers 0 quand $r \to 0$
+- elle est maximale au contact, en $r = 0$
+- elle ne dépend plus de $r$, le facteur la compense
+- elle tend vers l'infini quand $r \to 0$
+> Même si l'énergie y est basse : une coquille minuscule contient très peu de place (p. 29).
 
-? Ce terme entropique $2 k_BT \ln r$ pousse la particule…
+? Autour d'un ion, l'énergie libre contient un terme $-2 k_BT \ln r$, venu de l'entropie. Il pousse la particule…
 + vers l'extérieur
 - vers l'intérieur
 - nulle part
@@ -143,11 +143,11 @@ ref: ISM1, p. 28
 > Seules des différences d'énergie interviennent (p. 28).
 
 ? Pourquoi viser environ 30 à 50 % de déplacements acceptés ?
-+ trop acceptés : pas trop petits ; trop refusés : on n'avance pas
-- pour respecter l'énergie
-- pour garder $Z$ constante
-- c'est imposé par Boltzmann
-> Règle pratique : on ajuste l'amplitude du déplacement.
++ pour avancer vite sans presque tout refuser
+- pour que l'énergie reste constante pendant le calcul
+- pour garder la même fonction de partition $Z$
+- parce que la loi de Boltzmann impose cette valeur
+> Presque tous acceptés : les déplacements sont trop petits. Presque tous refusés : on n'avance pas. On ajuste donc leur amplitude.
 
 ? Que ne peut-on PAS obtenir avec Monte Carlo ?
 + un coefficient de diffusion
@@ -166,7 +166,7 @@ ref: ISM1, p. 27
 
 % mdPas
 
-? Quel est l'ordre de grandeur d'un pas de temps ?
+? Dynamique moléculaire : quel est l'ordre de grandeur d'un pas de temps ?
 + 1 fs
 - 1 ps
 - 1 ns
@@ -174,13 +174,13 @@ ref: ISM1, p. 27
 > Environ un dixième de la vibration la plus rapide (p. 27).
 
 ? Pourquoi fige-t-on souvent la longueur des liaisons X–H ?
-+ pour supprimer la vibration la plus rapide et doubler le pas de temps
-- pour gagner de la mémoire
-- parce que l'hydrogène ne bouge pas
-- pour éviter Coulomb
-> C'est ce que font SHAKE ou LINCS (ISM2 p. 13).
++ pour doubler le pas de temps
+- pour gagner de la mémoire sur les hydrogènes
+- parce qu'en vrai l'hydrogène ne bouge pas
+- pour ne plus calculer les forces de Coulomb
+> C'est la vibration la plus rapide : elle limite le pas. SHAKE et LINCS la suppriment (ISM2 p. 13).
 
-? Où passe presque tout le temps de calcul ?
+? En dynamique moléculaire, où passe presque tout le temps de calcul ?
 + dans les forces entre atomes non liés
 - dans l'intégration de Newton
 - dans l'écriture des fichiers
@@ -194,13 +194,13 @@ ref: ISM1, p. 27
 - la diffusion d'un ion
 > $10^{12}$ pas : c'est la raison d'être de machines dédiées (p. 18 et 27).
 
-? Remets un pas de dynamique moléculaire dans l'ordre.
+? Remets dans l'ordre un pas de dynamique moléculaire de type saute-mouton (*leap-frog*).
 1) calculer les forces à partir des positions
 2) mettre à jour les vitesses
 3) mettre à jour les positions
 4) corriger la température si besoin
 5) mesurer et recommencer
-> Avec Verlet, positions et vitesses sont décalées d'un demi-pas.
+> Dans cette variante de Verlet, positions et vitesses sont décalées d'un demi-pas.
 
 # champs | Champ de force
 une: On remplace les électrons par une formule simple de l'énergie en fonction des positions : liaisons, angles, dièdres, van der Waals, Coulomb.
@@ -208,10 +208,10 @@ casse: Un champ de force ne casse ni ne forme de liaison : pas de réaction chim
 ref: ISM2, p. 3-8
 
 ? Pourquoi l'énergie doit-elle être continue et de dérivée continue ?
-+ pour que l'énergie totale soit conservée en dynamique
-- pour que le graphe soit joli
-- pour pouvoir utiliser la DFT
-- pour économiser la mémoire
++ pour que l'énergie totale soit conservée
+- pour que les liaisons ne puissent jamais casser
+- pour pouvoir remplacer le champ de force par la DFT
+- pour que le calcul demande moins de mémoire
 > Un saut de force injecte ou retire de l'énergie (p. 5).
 
 ? Laquelle de ces simulations un champ de force classique ne peut-il pas faire ?
@@ -221,19 +221,19 @@ ref: ISM2, p. 3-8
 - un médicament qui se loge dans le creux d'une protéine
 > Les liaisons sont fixées au départ : un ressort s'étire, il ne casse pas. Il faut une méthode quantique, ou un champ de force réactif.
 
-? Quel terme est le plus coûteux ?
-+ les interactions entre atomes non liés
-- les liaisons
-- les angles
-- les dièdres
+? Quel terme d'un champ de force est le plus coûteux ?
++ les interactions non liées
+- les liaisons entre atomes voisins
+- les angles entre trois atomes
+- les angles dièdres (torsions)
 > Toutes les paires : $O(N^2)$ sans coupure (p. 15).
 
 ? Que coûte vraiment une approche quantique (ab initio) ?
-+ des intégrales et une diagonalisation, avec environ 100 fonctions de base par atome
-- seulement des additions
-- autant qu'un champ de force
-- rien, c'est une table
-> D'où une centaine d'atomes au lieu de millions (p. 4).
++ des intégrales et une diagonalisation
+- seulement des additions, mais en très grand nombre
+- à peu près autant qu'un champ de force classique
+- presque rien : tout est lu dans une table
+> Avec environ 100 fonctions de base par atome. D'où une centaine d'atomes au lieu de millions (p. 4).
 
 ? Jusqu'à quelle part de $U$ les effets à 3 corps peuvent-ils peser ?
 + environ 20 %
@@ -244,33 +244,33 @@ ref: ISM2, p. 3-8
 
 # lies | Liaisons, angles, torsions
 une: Ressort pour la liaison, ressort pour l'angle, cosinus périodique pour la torsion : des termes locaux, en $O(N)$.
-casse: La force d'un angle divise par $\sin\theta$ : à 0° et 180°, elle explose, sauf si la dérivée du potentiel s'y annule.
+casse: La formule de la force d'angle divise par $\sin\theta$ : à 0° et 180°, elle donne $0/0$ en machine, même quand la vraie force est nulle.
 ref: ISM2, p. 8-14 et 28-33
 
 ? Pourquoi le CO₂, molécule linéaire, demande-t-il une précaution pour le terme d'angle ?
-+ à 180°, $\sin\theta = 0$ : la formule de la force est singulière
-- le carbone est trop léger
-- il n'a pas d'angle
-- il est polaire
-> On fait un développement limité près de 180° (p. 12 et 28-29).
++ à 180°, la formule de la force est singulière
+- le carbone est trop léger pour tenir deux oxygènes
+- à 180°, l'énergie d'angle devient infinie
+- il est polaire : l'angle dépend des charges voisines
+> $\sin\theta = 0$ au dénominateur : on fait un développement limité près de 180° (p. 12 et 28-29).
 
 ? À quoi sert une torsion *impropre* ?
-+ à garder un groupe d'atomes plan (NO₃⁻, urée)
-- à faire tourner une liaison
-- à casser une liaison
-- à calculer la charge
-> Les quatre atomes ne se suivent pas le long d'une chaîne (p. 30-32).
++ à garder un groupe d'atomes plan
+- à faire tourner librement une liaison simple
+- à permettre à une liaison de casser
+- à répartir la charge entre quatre atomes
+> Par exemple NO₃⁻ ou l'urée. Les quatre atomes ne se suivent pas le long d'une chaîne (p. 30-32).
 
 ? Pourquoi exclut-on les atomes séparés de une ou deux liaisons des interactions non liées ?
-+ leur énergie est déjà décrite par la liaison et l'angle
-- ils sont trop loin
-- ils n'ont pas de charge
-- pour respecter la symétrie
++ la liaison et l'angle décrivent déjà leur énergie
+- ils sont trop loin l'un de l'autre pour interagir
+- ils n'ont jamais de charge électrique dans le modèle
+- sinon le calcul ne serait plus symétrique
 > Le cas 1-4 (trois liaisons) est spécial : souvent réduit (p. 8).
 
 % harmonique
 
-? Combien d'atomes chaque terme met-il en jeu ?
+? Champ de force : combien d'atomes chaque terme met-il en jeu ?
 & élongation d'une liaison => 2
 & flexion d'un angle => 3
 & torsion => 4
@@ -284,11 +284,11 @@ ref: ISM2, p. 8-14 et 28-33
 > Le travail par atome est borné, quelle que soit la taille du système (ISM2, p. 9).
 
 ? Pourquoi bloque-t-on souvent les liaisons X–H dans une simulation ?
-+ elles vibrent si vite qu'elles imposeraient un pas de temps très petit
-- l'hydrogène n'a pas de charge
-- pour mieux voir leur spectre de vibration
-- parce qu'elles se cassent
-> Un choix d'efficacité : on renonce à leurs vibrations (ISM2, p. 13).
++ elles imposeraient un pas de temps très petit
+- l'hydrogène ne porte jamais de charge électrique
+- on voit mieux leur spectre de vibration ensuite
+- elles se casseraient au bout de quelques pas
+> Elles vibrent très vite. Un choix d'efficacité : on renonce à leurs vibrations (ISM2, p. 13).
 
 # lj | Lennard-Jones
 une: $U(r) = \varepsilon\left[(r^*/r)^{12} - 2 (r^*/r)^6\right]$ : très répulsif de près, faiblement attractif de loin, minimum $-\varepsilon$ en $r^*$.
@@ -304,19 +304,19 @@ ref: ISM2, p. 15-17
 - à l'infini
 > Remplace $r$ par $r^*$ : $1 - 2 = -1$ (p. 15).
 
-? Pourquoi peut-on calculer $U$ et la force sans racine carrée ?
-+ seules des puissances paires de $r$ apparaissent : $r^2$ suffit
-- la racine est déjà dans une table
-- on utilise la valeur absolue
-- on ne peut pas
-> `r2 = dx*dx + dy*dy + dz*dz`, puis `s2 = rstar2/r2`, `s6 = s2*s2*s2`. Une racine coûte bien plus qu'une multiplication (p. 17).
+? Lennard-Jones : pourquoi peut-on calculer $U$ et la force sans racine carrée ?
++ $r$ n'y apparaît qu'à des puissances paires
+- les racines sont déjà rangées dans une table
+- on remplace la distance par une valeur absolue
+- on ne peut pas : il faut toujours la distance $r$
+> $r^2$ suffit : `r2 = dx*dx + dy*dy + dz*dz`, puis `s2 = rstar2/r2`, `s6 = s2*s2*s2`. Une racine coûte bien plus qu'une multiplication (p. 17).
 
 ? D'où vient physiquement le terme en $r^{-6}$ ?
-+ des forces de dispersion (van der Waals)
-- de la répulsion des noyaux
-- des charges
-- des liaisons hydrogène
-> La puissance 12, elle, est choisie par commodité : c'est le carré de la puissance 6 (p. 15).
++ des forces de dispersion
+- de la répulsion entre les noyaux
+- de l'attraction entre charges fixes
+- des liaisons hydrogène entre molécules
+> Ce sont les forces de van der Waals attractives. La puissance 12, elle, est choisie par commodité : c'est le carré de la puissance 6 (p. 15).
 
 ? Trouve la ligne fausse dans ce calcul de force.
 | for i in range(N):
@@ -339,18 +339,18 @@ ref: ISM2, p. 18-21
 > Les voisines polarisent la molécule (p. 19).
 
 ? Pourquoi les charges fixes décrivent-elles mal une interface eau/air ?
-+ une molécule de surface n'a pas le même environnement qu'au cœur du liquide
-- l'air est chargé
-- il n'y a plus d'eau
-- les charges s'annulent
-> Un seul jeu de charges ne peut pas convenir des deux côtés (p. 20).
++ une molécule de surface a un autre environnement
+- l'air porte une charge qui n'est pas dans le modèle
+- près de la surface, les molécules d'eau se séparent
+- à la surface, les charges s'annulent deux à deux
+> Le cœur du liquide et la surface ne polarisent pas pareil : un seul jeu de charges ne convient pas des deux côtés (p. 20).
 
 ? Pourquoi un rayon de coupure est-il acceptable pour Lennard-Jones mais pas pour Coulomb ?
-+ $1/r^6$ décroît plus vite que le nombre de voisins n'augmente, pas $1/r$
-- Coulomb est nul au-delà de 10 Å
-- Lennard-Jones est plus cher
-- les charges sont trop petites
-> Le nombre de voisins croît en $r^2$ : il faut décroître plus vite que $1/r^3$ (p. 18 ; ISM3 p. 16-19).
++ $1/r^6$ décroît assez vite, $1/r$ non
+- la force de Coulomb est nulle au-delà de 10 Å
+- Lennard-Jones coûte plus cher à calculer que Coulomb
+- les charges sont trop petites pour compter au loin
+> Le nombre de voisins croît en $r^2$ : pour que la somme converge, il faut décroître plus vite que $1/r^3$ (p. 18 ; ISM3 p. 16-19).
 
 ? Comment choisit-on les charges partielles, en général ?
 + pour reproduire le moment dipolaire de la molécule
@@ -367,36 +367,36 @@ ref: ISM2, p. 18-21
 > Elles sont fixes pendant toute la simulation (ISM2, p. 18).
 
 ? Que fait-on, en général, pour deux atomes séparés par trois liaisons ?
-+ on atténue leurs termes de Lennard-Jones et de Coulomb
-- on les ignore toujours
-- on les compte deux fois
-- on ajoute une liaison entre eux
-> La torsion décrit déjà une partie de leur interaction (ISM2, p. 18).
++ on atténue leurs termes non liés
+- on les ignore toujours, comme les voisins directs
+- on les compte deux fois, une par sens
+- on ajoute une liaison rigide entre les deux
+> Les termes de Lennard-Jones et de Coulomb sont réduits : la torsion décrit déjà une partie de leur interaction (ISM2, p. 18).
 
 # polarisable | Modèles polarisables
 une: Les charges ou les dipôles s'adaptent à l'environnement : charges fluctuantes, oscillateurs de Drude ou dipôles induits.
 casse: Les dipôles induits dépendent les uns des autres : il faut itérer à chaque pas de temps.
 ref: ISM2, p. 21-25
 
-? Associe chaque famille à son prix.
+? Modèles polarisables : associe chaque famille à son prix.
 & charges fluctuantes => bases physiques fragiles
 & oscillateurs de Drude => pas de temps réduit
 & dipôles induits => code à reprendre, résolution itérative
 > Aucune n'est gratuite (p. 21-22).
 
 ? Pourquoi résout-on les dipôles induits par itérations ?
-+ chaque dipôle dépend du champ créé par tous les autres
-- pour réduire la mémoire
-- parce que $N$ est inconnu
-- pour éviter Coulomb
-> C'est un système linéaire de taille $3N$ (p. 22).
++ chaque dipôle dépend de tous les autres
+- on économise ainsi la mémoire des positions
+- on ne connaît pas d'avance le nombre d'atomes
+- on évite ainsi de calculer les forces de Coulomb
+> Chacun ressent le champ créé par les autres : c'est un système linéaire de taille $3N$ (p. 22).
 
 ? Que veut dire « transférable » pour un champ de force ?
-+ des paramètres ajustés sur de petites molécules restent valables dans d'autres systèmes
-- on peut le copier d'un ordinateur à l'autre
-- il est libre de droits
-- il passe du CPU au GPU
-> C'est ce qu'on espère, et ce qu'il faut vérifier (p. 25).
++ ses paramètres restent valables dans d'autres systèmes
+- ses fichiers se copient d'un ordinateur à l'autre
+- ses paramètres sont libres de droits et publiés
+- son code passe du CPU au GPU sans rien réécrire
+> On les ajuste sur de petites molécules, on les réutilise ailleurs. C'est ce qu'on espère, et ce qu'il faut vérifier (p. 25).
 
 ? Un oscillateur de Drude, c'est…
 + une charge mobile attachée à l'atome par un ressort
@@ -428,11 +428,11 @@ ref: ISM3, p. 2-3
 > Au-delà, les molécules ne sont plus corrélées (p. 2).
 
 ? $g(r) = 3$ au premier pic. Que comprends-tu ?
-+ il y a trois fois plus de voisins à cette distance que dans une répartition uniforme
-- chaque atome a 3 voisins
-- la distance est de 3 Å
-- l'énergie vaut $3k_BT$
-> Ce n'est pas un nombre de voisins : pour l'obtenir, on intègre $4\pi r^2 \rho\, g(r)$.
++ trois fois plus de voisins qu'au hasard
+- exactement trois voisins autour de chaque atome
+- le premier voisin est à trois ångströms
+- l'énergie de chaque paire vaut $3k_BT$
+> À cette distance, par rapport à une répartition uniforme. Pour un nombre de voisins, on intègre $4\pi r^2 \rho\, g(r)$.
 
 ? Quel lien entre $g(r)$ et l'énergie libre ?
 + $A(r) = -k_BT \ln g(r)$
@@ -448,14 +448,14 @@ ref: ISM3, p. 2-3
 > $\frac43\pi\,3^3 \times 0{,}033 \approx 3{,}7$.
 
 ? Pourquoi $g(r) = 0$ aux toutes petites distances ?
-+ les atomes se repoussent : deux noyaux ne se superposent pas
-- la densité y est infinie
-- c'est une erreur d'arrondi
-- on ne regarde jamais si près
-> Le mur répulsif de Lennard-Jones est là.
++ les atomes se repoussent très fort de près
+- la densité y est infinie, donc on divise par l'infini
+- l'arrondi efface les toutes petites distances
+- le calcul ne regarde jamais des paires aussi proches
+> Deux noyaux ne se superposent pas : c'est le mur répulsif de Lennard-Jones.
 
-? À partir d'où peut-on remplacer les voisins par une densité moyenne ?
-+ dès que $g(r)$ vaut 1
+? En regardant $g(r)$, à partir d'où peut-on remplacer les voisins par une densité moyenne ?
++ dès que $g(r)$ reste à 1
 - dès le premier pic
 - dès le premier creux
 - jamais
@@ -471,11 +471,11 @@ ref: ISM3, p. 4-12
 % eauBoite
 
 ? Pourquoi des conditions périodiques ?
-+ dans une petite boîte, presque tous les atomes seraient en surface
-- pour accélérer le calcul
-- pour simuler un cristal seulement
-- pour éviter les chocs
-> Elles suppriment les bords, pas la taille finie (p. 5).
++ pour supprimer les bords
+- pour accélérer le calcul des forces
+- pour simuler un cristal, et rien d'autre
+- pour empêcher les atomes de se rencontrer
+> Dans une petite boîte, presque tous les atomes seraient en surface. Elles suppriment les bords, pas la taille finie (p. 5).
 
 ? Le simple fait de recentrer un atome dans la boîte change-t-il l'énergie ?
 + non
@@ -496,11 +496,11 @@ ref: ISM3, p. 4-12
 > La règle $L/2$ vaut quand on ne garde que l'image la plus proche. Avec 27 images, on est couvert jusqu'à $L$ (ISM3, p. 32).
 
 ? Un long polymère dérive vers le bord de la boîte. Que fait-on ?
-+ on recentre tout sur son centre de masse, puis on replie seulement l'eau
-- on replie ses atomes un par un
-- on le coupe en deux
-- on arrête la simulation
-> Replier le polymère atome par atome le mettrait en morceaux (ISM3, p. 12).
++ on recentre la boîte sur lui, puis on replie l'eau
+- on replie ses atomes un par un dans la boîte
+- on le coupe en deux, puis on recolle les morceaux
+- on arrête la simulation avant qu'il ne sorte
+> On utilise son centre de masse. Replier le polymère atome par atome le mettrait en morceaux (ISM3, p. 12).
 
 ! F Avec des conditions périodiques, on simule vraiment un système infini.
 > On simule une petite boîte répétée : aucune fluctuation plus longue que $L$ ne peut exister.
@@ -519,44 +519,44 @@ ref: ISM2, p. 16 ; ISM3, p. 16-18
 
 % coupurePaires
 
-? Comment évite-t-on la discontinuité à $R_c$ ?
-+ avec un polynôme qui ramène doucement énergie et dérivées à zéro
-- en augmentant $T$
-- en arrondissant les positions
-- en doublant le pas de temps
-> Un polynôme de degré 5 suffit pour annuler aussi les deux premières dérivées (p. 18).
+? Comment évite-t-on la discontinuité au rayon de coupure $R_c$ ?
++ un polynôme ramène tout à zéro en douceur
+- on augmente $T$ pour que le saut devienne négligeable
+- on arrondit les positions près du rayon de coupure
+- on double le pas de temps quand un atome passe $R_c$
+> L'énergie et ses dérivées. Un polynôme de degré 5 suffit pour annuler aussi les deux premières dérivées (p. 18).
 
 ? Pour Lennard-Jones, la correction au-delà de $R_c$ change-t-elle les trajectoires ?
-+ non : en moyenne les forces lointaines s'annulent, c'est une constante d'énergie
-- oui, beaucoup
-- oui, elle les ralentit
-- on ne peut pas la calculer
-> Elle compte pour l'énergie et la pression, pas pour la dynamique (p. 17).
++ non : c'est une constante d'énergie
+- oui : elle attire tous les atomes vers le centre
+- oui : elle ralentit les atomes les plus rapides
+- on ne peut pas le savoir : elle ne se calcule pas
+> En moyenne, les forces lointaines s'annulent. Elle compte pour l'énergie et la pression, pas pour la dynamique (p. 17).
 
 ? Un atome franchit $R_c$ avec une coupure brutale. Que voit-on ?
 + un saut d'énergie qu'aucune force n'a produit
-- rien du tout
-- l'atome rebondit
-- la température tombe à zéro
+- rien du tout : l'énergie y est déjà exactement nulle
+- l'atome rebondit, comme sur une paroi rigide
+- la température retombe d'un coup à zéro
 > L'énergie totale n'est plus constante (ISM3, p. 18).
 
 ? L'erreur de coupure varie comme $1/R_c^{\,n-3}$. Pour le terme en $1/r^6$, par combien la divise-t-on en doublant $R_c$ ?
 = 8
 > $2^{6-3}$. Mais le nombre de voisins est lui aussi multiplié par 8 (ISM3, p. 16).
 
-? Que demande-t-on au polynôme de raccord ?
+? Coupure à $R_c$ : que demande-t-on au polynôme de raccord de degré 5 ?
 + passer de 1 à 0
 + une dérivée première nulle aux deux bouts
 + une dérivée seconde nulle aux deux bouts
 - un maximum au milieu
-> Énergie et forces restent alors continues (ISM3, p. 18).
+> La dérivée première nulle garde l'énergie et les forces continues ; la dérivée seconde nulle garde aussi continue la pente des forces (ISM3, p. 18).
 
 # ewald | Les sommes d'Ewald
 une: On coupe $1/r$ en deux séries qui convergent vite : une courte portée dans l'espace réel, une longue portée dans l'espace de Fourier.
 casse: Le paramètre $\alpha$ ne change pas le résultat, seulement la répartition du travail entre les deux sommes.
 ref: ISM3, p. 19-26
 
-? Associe chaque morceau à son espace.
+? Sommes d'Ewald : associe chaque morceau à son espace.
 & partie directe (erfc) => espace réel, avec coupure
 & partie réciproque => espace de Fourier
 & correction self => énergie qu'un nuage a avec lui-même
@@ -570,7 +570,7 @@ ref: ISM3, p. 19-26
 - $O(N^3)$
 > La grille est proportionnelle à $N$ et on y fait une FFT (p. 24-26).
 
-? Et celle d'Ewald sans FFT, au mieux ?
+? Au mieux, que coûte la somme d'Ewald sans FFT, pour $N$ charges ?
 + $O(N^{3/2})$
 - $O(N^2 \log N)$
 - $O(N)$
@@ -578,18 +578,18 @@ ref: ISM3, p. 19-26
 > En équilibrant bien les deux sommes (p. 22).
 
 ? À quoi servent les B-splines dans SPME ?
-+ à étaler les charges sur la grille régulière de la FFT
-- à dessiner les molécules
-- à intégrer Newton
-- à couper Lennard-Jones
++ à étaler les charges sur une grille régulière
+- à dessiner les molécules avec des courbes lisses
+- à intégrer les équations de Newton plus finement
+- à couper Lennard-Jones sans créer de saut
 > Une FFT a besoin de points réguliers, les atomes ne le sont pas (p. 24-25).
 
 ? Quelle partie de SPME passe le plus mal à l'échelle sur des milliers de nœuds ?
-+ la FFT : tout le monde parle à tout le monde
++ la FFT
 - la partie directe
 - les liaisons
 - l'intégration
-> C'est pour cela que GROMACS réserve des processus à la partie PME.
+> Tout le monde y parle à tout le monde. C'est pour cela que GROMACS réserve des processus à la partie PME.
 
 # cout | Compter le coût
 une: Termes liés $O(N)$, non liés $O(N^2)$, avec coupure et listes de voisins $O(N)$, avec PME $O(N \log N)$.
@@ -599,27 +599,27 @@ ref: ISM2, p. 16 ; ISM3, p. 31-32
 % ordreCroissance
 
 ? Comment trouve-t-on les voisins en $O(N)$ ?
-+ en rangeant les atomes dans des cellules de côté $R_c$ : on ne regarde que 27 cellules
-- en triant tous les atomes
-- en testant toutes les paires une seule fois
-- au hasard
-> Chaque cellule contient un nombre borné d'atomes (*cell list*).
++ en rangeant les atomes dans des cellules de côté $R_c$
+- en triant tous les atomes par distance au centre
+- en ne testant chaque paire d'atomes qu'une seule fois
+- en tirant au hasard une partie des atomes proches
+> On ne regarde que 27 cellules, et chacune contient un nombre borné d'atomes (*cell list*).
 
 ? Dans le TP, on somme sur 27 images et on multiplie l'énergie par $\frac12$. Pourquoi ?
-+ chaque paire est comptée deux fois, une fois depuis chaque atome
-- à cause de la température
-- pour la moitié de la boîte
-- c'est une constante physique
-> (p. 31-32)
++ chaque paire est comptée deux fois
+- la température divise l'énergie moyenne par deux
+- la moitié des images sont hors de la boîte
+- c'est une constante physique, comme $k_B$
+> Une fois depuis chaque atome de la paire (p. 31-32).
 
-? 27, c'est le nombre de…
-+ boîtes voisines en 3D, celle du centre comprise
-- molécules minimum
-- termes de Lennard-Jones
+? Dans une simulation périodique, 27 est le nombre de…
++ boîtes à regarder en 3D
+- molécules minimum dans une boîte
+- termes de Lennard-Jones par paire d'atomes
 - dimensions de l'espace des phases
-> $3^3 = 27$.
+> $3^3 = 27$ : les 26 voisines et celle du centre.
 
-? Associe chaque terme à son coût.
+? Champ de force : associe chaque terme à son coût.
 & liaisons, angles, torsions => $O(N)$
 & Lennard-Jones sans coupure => $O(N^2)$
 & Coulomb par PME => $O(N \log N)$

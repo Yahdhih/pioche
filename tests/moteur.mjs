@@ -31,7 +31,7 @@ function jouer(graine, jours, parJour, talent) {
       const juste = r() < m.f, pari = c.prediction ? 0 : m.f > 0.8 ? 3 : m.f > 0.5 ? 2 : 1; m.f = Math.min(0.97, m.f + 0.09 * talent + (juste ? 0.05 : 0.02));
       const res = M.repondre(e, C, c, { part: +juste, pari, ms: 6000 + r() * 14000 }, r, t); t += 15000;
       if (res.premiere) bilan.neuves++; if (res.acquise) bilan.acquises++;
-      assert.ok(e.front.length <= M.FRONT + 1, 'front trop large ' + e.front.length); assert.equal(new Set(e.front).size, e.front.length);
+      assert.ok(e.front.length <= M.FRONT_MAX, 'front trop large ' + e.front.length); assert.equal(new Set(e.front).size, e.front.length);
       assert.ok(e.n[id].c >= 0 && e.n[id].c <= 1); assert.ok(e.pts >= 0);
       const ev = M.evenement(e, C, r, res, t); if (ev) bilan.evts[ev] = (bilan.evts[ev] || 0) + 1; if (ev === 'boss') e.boss[M.semaineDe(j)] = 1; if (ev === 'coffre') M.coffre(e, C, r, 9);
     }

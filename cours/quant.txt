@@ -87,7 +87,7 @@ ref: Qiskit, « Construct circuits »
 & T => ajoute une phase π/4 à |1⟩
 > $T^2 = S$ et $S^2 = Z$.
 
-? Laquelle est écrite correctement ?
+? Quelle ligne applique une rotation Ry de π/2 au qubit 0 ?
 + `qc.ry(pi/2, 0)`
 - `qc.ry(0, pi/2)`
 - `qc.ry([0], pi/2)`
@@ -120,11 +120,11 @@ ref: Qiskit, « Construct circuits »
 > Il faut alors au moins autant de bits classiques que de qubits.
 
 ? Que fait `barrier()` ?
-+ il empêche le transpileur de fusionner des portes de part et d'autre
-- il mesure les qubits
-- il remet les qubits à zéro
-- il ralentit la machine
-> Aucun effet physique. Il ne compte pas dans `size()`, mais il peut augmenter `depth()` : deux portes séparées par la barrière ne partagent plus la même couche.
++ il sépare des portes, sans effet physique
+- il mesure tous les qubits avant de continuer
+- il remet tous les qubits à l'état $|0\rangle$
+- il fait attendre la machine un temps fixé
+> Le transpileur ne fusionne pas des portes de part et d'autre. Elle ne compte pas dans `size()`, mais peut augmenter `depth()` : deux portes séparées par la barrière ne partagent plus la même couche.
 
 ? Que fait `qc.reset(0)` ?
 + il remet le qubit 0 dans l'état $|0\rangle$
@@ -212,11 +212,11 @@ ref: Qiskit, « Construct circuits »
 > 3 qubits + 3 bits classiques.
 
 ? Pourquoi veut-on une faible profondeur sur une vraie machine ?
-+ l'état se dégrade avec le temps (décohérence) et chaque porte ajoute une erreur
-- pour économiser la mémoire du processeur classique
-- parce que Qiskit limite la profondeur à 100
-- pour un plus joli dessin
-> Les portes à deux qubits sont de loin les plus bruitées.
++ l'état se dégrade avec le temps
+- la mémoire du processeur classique est limitée
+- Qiskit limite la profondeur à 100 couches
+- un circuit court se dessine plus facilement
+> C'est la décohérence, et chaque porte ajoute son erreur. Les portes à deux qubits sont de loin les plus bruitées.
 
 ? Trois `h` sur trois qubits différents : que valent `depth()` et `size()` ?
 + profondeur 1, taille 3
@@ -249,12 +249,12 @@ ref: Guide de migration Qiskit 2.0
 - `qc.when(c[0], 1)`
 > Un `if` Python s'évalue à la construction du circuit, pas à l'exécution.
 
-? Comment écrire l'autre branche ?
-+ `with qc.if_test(cond) as else_:` puis `with else_:`
+? Circuit dynamique : après un bloc `qc.if_test(…)`, comment écrire l'autre branche ?
++ `with else_:`
 - `else:`
 - `qc.else_test()`
-- deux circuits séparés
-> `else_` est un gestionnaire de contexte rendu par `if_test`.
+- `with qc.if_test(not cond):`
+> On ouvre le test avec `with qc.if_test(cond) as else_:` : `else_` est un gestionnaire de contexte rendu par `if_test`.
 
 ? Quel protocole célèbre a besoin de portes conditionnées par une mesure ?
 + la téléportation quantique
@@ -477,10 +477,10 @@ ref: Qiskit, « Transpiler stages »
 > Quand deux qubits à relier ne sont pas voisins sur la puce.
 
 ? `pm.run(qc)` : que devient `qc` ?
-+ il ne change pas, un nouveau circuit est rendu
-- il est modifié sur place
-- il est supprimé
-- il est mesuré
++ rien : un nouveau circuit est rendu
+- il est modifié sur place, puis rendu
+- il est supprimé une fois transpilé
+- il est mesuré, puis remis à zéro
 > `isa = pm.run(qc)` ; l'oublier est une erreur fréquente.
 
 ? Un circuit de 3 qubits transpilé pour une machine de 133 qubits en a combien ?
@@ -499,7 +499,7 @@ ref: IBM Quantum, « Execution modes »
 - aucun
 > Boucle variationnelle = session.
 
-? Tu as 200 circuits indépendants. Quel mode ?
+? Tu as 200 circuits indépendants. Quel mode d'exécution ?
 + batch
 - session
 - 200 jobs séparés
@@ -514,18 +514,18 @@ ref: IBM Quantum, « Execution modes »
 > D'où l'intérêt de noter `job.job_id()`.
 
 ? Quel appel choisit la machine réelle la moins occupée ?
-+ `service.least_busy(operational=True, simulator=False)`
-- `service.backend("best")`
-- `Backend.auto()`
-- `transpile(qc, "auto")`
-> Il rend un objet backend, à donner au pass manager.
++ `service.least_busy(simulator=False)`
+- `service.backend("least_busy", simulator=False)`
+- `Backend.auto(service, simulator=False)`
+- `transpile(qc, backend="least_busy")`
+> On ajoute souvent `operational=True`. Il rend un objet backend, à donner au pass manager.
 
 # sampler | Sampler V2
 une: `Sampler` rend des chaînes de bits mesurées ; on lui donne une *liste* de PUB `(circuit, paramètres, shots)`.
 casse: Sans mesure dans le circuit, le Sampler n'a rien à rendre ; sans crochets autour du circuit, `run` échoue.
 ref: Qiskit, « Primitive inputs and outputs »
 
-? Quel appel est correct ?
+? Quel appel au Sampler V2 est correct ?
 + `sampler.run([qc], shots=1000)`
 - `sampler.run(qc, shots=1000)`
 - `sampler.execute([qc])`
@@ -568,7 +568,7 @@ ref: Qiskit, « Primitive inputs and outputs »
 4) précision
 > Circuit et observables sont obligatoires.
 
-? Où sont les valeurs moyennes dans le résultat ?
+? Où sont les valeurs moyennes dans le résultat d'un Estimator V2 ?
 + `result[0].data.evs`
 - `result[0].data.meas`
 - `result[0].values`
@@ -649,18 +649,18 @@ ref: Qiskit, « OpenQASM 3 »
 5) c = measure q;
 > En-tête, bibliothèque, déclarations, portes, mesure.
 
-? Traduis de la version 2 à la version 3.
+? OpenQASM : traduis de la version 2 à la version 3.
 & `qreg q[2];` => `qubit[2] q;`
 & `creg c[2];` => `bit[2] c;`
 & `measure q -> c;` => `c = measure q;`
 & `include "qelib1.inc";` => `include "stdgates.inc";`
-> La version 3 tolère encore les trois premières formes, mais Qiskit écrit toujours les nouvelles.
+> La version 3 tolère encore `qreg`, `creg` et `measure q -> c`, mais Qiskit écrit toujours les nouvelles formes.
 
 ? Quelle différence entre `qasm3.dump` et `qasm3.dumps` ?
 + `dump` écrit dans un fichier, `dumps` rend une chaîne
-- `dumps` écrit dans plusieurs fichiers
-- `dump` est pour la version 2
-- aucune
+- `dump` rend une chaîne, `dumps` écrit dans un fichier
+- `dump` écrit de l'OpenQASM 2, `dumps` de l'OpenQASM 3
+- aucune : `dumps` est seulement l'ancien nom de `dump`
 > La même convention que le module `json` de Python.
 
 ? Tu as un programme OpenQASM 3 dans une chaîne `texte`. Quel appel en fait un circuit ?
@@ -685,11 +685,11 @@ ref: Culture du module
 > De $N$ à $\sqrt N$ appels à l'oracle.
 
 ? Sur quoi repose l'algorithme de Shor ?
-+ trouver la période d'une fonction avec la transformée de Fourier quantique
++ trouver la période d'une fonction
 - tester tous les diviseurs à la fois
-- une recherche de Grover
-- un réseau de neurones
-> La période de $a^x \bmod N$ donne un facteur avec bonne probabilité.
+- chercher un facteur avec Grover
+- factoriser avec un réseau de neurones
+> Avec la transformée de Fourier quantique : la période de $a^x \bmod N$ donne un facteur avec bonne probabilité.
 
 ! F Un ordinateur quantique essaie toutes les solutions en parallèle et lit la bonne.
 > Une mesure ne rend qu'un résultat au hasard : l'algorithme doit d'abord faire interférer les mauvaises réponses.

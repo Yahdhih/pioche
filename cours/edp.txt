@@ -9,10 +9,10 @@ ref: EDP, chap. 1
 
 ? Dans le cours, un métrique est dit « fiable » quand :
 - il donne la même valeur à chaque exécution du test
-- il est facile à mesurer
-+ il indique A meilleur que B seulement si A est réellement plus performant que B
+- il est facile à mesurer sur toutes les machines
++ il classe A devant B seulement si A est meilleur
 - il varie proportionnellement à la performance
-> La première proposition décrit le déterminisme, la dernière la linéarité.
+> Donner la même valeur à chaque exécution, c'est le déterminisme ; varier proportionnellement à la performance, c'est la linéarité.
 
 ? Whetstone dure 1,08 s à 1,6 MIPS avec coprocesseur flottant, et 13,6 s à 2,7 MIPS sans. Que faut-il en conclure ?
 - La version sans coprocesseur est la plus performante, car son MIPS est plus élevé
@@ -22,17 +22,17 @@ ref: EDP, chap. 1
 > Sans coprocesseur, chaque opération flottante est émulée par beaucoup d'instructions entières simples : le MIPS monte, mais le travail utile avance moins vite.
 
 ? Le facteur d'extension (stretch factor) est :
-+ le rapport entre le temps de réponse sous une certaine charge et celui sous charge minimale
-- le rapport entre le débit nominal et le débit d'usage
-- l'inverse de l'efficacité
-- le nombre de processeurs divisé par l'accélération
++ le temps de réponse rapporté à celui à charge minimale
+- le débit nominal rapporté au débit d'usage du système
+- l'inverse de l'efficacité, mesurée à pleine charge
+- le nombre de processeurs rapporté à l'accélération
 > Il quantifie l'allongement du temps de réponse quand la charge augmente.
 
 ? Le débit d'usage d'un système est :
-- le débit maximal sous une charge idéale
-- le débit moyen mesuré sur une journée
-+ le débit maximal obtenu en gardant le temps de réponse sous une limite acceptable
-- le débit mesuré avec un seul utilisateur
+- le débit maximal sous une charge idéale, sans aucune limite
+- le débit moyen mesuré pendant une journée normale
++ le débit maximal avec un temps de réponse acceptable
+- le débit mesuré avec un seul utilisateur connecté
 > Le débit nominal est le maximum sous charge idéale ; le débit d'usage ajoute la contrainte sur le temps de réponse.
 
 ? Un code a 10 % de partie séquentielle. Quelle est son accélération maximale selon Amdahl, quel que soit le nombre de processeurs ?
@@ -43,18 +43,18 @@ ref: EDP, chap. 1
 > La borne vaut 1/s = 1/0,10 = 10.
 
 ? Une étude de weak scaling consiste à :
-- garder la taille du problème fixe et augmenter le nombre de processeurs
-+ augmenter ensemble la taille du problème et le nombre de processeurs, en visant un temps constant
-- réduire la taille du problème quand on ajoute des processeurs
-- mesurer le code sur un seul processeur avec plusieurs tailles
-> La première proposition décrit le strong scaling. Le weak scaling correspond à la vision de Gustafson.
+- garder le problème fixe et augmenter les processeurs
++ augmenter ensemble le problème et les processeurs
+- réduire le problème quand on ajoute des processeurs
+- mesurer un seul processeur avec plusieurs tailles
+> On vise un temps constant : c'est la vision de Gustafson. Garder le problème fixe, c'est le strong scaling.
 
 ? Pour un code, le facteur e de Karp-Flatt passe de 0,05 à 0,08 quand P passe de 2 à 8. Que montre cette hausse ?
-- La partie séquentielle du code a grandi
-- Le code est parfaitement parallélisé
-- Les mesures sont fausses
-+ Un surcoût de parallélisation qui grandit avec P : communications, synchronisations
-> La partie séquentielle réelle ne dépend pas de P. Si e augmente, c'est le coût de la parallélisation qui apparaît.
+- Une partie séquentielle qui grandit avec le programme
+- Un code parfaitement parallélisé, limité par Amdahl
+- Des mesures fausses : e doit rester constant
++ Un surcoût de parallélisation qui grandit avec P
+> Communications, synchronisations : la partie séquentielle réelle ne dépend pas de P. Si e augmente, c'est le coût de la parallélisation qui apparaît.
 
 ? On baisse la fréquence du processeur de 20 % et le temps d'exécution du code ne change presque pas. Le code est :
 - CPU-bound
@@ -85,9 +85,9 @@ ref: EDP, chap. 2
 % harmoniqueVitesse
 
 ? Quel est l'avantage propre à une charge synthétique ?
-- Une représentativité optimale
-+ Elle peut être rejouée à l'infini, avec des paramètres qu'on règle
-- Elle est très riche en détails
+- Elle représente parfaitement le système réel
++ On peut la rejouer et régler ses paramètres
+- Elle contient tous les détails d'une charge réelle
 - Elle ne contient aucune approximation
 > Représentativité et richesse de détail sont les avantages d'une charge réelle, qui est en revanche unique et volumineuse.
 
@@ -99,10 +99,10 @@ ref: EDP, chap. 2
 > La modélisation demande peu de détails. La simulation et la mesure utilisent des charges datées : traces ou charges exécutables.
 
 ? Un alignement temporel « fort » signifie que la charge :
-+ retrace avec exactitude tous les événements survenus dans le système
++ retrace tous les événements du système
 - donne seulement la tendance du comportement
-- garde les changements essentiels
-- est rejouée à vitesse accélérée
+- garde les changements essentiels, sans les détails
+- est rejouée plus vite que dans la réalité
 > Faible : la tendance. Intermédiaire : les changements essentiels. Fort : tous les événements.
 
 ? Pour qu'une charge soit représentative d'une application, elles doivent correspondre sur trois points. Lesquels ?
@@ -127,11 +127,11 @@ ref: EDP, chap. 2
 > La médiane est la valeur centrale de l'échantillon ordonné : une valeur extrême ne la déplace pas.
 
 ? L'écart type d'un paramètre de la charge est très élevé. Que recommande le cours ?
-+ Organiser les valeurs en classes, par exemple avec k-means, et analyser chaque classe
-- Supprimer la moitié des valeurs
-- Garder seulement la moyenne
++ Faire des classes et analyser chacune
+- Supprimer la moitié des valeurs, les plus grandes
+- Garder seulement la moyenne, plus simple à relire
 - Remplacer la charge par une charge constante
-> Une forte variabilité signale souvent un échantillon hétérogène : on identifie les classes et on les analyse séparément.
+> Par exemple avec k-means. Une forte variabilité signale souvent un échantillon hétérogène : on identifie les classes et on les analyse séparément.
 
 ? Dans le profil d'utilisation « ordinaire », les arrivées suivent :
 - une loi uniforme, avec des temps entre arrivées constants
@@ -141,10 +141,10 @@ ref: EDP, chap. 2
 > Le temps entre deux arrivées se génère par δt = −(1/λ) ln(u), avec u uniforme sur [0, 1].
 
 ? Pour générer des arrivées en rafales, la taille d'une rafale suit une loi géométrique de paramètre p. Que vaut p ?
-- La taille moyenne d'une rafale
+- La taille moyenne d'une rafale, en requêtes
 + L'inverse de la taille moyenne d'une rafale
-- Le taux d'arrivée λ
-- Le nombre de sources
+- Le taux d'arrivée λ, multiplié par la taille
+- Le nombre de sources qui envoient en même temps
 > Pour des rafales de 5 requêtes en moyenne, p = 0,2.
 
 ? Une charge provient de k sources. Quelle loi sert à générer les temps entre arrivées ?
@@ -155,11 +155,11 @@ ref: EDP, chap. 2
 > Avec k = 1, on retrouve le cas d'une source unique : Erlang(1, λ) correspond au cas poissonnien.
 
 ? D'après le cours, d'où peuvent provenir les charges réelles ?
-- D'un générateur aléatoire uniquement
-- D'une formule de files d'attente
-+ De la collecte pendant l'exécution d'une application utilisateur ou d'un benchmark
-- D'un tirage Monte Carlo
-> Exemples de benchmarks : SPEC, Linpack, Livermore, NAS pour le calcul ; Bonnie, IOzone pour les entrées/sorties.
+- D'un générateur aléatoire, et de lui seulement
+- D'une formule de la théorie des files d'attente
++ D'une application ou d'un benchmark en marche
+- D'un tirage Monte Carlo sur les lois d'arrivée
+> On les collecte pendant l'exécution. Exemples de benchmarks : SPEC, Linpack, Livermore, NAS pour le calcul ; Bonnie, IOzone pour les entrées/sorties.
 
 # files | Files d'attente
 une: Clients dans le système = débit × temps passé ($N = \lambda R$), et une file n'est stable que si $\rho < 1$.
@@ -174,10 +174,10 @@ ref: EDP, chap. 3
 
 ? Dans la notation M/M/1, que signifie le premier M ?
 - Le service est de durée constante
-+ Les arrivées sont poissonniennes : temps entre arrivées exponentiels
-- Il y a plusieurs serveurs
++ Les arrivées sont poissonniennes
+- Il y a plusieurs serveurs en parallèle
 - La file a une capacité maximale M
-> A/S/C : loi des arrivées, loi du service, nombre de serveurs. M désigne la loi exponentielle, D une durée constante, G une loi générale.
+> Les temps entre arrivées sont donc exponentiels. A/S/C : loi des arrivées, loi du service, nombre de serveurs. M désigne la loi exponentielle, D une durée constante, G une loi générale.
 
 ? Un réseau de files d'attente fermé est un réseau où :
 - les clients arrivent d'une source externe et finissent par partir
@@ -187,24 +187,24 @@ ref: EDP, chap. 3
 > La sortie est reliée à l'entrée. Ces modèles représentent mieux les capacités limitées, mais leur résolution est plus complexe.
 
 ? L'intensité du trafic vaut ρ = 1,2. Que se passe-t-il ?
-+ Le nombre de clients en attente augmente sans limite : le système n'est pas stable
++ La file s'allonge sans limite
 - Le serveur est inactif 20 % du temps
-- Le temps de réponse est égal au temps de service
-- Rien de particulier
-> ρ > 1 signifie que les clients arrivent plus vite qu'ils ne sont servis. La théorie ne s'applique que si ρ < 1.
+- Le temps de réponse égale le temps de service
+- Rien : 20 % des clients attendent un peu
+> Le système n'est pas stable : les clients arrivent plus vite qu'ils ne sont servis. La théorie ne s'applique que si ρ < 1.
 
 ? Quelle est la seule condition d'application de la loi de Little ?
 - Des arrivées poissonniennes
-- Un seul serveur
+- Un seul serveur dans la file
 - Une discipline FIFO
-+ La stabilité du système, donc le régime permanent
-> Elle ne fait aucune hypothèse sur les lois de probabilité ni sur l'intérieur de la « boîte noire ».
++ La stabilité du système
+> Donc le régime permanent. Elle ne fait aucune hypothèse sur les lois de probabilité ni sur l'intérieur de la « boîte noire ».
 
 ? Pour une file stable, que représente la quantité 1 − ρ ?
-- La probabilité d'attendre
+- La probabilité d'attendre avant d'être servi
 + La probabilité que le serveur soit inactif
-- Le nombre moyen de clients
-- Le débit de sortie
+- Le nombre moyen de clients dans la file
+- Le débit de sortie, en clients par seconde
 > ρ est la probabilité que le serveur soit occupé, donc aussi son taux d'utilisation.
 
 ? Quelle est la condition de stabilité d'une file M/M/C ?
@@ -215,13 +215,13 @@ ref: EDP, chap. 3
 > Les C serveurs traitent ensemble jusqu'à C·μ clients par unité de temps.
 
 ? Qu'apporte l'analyse stochastique par rapport à l'analyse opérationnelle ?
-+ Elle utilise les lois de probabilité des arrivées et du service pour donner des résultats plus détaillés
-- Elle évite tout calcul
-- Elle ne demande aucune hypothèse
-- Elle remplace la mesure dans tous les cas
++ Des résultats plus détaillés, grâce aux lois de probabilité
+- Des résultats sans aucun calcul, lus directement dans une table
+- Des résultats valables sans aucune hypothèse sur le système
+- Des résultats qui remplacent la mesure dans tous les cas
 > L'analyse opérationnelle traite le système comme une boîte noire, indépendamment des distributions.
 
-? En régime permanent :
+? Un système de files d'attente est en régime permanent quand :
 - le système vient de démarrer
 + les grandeurs du système ne dépendent plus du temps
 - la file est toujours vide
@@ -248,18 +248,18 @@ casse: Un simulateur vérifié n'est pas validé : le code peut être juste et l
 ref: EDP, chap. 4
 
 ? Qu'est-ce qui caractérise l'émulation ?
-- Une simulation indépendante du temps
-+ L'imitation du comportement physique d'un système par un logiciel tournant sur un autre, avec des résultats précis mais une forte surcharge
-- Un calcul par formules de files d'attente
-- Une mesure sur le système réel
-> C'est le niveau d'abstraction le plus bas : une machine virtuelle en est un exemple.
+- Un modèle statique, répété avec des entrées aléatoires
++ Un logiciel imite une machine, avec une forte surcharge
+- Un calcul par des formules de files d'attente, très rapide
+- Une mesure faite directement sur le système réel étudié
+> Ses résultats sont précis, mais c'est lent. C'est le niveau d'abstraction le plus bas : une machine virtuelle en est un exemple.
 
 ? La méthode Monte Carlo est une simulation :
-- à événements discrets
-- distribuée par nature
-+ statique : indépendante du temps, répétée un très grand nombre de fois avec des entrées aléatoires
-- qui ne demande aucun tirage aléatoire
-> On évalue un modèle déterministe sur un très grand nombre de jeux d'entrées aléatoires, puis on analyse les résultats.
+- à événements discrets, avec une horloge
+- distribuée par nature, sur plusieurs machines
++ statique, avec beaucoup de tirages au hasard
+- déterministe, sans aucun tirage au hasard
+> Indépendante du temps : on évalue un modèle sur un très grand nombre de jeux d'entrées aléatoires, puis on analyse les résultats.
 
 ? Quel module est le cœur d'un simulateur à événements discrets ?
 + L'ordonnanceur d'événements
@@ -276,11 +276,11 @@ ref: EDP, chap. 4
 > Elle avance donc de manière non uniforme. C'est l'approche la plus utilisée.
 
 ? Quel est l'inconvénient d'un générateur d'événements orienté trace ?
-- Il n'est pas représentatif
-+ Une très grande taille, un point unique de validation et un biais introduit par la collecte
-- Il ne peut pas être rejoué
-- Il impose des lois de probabilité
-> Son avantage est la représentativité. L'autre classe génère les événements selon des lois de probabilité.
+- Un manque de représentativité de la charge réelle
++ Une très grande taille et un biais de collecte
+- L'impossibilité de rejouer deux fois la même charge
+- L'obligation de choisir des lois de probabilité
+> Et un point unique de validation. Son avantage est la représentativité. L'autre classe génère les événements selon des lois de probabilité.
 
 ? Laquelle de ces questions ne relève pas de la validation d'un simulateur ?
 - Le modèle capture-t-il les fonctionnalités essentielles du système ?
@@ -290,11 +290,11 @@ ref: EDP, chap. 4
 > La validation porte sur la fidélité du modèle, la représentativité des entrées et la vraisemblance des résultats.
 
 ? Quel avantage la simulation a-t-elle sur la mesure ?
-+ Elle permet d'étudier un système qui n'existe pas encore, avec des tests contrôlés et reproductibles
-- Elle est toujours plus précise
-- Elle ne demande aucun développement
++ Elle étudie un système qui n'existe pas encore
+- Elle est toujours plus précise qu'une mesure réelle
+- Elle ne demande aucun développement de logiciel
 - Elle n'a pas besoin de charge en entrée
-> La mesure est plus fidèle au système réel, mais ses résultats sont limités à la plateforme et difficiles à reproduire.
+> Avec des tests contrôlés et reproductibles. La mesure est plus fidèle au système réel, mais limitée à une plateforme et difficile à reproduire.
 
 ? Lequel de ces éléments ne fait pas partie des cinq modules d'un simulateur à événements discrets ?
 - Une horloge globale
@@ -304,17 +304,17 @@ ref: EDP, chap. 4
 > Les cinq modules : ordonnanceur, horloge globale, procédures de traitement, génération d'événements, enregistrement des données.
 
 ? Dans un test du χ², on trouve une distance D supérieure à la valeur de la table χ²[1−α ; k−1]. Que conclut-on ?
-- H0 est acceptée
-+ H0 est rejetée au seuil de risque α : l'échantillon ne suit pas la loi supposée
-- Le test est invalide
+- H0 est acceptée au seuil de risque α
++ H0 est rejetée au seuil de risque α
+- Le test est invalide : il faut recommencer
 - Il faut diminuer le nombre de cellules
-> L'écart observé dépasse ce que les fluctuations d'échantillonnage expliquent.
+> L'échantillon ne suit pas la loi supposée : l'écart dépasse ce que les fluctuations d'échantillonnage expliquent.
 
 ? Que compare le test de Kolmogorov-Smirnov ?
-- Les moyennes de deux échantillons
-- Les variances de deux échantillons
+- Les moyennes de deux échantillons tirés au hasard
+- Les variances de l'échantillon et de la loi supposée
 + Les fonctions de répartition observée et théorique
-- Les tailles de deux échantillons
+- Les effectifs observés et attendus dans chaque cellule
 > K⁺ et K⁻ mesurent l'écart maximal de la fonction de répartition observée au-dessus et en dessous de la théorique.
 
 ? Pourquoi la méthode Monte Carlo se prête-t-elle bien au calcul parallèle ?
@@ -339,38 +339,38 @@ ref: EDP, chap. 5
 > En allongeant la période, on réduit la surcharge, au prix d'une observation moins fine.
 
 ? Qu'ajoute la stratégie « trace » par rapport à la stratégie event-driven ?
-+ L'enregistrement de l'état du système à chaque événement, donc une surcharge en temps et en espace
-- Rien, ce sont deux noms pour la même chose
-- Une analyse en ligne
-- Une réduction de la taille des données
-> Event-driven enregistre l'information à chaque événement ; la trace y ajoute l'état du système.
++ L'état du système à chaque événement
+- Rien : ce sont deux noms de la même stratégie
+- Une analyse en ligne, pendant l'exécution
+- Une compression, pour réduire la taille des données
+> D'où une surcharge en temps et en espace. Event-driven enregistre l'information à chaque événement ; la trace y ajoute l'état du système.
 
 ? L'« espionnage implicite » consiste à :
-- insérer des sondes dans le code
-- modifier le noyau du système
-- deviner les résultats sans mesurer
-+ observer le système sans interférer avec son fonctionnement, puis filtrer l'information utile
+- insérer des sondes dans le code du programme
+- modifier le noyau du système pour tout noter
+- deviner les résultats à partir d'un modèle
++ observer sans interférer, puis filtrer
 > L'autre mécanisme est l'instrumentation explicite : traceurs, sondes, compteurs matériels.
 
 ? La justesse (accuracy) d'une mesure indique :
-- le plus petit changement détectable
-+ à quel point la valeur mesurée est proche de la valeur standard
-- la dispersion des mesures répétées
-- le nombre de mesures effectuées
+- le plus petit changement que l'instrument peut détecter
++ à quel point la mesure est proche de la valeur standard
+- la dispersion des mesures répétées dans les mêmes conditions
+- le nombre de mesures nécessaires pour conclure
 > Elle est difficile à quantifier, contrairement à la précision et à la résolution.
 
 ? La précision d'une mesure concerne :
-+ la dispersion de mesures répétées avec les mêmes outils et dans les mêmes conditions
-- l'écart à la valeur vraie
-- la taille de la trace
-- la portabilité de l'outil
-> Elle se quantifie par des mesures répétées et un intervalle de confiance.
++ la dispersion de mesures répétées à l'identique
+- l'écart entre la mesure et la valeur vraie
+- la taille de la trace écrite par l'outil
+- la portabilité de l'outil d'une machine à l'autre
+> Mêmes outils, mêmes conditions. Elle se quantifie par des mesures répétées et un intervalle de confiance.
 
 ? La résolution d'un instrument de mesure est :
-- sa vitesse d'échantillonnage maximale
-- son prix
-+ le plus petit changement qu'il peut détecter et afficher
-- sa surcharge
+- sa vitesse d'échantillonnage la plus élevée possible
+- son écart à la valeur standard
++ le plus petit changement qu'il peut afficher
+- sa surcharge pendant la mesure
 > Un chronomètre à la milliseconde ne distingue pas deux durées qui diffèrent de 100 µs.
 
 ? Tu disposes de 8 mesures. Quelle loi utilises-tu pour l'intervalle de confiance de la moyenne ?
@@ -381,11 +381,11 @@ ref: EDP, chap. 5
 > En dessous de 30 mesures, on utilise t à n − 1 degrés de liberté. À partir de 30, la loi normale convient.
 
 ? Le métrique qui t'intéresse ne peut pas être mesuré directement. Que fais-tu ?
-- Tu abandonnes l'étude
-- Tu l'inventes
-- Tu changes de système
-+ Tu mesures un autre métrique accessible et tu en déduis celui qui t'intéresse : c'est la mesure indirecte
-> C'est une des stratégies de collecte du cours.
+- Tu abandonnes l'étude : pas de mesure, pas de résultat
+- Tu prends la valeur annoncée par le constructeur
+- Tu changes de système pour un autre plus facile à mesurer
++ Tu mesures autre chose et tu en déduis sa valeur
+> C'est la mesure indirecte, une des stratégies de collecte du cours.
 
 ? Combien d'expériences compte un plan factoriel complet avec 4 facteurs à 3 niveaux chacun ?
 - 12
@@ -395,22 +395,22 @@ ref: EDP, chap. 5
 > 3⁴ = 81 combinaisons. C'est souvent impraticable, d'où les plans fractionnaires.
 
 ? Quelle est la limite d'un plan simple, où l'on fait varier un seul facteur à partir d'une configuration initiale ?
-+ Il ne permet pas d'analyser les interactions entre facteurs
-- Il demande trop d'expériences
-- Il est impossible à réaliser
-- Il ne donne aucun résultat
++ Il ne voit pas les interactions entre facteurs
+- Il demande plus d'expériences qu'un plan complet
+- Il est impossible à réaliser en pratique
+- Il ne donne aucun résultat sur le facteur étudié
 > Il est économique mais ne réalise qu'une optimisation locale.
 
 ? Dans une ANOVA, que représente SSE ?
 - La variation due aux alternatives comparées
-+ La variation due aux erreurs de mesure, à l'intérieur de chaque alternative
-- La moyenne générale
-- Le nombre de degrés de liberté
-> SSA mesure la variation entre les alternatives, SSE la variation à l'intérieur de chacune.
++ La variation due aux erreurs de mesure
+- La moyenne générale de toutes les mesures
+- Le nombre de degrés de liberté de l'erreur
+> À l'intérieur de chaque alternative. SSA mesure la variation entre les alternatives.
 
 ? Laquelle de ces sources d'erreur est non déterministe ?
 - La taille du programme
 - Le nom du fichier source
-+ Les défauts de cache et les interruptions
++ Les défauts de cache
 - Le nombre de lignes de code
-> S'y ajoutent le temps partagé entre utilisateurs, la synchronisation des horloges et les défauts de pages.
+> Comme les interruptions, le temps partagé entre utilisateurs, la synchronisation des horloges et les défauts de pages.

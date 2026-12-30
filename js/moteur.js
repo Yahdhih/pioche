@@ -3,7 +3,7 @@
 import { fabriquer } from './gen/index.js';
 
 export const PALIERS = [1, 3, 7, 21, 45];          // rappels, en jours
-export const VERT = 0.8, MIN_REPONSES = 4, FRONT = 3;
+export const VERT = 0.8, MIN_REPONSES = 4, FRONT = 3, FRONT_MAX = 8, SURPRISE = 0.08;
 export const PRIORITES = { compil: 3, mpna: 3, ppcs: 3, aoc: 3, quant: 3, ism: 3, cuda: 2, par: 2, csc: 2, edp: 1, dda: 1, immc: 1 };
 export const ORDRE = ['compil', 'mpna', 'ppcs', 'aoc', 'quant', 'ism', 'cuda', 'par', 'csc', 'edp', 'dda', 'immc'];
 
@@ -59,9 +59,9 @@ export function choisirQuestion(e, n, r, { rapide = false, prediction = false } 
   const pool = [...n.questions.map(q => ({ id: q.id, q, type: q.type })), ...n.gens.map(g => ({ id: 'gen:' + g, g, type: 'choix' }))];
   let t = pool.filter(x => prediction ? ['choix', 'vf'].includes(x.type) : rapide ? RAPIDES.includes(x.type) : c >= 0.3 || x.type !== 'recite');
   if (!t.length) t = pool;
-  const frais = t.filter(x => { const h = e.q[x.id]; return !h || e.no - h[2] > (x.g ? 3 : 9); });
+  const frais = t.filter(x => { const h = e.q[x.id]; return !h || e.no - h[2] > (x.g ? 6 : 20); });
   if (frais.length) t = frais;
-  const x = poids(r, t, x => { const h = e.q[x.id]; if (!h) return x.g ? 2.5 : 5; if (e.err[x.id]) return 4; return x.g ? 1.6 : 0.4 + Math.min(1.6, (e.no - h[2]) / 60); });
+  const x = poids(r, t, x => { const h = e.q[x.id]; if (!h) return x.g ? 2.5 : 5; if (e.err[x.id]) return e.no - h[2] > 30 ? 4 : 0.5; return x.g ? 1.6 : 0.4 + Math.min(1.6, (e.no - h[2]) / 60); });
   return x.g ? fabriquer(x.g, Math.floor(r() * 2 ** 31), dur) : x.q;
 }
 
@@ -73,18 +73,25 @@ export function tirer(e, C, r, maintenant) {
   const libre = id => id !== d1 && !(d1 && d2 && coursDe(d1) === coursDe(d2) && coursDe(id) === coursDe(d1));
   const filtre = t => { const a = t.filter(libre); if (a.length) return a; const b = t.filter(id => id !== d1); return b; };
 
-  // 1. une question ratée il y a peu revient d'abord
-  const i = e.file.findIndex(f => f.a <= e.no && f.n !== d1 && C.notions.has(f.n));
+  // 1. une question ratée il y a peu revient d'abord, mais jamais deux coup sur coup
+  const i = e.no - (e.rt ?? -9) < 3 ? -1 : e.file.findIndex(f => f.a <= e.no && f.n !== d1 && C.notions.has(f.n));
   if (i >= 0) {
-    const f = e.file.splice(i, 1)[0], h = C.questions.get(f.q), n = C.notions.get(f.n);
+    e.rt = e.no; const f = e.file.splice(i, 1)[0], h = C.questions.get(f.q), n = C.notions.get(f.n);
     const q = f.q.startsWith('gen:') ? fabriquer(f.q.slice(4), Math.floor(r() * 2 ** 31), false) : h?.q;
-    if (q) return { nature: 'retour', notion: n, q };
+    if (q) return { nature: 'retour', notion: n, q, retours: f.k ?? 1 };
   }
-  // 2. sinon, un mélange : front, rappels, vieux souvenirs
+  // 2. une inconnue peut surgir à tout moment, tant qu'il n'y a pas trop de notions en cours ; surtout au début, quand il n'y a rien d'autre
+  const surgir = () => {
+    if (e.front.length >= FRONT_MAX) return null;
+    for (let k = 0; k < 4; k++) { const id = choisirNouvelle(e, C, r); if (!id) return null; if (!libre(id)) continue; ouvrir(e, id, j); return { nature: 'front', notion: C.notions.get(id), q: choisirQuestion(e, C.notions.get(id), r, { prediction: true }), prediction: true }; }
+    return null;
+  };
+  if (r.oui(SURPRISE)) { const s = surgir(); if (s) return s; }
+  // 3. sinon, un mélange : front, rappels, vieux souvenirs
   const du = filtre(dues(e, j)), front = filtre(e.front), vieux = filtre(Object.keys(e.n).filter(id => !e.front.includes(id)));
   const x = r(); let nature = x < 0.45 ? 'front' : x < 0.8 ? 'rappel' : 'sauvage';
   if (nature === 'rappel' && !du.length) nature = r.oui(0.75) ? 'front' : 'sauvage';
-  if (nature === 'sauvage' && !vieux.length) nature = 'front';
+  if (nature === 'sauvage' && !vieux.length) { const s = surgir(); if (s) return s; nature = 'front'; }
   if (nature === 'front' && !front.length) nature = du.length ? 'rappel' : vieux.length ? 'sauvage' : 'front';
   let id;
   if (nature === 'front') id = poids(r, front.length ? front : e.front, k => e.n[k].neuf ? 1.4 : (1.1 - e.n[k].c) ** 2);
@@ -135,7 +142,8 @@ export function repondre(e, C, carte, { part, pari, ms, plafond = 90 }, r, maint
 
   // erreurs : reviennent dans 6 à 10 cartes, puis restent sur la liste jusqu'à 3 réussites sur 3 jours
   if (!juste) {
-    e.file = e.file.filter(f => f.q !== q.id); e.file.push({ n: id, q: q.id, a: e.no + r.ent(6, 10) });
+    const k = (carte.retours ?? 0) + 1;            // deux retours au plus : après, elle attend un autre jour
+    e.file = e.file.filter(f => f.q !== q.id); if (k <= 2) e.file.push({ n: id, q: q.id, a: e.no + r.ent(6, 10), k });
     e.err[q.id] = { n: id, p: pari, j, s: [] };
   } else if (e.err[q.id] && pari >= 2) {
     const s = e.err[q.id].s; if (!s.includes(j)) s.push(j); if (s.length >= 3) { delete e.err[q.id]; res.erreurEffacee = true; }
@@ -153,7 +161,7 @@ export function repondre(e, C, carte, { part, pari, ms, plafond = 90 }, r, maint
   }
   if (!n.a && n.s.length >= 3 && n.c >= VERT) { n.a = j; jour.acq.push(id); res.acquise = true; }
   if (n.a && n.c < 0.35) { n.a = null; n.s = []; res.perdue = true; }
-  if (!e.front.includes(id) && n.c < 0.45 && n.k >= 2 && e.front.length <= FRONT) { e.front.push(id); n.du = null; res.rouverte = true; }
+  if (!e.front.includes(id) && n.c < 0.45 && n.k >= 2 && e.front.length < FRONT_MAX) { e.front.push(id); n.du = null; res.rouverte = true; }
   res.apres = n.c; marquerSerie(e, j, res);
   return res;
 }

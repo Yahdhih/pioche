@@ -23,11 +23,11 @@ ref: Compil 1.1, p. 8-12
 > ARM est une architecture « load/store » : on charge, on calcule, on range (p. 8).
 
 ? Quel est l'avantage principal d'une machine virtuelle avec bytecode ?
-+ un seul format compilé, exécutable partout où la machine virtuelle existe
-- le bytecode est plus rapide que le code machine
-- elle supprime l'analyse syntaxique
-- elle évite toute vérification de types
-> C'est le compromis entre interprétation (portable) et compilation (rapide) (p. 10).
++ un seul fichier compilé pour toutes les machines
+- un programme plus rapide que le code machine natif
+- un compilateur sans analyse lexicale ni syntaxique
+- un langage qui n'a plus besoin de vérifier les types
+> Il s'exécute partout où la machine virtuelle existe : un compromis entre interprétation (portable) et compilation (rapide) (p. 10).
 
 ! V Un compilateur a le droit de supprimer une boucle entière si son résultat n'est jamais utilisé.
 > L'effet observable ne change pas. C'est le piège classique quand on mesure un noyau « trop beau pour être vrai ».
@@ -83,21 +83,21 @@ ref: Compil 1.3, p. 3-11
 
 % frontback
 
-? Quel étage est facultatif ?
+? Quel étage d'un compilateur est facultatif ?
 + l'optimisation (middle-end)
 - l'analyse syntaxique
 - la vérification des types
 - la génération de code
 > Le programme reste correct sans `opt` ; il est seulement plus lent (p. 10).
 
-? Quel étage signale `x + "bonjour"` avec `x` entier ?
+? Quel étage du compilateur signale `x + "bonjour"` avec `x` entier ?
 + la vérification des types
 - l'analyse lexicale
 - l'analyse syntaxique
 - l'optimiseur
 > Les jetons et la grammaire sont corrects : seul le typage voit le problème.
 
-? Quel étage signale une parenthèse fermante oubliée ?
+? Quel étage du compilateur signale une parenthèse fermante oubliée ?
 + l'analyse syntaxique
 - l'analyse lexicale
 - la liaison des noms
@@ -130,11 +130,11 @@ ref: Compil 2.1, p. 2-6
 > Ils sont jetés dès le lexer : ils n'ont pas d'effet sur le sens (p. 3).
 
 ? Où passent les parenthèses de `(1 + 2) * 3` dans l'AST ?
-+ nulle part : elles sont exprimées par la forme de l'arbre
-- dans un nœud `Paren`
-- dans l'attribut du nœud `*`
-- elles sont gardées pour l'affichage
-> Un AST est *abstrait* justement parce qu'il laisse tomber ces détails.
++ nulle part : la forme de l'arbre suffit
+- dans un nœud `Paren` placé au-dessus de l'addition
+- dans un attribut du nœud `*`, pour la priorité
+- dans une liste à part, relue par l'afficheur
+> Un AST est *abstrait* justement parce qu'il laisse tomber ces détails : le nœud `+` est simplement sous le nœud `*`.
 
 ? Dans le compilateur du cours, `Expression` et `Decl` héritent toutes deux de…
 + `Node`
@@ -151,11 +151,11 @@ casse: Ajouter un nouveau traitement est facile ; ajouter un nouveau type de nœ
 ref: Compil 2.2, p. 5-14
 
 ? Pourquoi faut-il `accept` ET `visit` en C++ ?
-+ une méthode virtuelle ne choisit que selon l'objet receveur ; il faut deux appels pour choisir selon deux types
-- parce que C++ interdit les méthodes virtuelles dans les arbres
-- pour éviter la récursion
-- pour gagner du temps à l'exécution
-> C'est le *double dispatch* : le premier appel fixe le type du nœud, le second celui du visiteur (p. 13).
++ un appel virtuel ne choisit que selon un seul objet
+- C++ interdit d'appeler une méthode virtuelle dans un arbre
+- cela évite que le parcours de l'arbre soit récursif
+- deux petits appels coûtent moins cher qu'un gros
+> C'est le *double dispatch* : le premier appel fixe le type du nœud, le second celui du visiteur. Il en faut donc deux (p. 13).
 
 ? Que fait `accept` dans un nœud `BinaryOperator` ?
 + il appelle `visitor.visit(*this)`
@@ -167,14 +167,14 @@ ref: Compil 2.2, p. 5-14
 ! V Un visiteur peut garder un état entre deux nœuds, par exemple le niveau d'indentation.
 > C'est un objet : il a des champs. Pratique pour afficher l'arbre joliment.
 
-? Le compilateur doit gagner une passe qui compte les affectations. Que faut-il écrire ?
+? Un compilateur écrit avec le patron visiteur doit gagner une passe qui compte les affectations. Que faut-il écrire ?
 + une nouvelle classe visiteur, sans toucher aux nœuds
 - une méthode `compter` dans chaque classe de nœud
 - un nouveau lexer
 - une nouvelle règle Bison
 > C'est exactement ce que le visiteur rend facile.
 
-? Et si on ajoute au langage un nouveau nœud `Repeat` ?
+? Le code utilise le patron visiteur. On ajoute au langage un nouveau nœud `Repeat` : que faut-il changer ?
 + il faut ajouter une méthode `visit` dans tous les visiteurs
 - rien à faire dans les visiteurs
 - seul l'afficheur change
@@ -232,17 +232,17 @@ casse: Si un mot a deux arbres de dérivation, la grammaire est ambiguë : le pr
 ref: Compil, page « Grammars »
 
 ? Pourquoi $\{a^n b^n\}$ n'est-il pas un langage régulier ?
-+ un automate fini n'a pas assez de mémoire pour compter les $a$
-- parce qu'il est infini
-- parce qu'il contient deux lettres
-- parce qu'il n'a pas de grammaire
-> C'est la conclusion du lemme de pompage : un nombre fini d'états finit par confondre deux valeurs de $n$.
++ un automate fini ne peut pas compter les $a$
+- il contient une infinité de mots différents
+- ses mots mélangent deux lettres différentes
+- aucune grammaire ne peut le décrire
+> Un nombre fini d'états finit par confondre deux valeurs de $n$ : c'est ce que montre le lemme de pompage.
 
 ? Une grammaire est ambiguë quand…
-+ un même mot admet deux arbres de dérivation différents
-- deux mots ont le même arbre
-- elle a plus de dix règles
-- elle contient une règle récursive
++ un même mot admet deux arbres de dérivation
+- deux mots différents ont exactement le même arbre
+- elle contient au moins une règle récursive à gauche
+- un même non-terminal apparaît dans deux règles
 > $E \to E+E$ est l'exemple classique : `1+2+3` a deux arbres.
 
 ! F Toute grammaire récursive est ambiguë.
@@ -276,10 +276,10 @@ ref: Compil 2.4, p. 3-11
 %left PLUS MINUS;
 %left TIMES DIVIDE;
 ```
-+ `TIMES` et `DIVIDE` : déclarés plus tard, ils lient plus fort
-- `PLUS` et `MINUS` : déclarés en premier
-- ils sont tous à égalité
-- cela dépend de l'ordre des règles
++ `TIMES` et `DIVIDE`
+- `PLUS` et `MINUS`
+- tous à égalité
+- celui de la première règle
 > En Bison, plus la déclaration est basse, plus la priorité est haute (p. 10).
 
 ? `%left MINUS` : comment `9 - 4 - 2` est-il lu ?
@@ -290,11 +290,11 @@ ref: Compil 2.4, p. 3-11
 > Associativité à gauche : on réduit dès que possible.
 
 ? Que construit un analyseur Bison : l'arbre de haut en bas ou de bas en haut ?
-+ de bas en haut : les feuilles d'abord, la racine en dernier
++ de bas en haut
 - de haut en bas
-- les deux à la fois
-- ni l'un ni l'autre, il ne construit rien
-> Il réduit les jetons en morceaux de plus en plus gros : analyse *ascendante*.
+- dans les deux sens à la fois
+- dans aucun : il ne fait que vérifier
+> Les feuilles d'abord, la racine en dernier : il réduit les jetons en morceaux de plus en plus gros. L'analyse est *ascendante*.
 
 ? Trouve la ligne fautive dans cette règle.
 | binaryExpr
@@ -309,11 +309,11 @@ casse: Si une case du tableau contient deux actions, il y a conflit shift/reduce
 ref: Compil 2.5, p. 3-19
 
 ? Que signifient les lettres de « SLR(1) » ?
-+ Simple, lecture de gauche à droite, dérivation la plus à droite, 1 jeton d'avance
-- Shift, Left, Reduce, 1 pile
-- Simple, Left, Recursive, 1 passe
-- Stack, Lookahead, Reduce, 1 règle
-> *Simple Left-to-right Rightmost*, avec un jeton de prévision (p. 3).
++ *Simple Left-to-right Rightmost*, 1 jeton d'avance
+- *Shift, Left shift, Reduce*, avec 1 seule pile d'états
+- *Simple Left Recursive*, en 1 seul passage sur le texte
+- *Stack, Lookahead, Reduce*, avec 1 règle par jeton
+> Simple, lecture de gauche à droite, dérivation la plus à droite, et un jeton de prévision (p. 3).
 
 % slrTable
 
@@ -324,10 +324,10 @@ ref: Compil 2.5, p. 3-19
 % slrReduit
 
 ? À quoi servent les ensembles Follow en SLR ?
-+ à savoir sur quels jetons une réduction est permise
-- à calculer les décalages
-- à trier les règles
-- à trouver le symbole de départ
++ à savoir quand une réduction est permise
+- à savoir quels jetons on a le droit de décaler
+- à trier les règles selon leur priorité
+- à trouver le symbole de départ de la grammaire
 > On ne réduit $A \to \alpha$ que si le jeton suivant peut suivre $A$.
 
 ? De quoi est fait un automate à pile ?
@@ -368,17 +368,17 @@ end
 > Le masquage crée une nouvelle variable : son type est libre (CM 3.1).
 
 ? Quelle structure de données utilise le binder ?
-+ une pile de portées, chacune étant une table nom → déclaration
-- une file de jetons
-- un tableau trié de noms
-- un graphe d'interférences
-> On empile une portée en entrant, on la dépile en sortant (CM 3.2).
++ une pile de portées
+- une file de jetons à relire
+- un tableau de noms, trié une fois pour toutes
+- un graphe d'interférences entre les noms
+> Chaque portée est une table nom → déclaration. On l'empile en entrant, on la dépile en sortant (CM 3.2).
 
 ? Une fois la liaison faite, que contient un nœud `Identifier` ?
-+ un pointeur vers la déclaration de la variable
-- une copie de la valeur
-- le registre qui la contiendra
-- son adresse en mémoire
++ un lien vers sa déclaration
+- une copie de sa valeur du moment
+- le registre où elle sera rangée
+- son adresse exacte en mémoire
 > Après cette passe, les noms ne servent plus : on suit les liens.
 
 ? Deux fonctions mutuellement récursives `f` et `g` sont séparées par `var b := 0`. Que se passe-t-il ?
@@ -402,11 +402,11 @@ ref: Compil 3.3, p. 3-14
 % sauts
 
 ? Qu'est-ce qu'une variable « qui s'échappe » (*escaping*) ?
-+ une variable utilisée par une fonction imbriquée, donc à garder dans le cadre
-- une variable jamais utilisée
-- une variable globale
-- une variable allouée sur le tas
-> Elle ne peut pas vivre seulement dans un registre : une autre fonction doit pouvoir la trouver.
++ une variable lue par une fonction imbriquée
+- une variable déclarée mais jamais utilisée ensuite
+- une variable globale, visible dans tout le programme
+- une variable allouée sur le tas par `malloc`
+> On la garde dans le cadre : dans un registre, l'autre fonction ne pourrait pas la trouver.
 
 ? Une fonction appelle une fonction déclarée *dans son propre corps*. Quel lien statique passe-t-elle ?
 + son propre cadre
@@ -416,11 +416,11 @@ ref: Compil 3.3, p. 3-14
 > La fonction englobante de l'appelée, c'est elle-même.
 
 ? Une fonction s'appelle elle-même. Quel lien statique passe-t-elle ?
-+ le sien : on remonte d'un cran
-- son propre cadre
-- le cadre de `main`
-- un lien nul
-> L'appelée a la même fonction englobante qu'elle : son cadre à elle n'est pas le bon.
++ le même que le sien
+- l'adresse de son propre cadre
+- l'adresse du cadre de `main`
+- un pointeur nul : pas de fonction englobante
+> On remonte d'un cran : l'appelée a la même fonction englobante qu'elle. Son cadre à elle n'est pas le bon.
 
 ! F Portée et cadre sont deux mots pour la même chose.
 > La portée est une notion de compilation, le cadre une zone de pile à l'exécution : dix appels récursifs font dix cadres pour une seule portée.
@@ -437,14 +437,14 @@ ref: Compil 3.4, p. 2-12
 - `void`
 > `<` accepte deux opérandes du même type (entiers ou chaînes) et rend toujours un `int`.
 
-? Que doit vérifier un `if … then …` sans `else` ?
+? En Tiger, que doit vérifier un `if … then …` sans `else` ?
 + que la partie `then` est de type `void`
 - que la condition est une chaîne
 - que la partie `then` est un `int`
 - rien
 > Sans `else`, il n'y aurait pas de valeur quand la condition est fausse.
 
-? Quel est le type de `()` ?
+? Quel est le type de `()` en Tiger ?
 + `void`
 - `int`
 - `string`
@@ -469,18 +469,18 @@ ref: Compil 4.1, p. 2-10
 > De l'arbre proche du source jusqu'aux registres (p. 10).
 
 ? Combien de temporaires faut-il pour écrire `x = a*b + c*d` en code à trois adresses ?
-+ deux : un par produit
-- aucun
-- un
-- quatre
-> `t1 = a*b ; t2 = c*d ; x = t1 + t2`.
++ 2
+- 0
+- 1
+- 4
+> Un par produit : `t1 = a*b ; t2 = c*d ; x = t1 + t2`.
 
 ? Sur une machine à pile, combien d'instructions pour calculer `a + b` et le ranger dans `c` ?
-+ quatre : push a, push b, add, pop c
-- une seule
-- deux
-- trois
-> Pas d'opérandes nommés : tout passe par le sommet de pile.
++ 4
+- 1
+- 2
+- 3
+> push a, push b, add, pop c : pas d'opérandes nommés, tout passe par le sommet de pile.
 
 % troisAdresses
 
@@ -503,7 +503,7 @@ ref: Compil 4.2, p. 2-10
 - `ptr`
 > Une comparaison rend un seul bit, prêt pour `br`.
 
-? Trouve la ligne interdite.
+? Trouve la ligne interdite dans cet IR de LLVM.
 | %1 = load i32, ptr %x
 | %2 = add i32 %1, 1
 |> %1 = mul i32 %2, 2
@@ -511,18 +511,18 @@ ref: Compil 4.2, p. 2-10
 > Un registre virtuel n'est affecté qu'une fois : il faut un nouveau nom, `%3`.
 
 ? Que fait `alloca i32` ?
-+ il réserve un entier dans le cadre de pile et rend son adresse
-- il réserve un entier sur le tas
-- il crée une constante
-- il lit un entier
-> Le résultat est un `ptr`. Le bloc disparaît au retour de la fonction.
++ il réserve un entier dans le cadre de pile
+- il réserve un entier sur le tas, à libérer plus tard
+- il crée une constante entière dans le binaire
+- il lit un entier dans la mémoire de la fonction
+> Il rend son adresse, un `ptr`. Le bloc disparaît au retour de la fonction.
 
 ? Que fait la passe `mem2reg` ?
-+ elle remplace des `alloca`/`load`/`store` par des registres et des φ
-- elle déplace les registres en mémoire
-- elle alloue les registres physiques
-- elle supprime les fonctions inutilisées
-> Le front-end peut ainsi rester simple : il met tout en mémoire, `mem2reg` nettoie.
++ elle remplace des `alloca` par des registres
+- elle déplace des registres vers la mémoire de la pile
+- elle choisit les registres physiques du processeur
+- elle supprime les fonctions qui ne sont jamais appelées
+> Les `load` et `store` disparaissent, avec des φ là où il en faut. Le front-end peut rester simple : il met tout en mémoire.
 
 ! V Dans l'IR de LLVM, on peut utiliser autant de registres virtuels qu'on veut.
 > Le nombre limité de registres physiques n'est traité qu'au back-end.
@@ -535,11 +535,11 @@ casse: On ne saute jamais au milieu d'un bloc : toute cible de branchement comme
 ref: Compil 4.3 et 4.5
 
 ? Par quoi se termine toujours un bloc de base ?
-+ un branchement ou un `ret`
-- un `store`
-- une étiquette
-- une fonction φ
-> C'est le *terminateur* du bloc.
++ un saut ou un retour
+- une écriture en mémoire (`store`)
+- l'étiquette du bloc qui suit
+- une fonction φ par variable
+> `br`, `ret`… : c'est le *terminateur* du bloc.
 
 ? Combien de blocs *nouveaux* crée-t-on pour traduire un `if … then … else` ?
 = 3
@@ -574,10 +574,10 @@ casse: « Une seule affectation » est statique : dans une boucle, la même lign
 ref: Compil 4.4, p. 3-11
 
 ? Que signifie le S de SSA ?
-+ statique : une seule affectation dans le texte du programme
-- séquentiel
-- simple : un seul opérateur
-- synchrone
++ *static* : une affectation dans le texte
+- *sequential* : une instruction à la fois
+- *simple* : un seul opérateur par instruction
+- *synchronous* : une écriture par cycle d'horloge
 > *Static Single Assignment* : la ligne peut quand même s'exécuter plusieurs fois.
 
 ? À quoi sert `x3 = φ(x1, x2)` ?
@@ -590,11 +590,11 @@ ref: Compil 4.4, p. 3-11
 % ssaVersions
 
 ? Pourquoi SSA facilite-t-elle la propagation de constantes ?
-+ chaque utilisation a une seule définition possible : on la remplace directement
-- parce que toutes les variables deviennent constantes
-- parce qu'elle supprime les branchements
-- parce qu'elle réduit le nombre de variables
-> Au contraire, il y a plus de noms, mais le lien définition-utilisation est immédiat.
++ chaque utilisation a une seule définition
+- toutes les variables deviennent des constantes
+- les branchements ont disparu du programme
+- il y a beaucoup moins de noms de variables
+> On remplace directement par la valeur. Il y a au contraire plus de noms, mais le lien définition-utilisation est immédiat.
 
 ? Quelle optimisation supprime `y = x * 2` quand `y` n'est jamais lu ?
 + l'élimination de code mort
@@ -620,14 +620,14 @@ ref: Compil 5.4, p. 4-14
 
 % vivaciteBloc
 
-? Comment calcule-t-on $out(N)$ ?
+? Vivacité des variables : comment calcule-t-on $out(N)$ pour un nœud $N$ ?
 + c'est l'union des $in$ des successeurs de $N$
 - c'est l'intersection des $in$ des successeurs
 - c'est l'union des $out$ des prédécesseurs
 - c'est $in(N)$ moins $def(N)$
 > Il suffit qu'*un* chemin lise la variable pour qu'elle soit vivante.
 
-? Dans quel sens parcourt-on le programme ?
+? Dans quel sens l'analyse de vivacité parcourt-elle le programme ?
 + de la fin vers le début
 - du début vers la fin
 - au hasard
@@ -652,11 +652,11 @@ ref: Compil 5.4, p. 15-27
 % coloriage
 
 ? Pourquoi peut-on retirer sans risque un nœud de degré strictement inférieur à $K$ ?
-+ ses voisins utilisent au plus $K-1$ couleurs : il en restera toujours une
-- parce qu'il n'est jamais utilisé
-- parce que son registre est libre
-- parce qu'il est en mémoire
-> C'est l'étape *simplify* ; on lui redonnera une couleur au dépilage.
++ il lui restera toujours une couleur libre
+- sa variable n'est jamais utilisée par le programme
+- son registre est libre à cet endroit du programme
+- sa valeur est déjà rangée en mémoire, dans le cadre
+> Ses voisins utilisent au plus $K-1$ couleurs. C'est l'étape *simplify* ; il reçoit sa couleur au dépilage.
 
 ? Remets l'algorithme de coloriage dans l'ordre.
 1) construire le graphe d'interférences (build)
@@ -686,18 +686,18 @@ casse: GEP ne lit rien : oublier le `load` qui suit donne une adresse au lieu d'
 ref: Compil 5.1, p. 3-13
 
 ? Que fait `getelementptr` ?
-+ un calcul d'adresse, sans accès mémoire
-- une lecture en mémoire
-- une allocation
-- une copie de structure
-> C'est l'équivalent de `&p->champ` : pas de `load`.
++ il calcule une adresse, c'est tout
+- il lit un champ de la structure en mémoire
+- il réserve la place d'une nouvelle structure
+- il copie la structure vers un autre endroit
+> C'est l'équivalent de `&p->champ` : aucun accès mémoire, pas de `load`.
 
 ? Que contient en premier le cadre d'une fonction imbriquée dans le cours ?
-+ le lien statique, un `ptr` vers le cadre englobant
++ le lien statique
 - la valeur de retour
-- le compteur ordinal
+- l'adresse de retour
 - le nombre d'arguments
-> Exemple : `%ft_main.f = type { ptr, i32 }` : lien, puis variable qui s'échappe.
+> Un `ptr` vers le cadre englobant. Exemple : `%ft_main.f = type { ptr, i32 }` : lien, puis variable qui s'échappe.
 
 ? `%ft_main.f = type { ptr, i32 }`. Quel indice de champ désigne l'entier ?
 = 1

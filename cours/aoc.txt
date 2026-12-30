@@ -15,24 +15,24 @@ ref: AOC intro, p. 4-6
 % repetitions
 
 ? À quoi sert l'échauffement (*warmup*) ?
-+ à remplir les caches et laisser monter la fréquence avant de mesurer
-- à chauffer le processeur pour éviter le turbo
-- à compiler le code à la volée
-- à augmenter le nombre de mesures
++ à remplir les caches et laisser monter la fréquence
+- à chauffer le processeur pour que le turbo se coupe
+- à laisser au compilateur le temps d'optimiser le noyau
+- à ajouter des mesures pour obtenir une moyenne plus sûre
 > Sinon on mesure le régime transitoire : caches froids, C-states, DVFS (p. 4-6).
 
 ? Ton noyau mesuré donne 0,0009 ns par itération. Que conclus-tu ?
-+ le compilateur a supprimé le travail : mesure impossible
-- le code est très bien vectorisé
-- le processeur a un excellent turbo
-- c'est normal en AVX-512
-> Cas vécu : le noyau était dans le même fichier que la mesure, le compilateur a tout vu. On le compile à part.
++ le compilateur a supprimé le calcul
+- le code est parfaitement vectorisé
+- le turbo du processeur s'est déclenché
+- la boucle tient entièrement dans le cache L1
+> Des centaines d'itérations par cycle : impossible. Cas vécu : le noyau était dans le même fichier que la mesure, le compilateur a tout vu. On le compile à part.
 
-? Les compteurs matériels donnent une valeur fiable à partir de…
+? D'après le cours, une mesure par compteurs matériels est fiable à partir de…
 + quelques secondes de mesure
-- quelques cycles
-- 500 cycles
-- une microseconde
+- quelques cycles seulement
+- environ 500 cycles de mesure
+- une microseconde de mesure
 > RDTSC pour le très court, compteurs pour le long (p. 4).
 
 # stabilite | Une différence est-elle réelle ?
@@ -43,17 +43,17 @@ ref: AOC intro, p. 7-10
 % stabiliteCalc
 
 ? Version A : 8,56 s. Version B : 8,94 s. Une seule mesure chacune. Conclusion ?
-+ aucune : l'écart de 4 % n'est pas significatif sans répétitions
-- A est 4 % plus rapide
-- B est 4 % plus rapide
-- il faut prendre la moyenne des deux
++ aucune : un seul essai ne suffit pas
+- A est plus rapide que B, de 4 % environ
+- B est plus rapide que A, de 4 % environ
+- les deux versions sont exactement aussi rapides
 > C'est l'exemple du cours : sur 30 mesures, l'écart disparaît dans le bruit (p. 7-8).
 
-? Pourquoi 31 méta-répétitions et pas 30 ?
-+ avec un nombre impair, la médiane est une vraie mesure
-- c'est un nombre premier
-- pour éviter le turbo
-- parce que RDTSC l'exige
+? Pourquoi répéter une mesure 31 fois plutôt que 30 ?
++ la médiane est alors une vraie mesure
+- 31 est un nombre premier, sans diviseur commun
+- une mesure de plus évite le turbo du processeur
+- RDTSC exige un nombre impair de lectures
 > La 16e valeur triée, sans moyenne entre deux valeurs.
 
 ? Quelles actions rendent une mesure plus stable ?
@@ -65,10 +65,10 @@ ref: AOC intro, p. 7-10
 > Tout ce qui fait varier la fréquence ou déplace le processus ajoute du bruit (p. 10).
 
 ? Pourquoi garder le minimum et la médiane, plutôt que la moyenne ?
-+ une seule interruption longue fausse la moyenne, pas la médiane
-- la moyenne est plus chère à calculer
-- la médiane est toujours plus petite
-- le minimum est toujours juste
++ une longue interruption fausse la moyenne, pas la médiane
+- la moyenne demande de garder toutes les mesures en mémoire
+- la médiane est toujours plus petite que la moyenne
+- le minimum et la médiane ne demandent aucun tri
 > Le bruit d'une machine ne fait que ralentir : la distribution est très asymétrique.
 
 # init | Bien initialiser les tableaux
@@ -77,32 +77,32 @@ casse: Après `calloc`, toutes les pages peuvent pointer vers la même page de z
 ref: AOC intro, p. 11
 
 ? Que se passe-t-il au premier accès en écriture à une page allouée ?
-+ un défaut de page : le système lui donne alors une vraie page physique
-- rien, elle existe déjà
-- la page est lue sur le disque
-- le cache est vidé
-> C'est pour ça qu'on touche tout *avant* de lancer le chronomètre.
++ un défaut de page
+- rien : la page existe depuis le `malloc`
+- une lecture de la page sur le disque
+- un vidage complet du cache L1
+> Le système donne alors une vraie page physique. C'est pour ça qu'on touche tout *avant* de lancer le chronomètre.
 
 ? Pourquoi éviter des valeurs minuscules comme $10^{-310}$ ?
-+ ce sont des nombres dénormalisés : le calcul peut devenir bien plus lent
-- elles prennent plus de place
-- elles déclenchent une exception
-- le compilateur les arrondit à 1
++ ce sont des dénormalisés, souvent très lents
+- elles prennent deux fois plus de place en mémoire
+- elles déclenchent une exception qui arrête le calcul
+- elles empêchent le compilateur de vectoriser
 > En dessous de $\approx 2{,}2 \times 10^{-308}$, le `double` perd sa forme normale.
 
 ? Pourquoi `srand(42)` ?
-+ pour refaire exactement la même expérience
-- parce que 42 est plus aléatoire
-- pour accélérer `rand`
-- pour éviter les zéros
++ pour refaire la même expérience
+- parce que 42 donne les nombres les plus aléatoires
+- pour que `rand` aille plus vite
+- pour éviter de tirer des zéros dans les tableaux
 > Une graine fixe rend la mesure reproductible (p. 11).
 
 ? Sur une machine à deux sockets, qui doit initialiser les tableaux ?
-+ les threads qui les liront ensuite, avec la même répartition
-- le thread 0, tout seul
-- le noyau du système
-- peu importe
-> *First touch* : la page va sur la mémoire du cœur qui la touche en premier.
++ les threads qui les liront ensuite
+- le thread 0, seul, avant la région parallèle
+- le noyau du système, au moment du `malloc`
+- n'importe lequel : la mémoire est partagée
+> *First touch* : la page va sur la mémoire du cœur qui la touche en premier. Il faut donc la même répartition des boucles.
 
 # ilp | Parallélisme d'instructions
 une: Latence = temps pour avoir un résultat ; débit = combien d'opérations démarrent par cycle. Une chaîne de dépendances paie la latence à chaque pas.
@@ -117,25 +117,25 @@ ref: AOC intro, p. 14-15
 
 % deroulage
 
-? Pourquoi le compilateur n'introduit-il pas lui-même ces sommes partielles ?
-+ l'addition flottante n'est pas associative : le résultat changerait
-- il ne sait pas dérouler
-- il manque de registres
-- c'est interdit par le processeur
-> Il faut l'y autoriser avec `-ffast-math` ou `-Ofast`.
+? Des sommes partielles accélèrent `s += a[i]` sur des flottants. Pourquoi le compilateur ne les introduit-il pas lui-même ?
++ l'addition flottante n'est pas associative
+- il ne sait dérouler que les boucles de taille connue
+- il n'y a pas assez de registres vectoriels
+- le processeur interdit plusieurs additions à la fois
+> Changer l'ordre changerait le résultat. Il faut l'y autoriser avec `-ffast-math` ou `-Ofast`.
 
 ? Qu'est-ce qu'un processeur superscalaire ?
-+ il peut lancer plusieurs instructions par cycle
-- il a plusieurs sockets
-- il traite des vecteurs
-- il change de fréquence
++ il lance plusieurs instructions par cycle
+- il a plusieurs sockets sur la même carte mère
+- une instruction y traite un vecteur entier
+- il change de fréquence selon la charge
 > À ne pas confondre avec SIMD : une seule instruction, plusieurs données.
 
 ? Une multiplication flottante a 5 cycles de latence et un débit de 1 par cycle. Combien de cycles pour 100 multiplications où chacune a besoin de la précédente ?
 = 500 ; u=cycles
 > Chacune attend le résultat d'avant : $100 \times 5$. Avec 5 chaînes indépendantes, on s'approche de 100 cycles (p. 14).
 
-? Et pour 100 additions *indépendantes*, avec 3 cycles de latence et un débit de 1 par cycle ?
+? Combien de cycles pour 100 additions *indépendantes*, avec une latence de 3 cycles et un débit de 1 par cycle ?
 = 102 ; tol=0.03 ; u=cycles
 > La première sort au cycle 3, puis une par cycle : $3 + 99$.
 
@@ -172,30 +172,30 @@ ref: AOC intro, p. 16
 - `a[i] = b[i] + c[i];`
 - `a[i] = 2.0 * a[i];`
 - `a[i] = b[2*i];`
-> Chaque tour a besoin du résultat du précédent. (La dernière est vectorisable, mais avec des accès non contigus.)
+> Chaque tour a besoin du résultat du précédent. (Avec `b[2*i]`, on peut vectoriser, mais les accès ne sont pas contigus.)
 
 % simdGain
 
 ? À quoi sert la directive `ivdep` ?
-+ à dire au compilateur d'ignorer les dépendances qu'il suppose sans pouvoir les prouver
-- à vectoriser une boucle même peu rentable
-- à dérouler la boucle
-- à aligner les tableaux
++ à ignorer les dépendances supposées, non prouvées
+- à vectoriser une boucle même si c'est peu rentable
+- à dérouler la boucle autant que les registres le permettent
+- à aligner les tableaux sur la taille d'un vecteur
 > « Est-ce permis ? » : `ivdep`. « Est-ce rentable ? » : `vector always` (p. 16).
 
 ! F Une boucle vectorisée en AVX2 sur des `double` va toujours quatre fois plus vite.
 > Quatre par instruction, c'est le maximum. Si la mémoire limite, le gain disparaît.
 
 ? Le nombre d'itérations n'est pas un multiple de la largeur du vecteur. Que fait le compilateur ?
-+ il finit le reste avec une boucle scalaire ou masquée
-- il renonce à vectoriser
-- il ajoute des zéros au tableau
-- il arrondit la borne de la boucle
++ il finit avec une boucle scalaire ou masquée
+- il renonce à vectoriser toute la boucle
+- il ajoute des zéros à la fin du tableau en mémoire
+- il arrondit la borne de la boucle au multiple inférieur
 > C'est la boucle de reste. Sur un petit tableau, elle peut coûter plus que la partie vectorielle.
 
 # asm | Lire l'assembleur vectoriel
 une: Deux lettres suffisent : `SS`/`SD` = scalaire, `PS`/`PD` = vecteur complet.
-casse: Voir des registres `ymm` ne prouve rien : une instruction en `SS` n'en utilise qu'un huitième.
+casse: Un `V` devant l'instruction ne prouve rien : `VADDSS` ne calcule qu'un seul `float`, un quart du registre `xmm`.
 ref: AOC intro, p. 17
 
 ? `VADDSS xmm0, xmm0, [rdi]` : combien d'additions de `float` ?
@@ -216,11 +216,11 @@ ref: AOC intro, p. 17
 > Le premier regard à jeter avant toute optimisation.
 
 ? Que veut dire le `A` de `VMOVAPS` ?
-+ *aligned* : l'adresse doit être alignée
-- *atomic*
-- *add*
-- *all*
-> `VMOVUPS` (*unaligned*) accepte toute adresse.
++ *aligned* (adresse alignée)
+- *atomic* (accès indivisible)
+- *add* (addition au passage)
+- *all* (tous les registres)
+> L'adresse doit être alignée, sinon le programme plante. `VMOVUPS` (*unaligned*) accepte toute adresse.
 
 # localite | Localité spatiale et temporelle
 une: Lire des voisins (localité spatiale) et relire bientôt la même donnée (localité temporelle) : c'est ce que les caches savent accélérer.
@@ -256,14 +256,14 @@ ref: AOC intro, p. 18-20
 & *loop blocking* => travailler sur des morceaux qui tiennent en cache
 & fusionner deux boucles => faire deux traitements en un seul passage
 & passer en SoA => ne charger que les champs utiles
-> La première et la dernière visent la localité spatiale, les deux autres la temporelle (p. 18-19).
+> Permuter et passer en SoA visent la localité spatiale ; bloquer et fusionner, la temporelle (p. 18-19).
 
 ? Que fait le *prefetch* matériel ?
-+ il charge en avance les lignes suivantes quand l'accès est régulier
-- il devine le résultat des calculs
-- il vide le cache avant la boucle
-- il trie les accès par adresse
-> Sur des accès au hasard, il ne peut rien deviner (p. 18).
++ il charge d'avance les lignes suivantes
+- il devine le résultat des prochains calculs
+- il vide le cache avant chaque nouvelle boucle
+- il trie les accès en attente par adresse croissante
+> Il faut un accès régulier : sur des accès au hasard, il ne peut rien deviner (p. 18).
 
 ? Tableau de `double` lu avec un pas de 1, lignes de 64 octets, sans prefetch. Un accès sur combien provoque un défaut de cache ?
 = 8
@@ -282,24 +282,24 @@ ref: AOC intro, p. 22-27
 > `k` ne dépend pas de `i` : c'est un invariant de boucle (LICM).
 
 ? Qu'est-ce que l'*if hoisting* ?
-+ sortir un test invariant et écrire deux boucles, une par cas
-- supprimer tous les `if`
-- remplacer un `if` par un `switch`
-- déplacer le `if` à la fin de la boucle
-> Le corps sans test redevient vectorisable.
++ sortir un test invariant, et écrire deux boucles
+- supprimer tous les `if` grâce à des masques
+- remplacer une suite de `if` par un `switch`
+- déplacer le `if` à la fin du corps de la boucle
+> Une boucle par cas : le corps sans test redevient vectorisable.
 
 ? Un matmul mesuré avec MAQAO sur un Xeon Ice Lake : qu'a apporté l'échange de boucles seul ?
-+ un facteur 8,5 (95,6 s → 11,2 s)
-- 10 %
++ un facteur 8,5
+- un gain de 10 %
 - un facteur 2
-- rien
-> Et ×15 au total avec les options et l'alignement : l'ordre des boucles d'abord.
+- presque rien
+> De 95,6 s à 11,2 s. Et ×15 au total avec les options et l'alignement : l'ordre des boucles d'abord.
 
 ? Quel échange améliore `for j / for i / a[i][j] = 0` en C ?
-+ mettre `i` à l'extérieur et `j` à l'intérieur
-- aucun, c'est déjà optimal
-- remplacer `j` par `-j`
-- fusionner les deux boucles
++ mettre `i` dehors et `j` dedans
+- aucun : l'ordre actuel est le meilleur
+- parcourir `j` à l'envers, de `n-1` à 0
+- fusionner les deux boucles en gardant `j` devant
 > La boucle interne doit faire varier le dernier indice.
 
 # boucles2 | Fusion, déroulage, tuiles, mémoïsation
@@ -318,20 +318,20 @@ ref: AOC intro, p. 28-36
 % memoisation
 
 ? Pourquoi « épluche-t-on » (*peeling*) les premières itérations ?
-+ pour atteindre une adresse alignée ou retirer un cas particulier
-- pour réduire le nombre total d'itérations
-- pour éviter la récursion
-- pour changer l'ordre des calculs
-> Le corps principal devient régulier.
++ pour atteindre une adresse alignée
+- pour diminuer le nombre total d'itérations à faire
+- pour remplacer la boucle par une récursion
+- pour changer l'ordre dans lequel on parcourt le tableau
+> Ou pour retirer un cas particulier : le corps principal devient régulier.
 
 ! F Il vaut toujours mieux fusionner deux boucles.
 > Une boucle trop chargée peut manquer de registres ou de flux de préchargement. Il faut mesurer.
 
 ? Tuilage : comment choisir la taille de tuile ?
-+ les données d'une tuile doivent tenir dans le cache visé
-- la plus grande possible
-- toujours 64
-- le nombre de cœurs
++ ses données doivent tenir dans le cache visé
+- la plus grande possible, pour limiter les boucles
+- 64, la taille d'une ligne de cache, dans tous les cas
+- autant de tuiles que de cœurs, une par thread
 > Puis on affine par la mesure.
 
 # options | Les options de compilation
@@ -360,17 +360,17 @@ ref: AOC intro, p. 37-44
 > À partir de GCC 12, `-O2` vectorise aussi, avec prudence. Intel vectorise dès `-O2` (p. 40).
 
 ? Pourquoi garder `-fno-omit-frame-pointer` pour profiler ?
-+ pour que l'outil puisse remonter la pile d'appels
-- pour aller plus vite
-- pour vectoriser
-- pour réduire la taille du binaire
++ pour remonter la pile des appels
+- pour que le programme aille un peu plus vite
+- pour que les boucles restent vectorisées
+- pour réduire la taille du binaire à charger
 > Sans pointeur de cadre, les chaînes d'appels sont fausses ou coûteuses à reconstruire (p. 42).
 
 ? Que comprend `-march=X` en plus du jeu d'instructions ?
-+ `-mtune=X`, le réglage pour ce processeur
-- `-O3`
-- `-ffast-math`
-- rien
++ `-mtune=X`, le réglage fin
+- `-O3`, toutes les optimisations
+- `-ffast-math`, les calculs relâchés
+- rien d'autre que les instructions
 > L'inverse est faux : `-mtune` n'autorise aucune nouvelle instruction (p. 41).
 
 # fastmath | L'addition n'est pas associative
@@ -396,16 +396,16 @@ ref: AOC intro, p. 40 et notes de cours
 
 ? Quel pragma autorise la réduction pour une seule boucle, sans toucher au reste du fichier ?
 + `#pragma omp simd reduction(+:s)`
-- `#pragma ivdep`
-- `#pragma once`
+- `#pragma vector always aligned`
+- `#pragma omp parallel for schedule(static)`
 - `#pragma omp barrier`
 > Avec `-fopenmp-simd` : bien plus propre qu'un `-Ofast` global (p. 46).
 
 ? Une bibliothèque comme SVML ou SLEEF sert à…
-+ calculer `exp`, `sin`, `log` sur un vecteur entier
-- multiplier des matrices
-- mesurer le temps
-- gérer les threads
++ calculer `exp` ou `sin` sur tout un vecteur
+- multiplier de grandes matrices par blocs
+- mesurer le temps passé dans chaque boucle
+- répartir les boucles entre les threads
 > Sans elle, un appel à `exp` empêche la vectorisation de la boucle.
 
 # indications | Aider le compilateur
@@ -414,28 +414,28 @@ casse: `restrict` est une promesse, pas une vérification : si elle est fausse, 
 ref: AOC intro, p. 45-48
 
 ? Pourquoi `void f(double *a, double *b)` est-il plus dur à vectoriser qu'avec `restrict` ?
-+ `a` et `b` pourraient se chevaucher : écrire `a[i]` pourrait changer `b[i+1]`
-- `double` n'est pas vectorisable
-- il manque la taille
-- les pointeurs sont trop grands
-> Le compilateur ajoute sinon un test à l'exécution, ou renonce (p. 45).
++ `a` et `b` pourraient se chevaucher
+- un `double` prend trop de place pour être vectorisé
+- la taille des tableaux n'est pas donnée
+- les pointeurs ne sont jamais alignés sur un vecteur
+> Écrire `a[i]` pourrait changer `b[i+1]`. Le compilateur ajoute un test à l'exécution, ou renonce (p. 45).
 
-! V Deux pointeurs `restrict` se chevauchent et j'écris à travers l'un d'eux : le comportement est indéfini.
+! V J'écris dans une case à travers un pointeur `restrict`, et je la lis à travers un autre : le comportement est indéfini.
 > Le compilateur te croit sur parole.
 
 ? Que dit `#pragma omp simd` ?
-+ « tu peux vectoriser cette boucle, je garantis qu'il n'y a pas de dépendance »
-- « crée une équipe de threads »
-- « désactive les caches »
-- « aligne les tableaux »
++ « vectorise : je garantis qu'il n'y a pas de dépendance »
+- « crée une équipe de threads et partage les itérations »
+- « vectorise seulement si tu prouves que c'est sans risque »
+- « aligne les tableaux avant d'entrer dans la boucle »
 > SIMD, pas multithread (p. 46).
 
 ? Pourquoi écrire `#pragma omp simd reduction(+:sum)` et pas seulement `#pragma omp simd` ?
-+ pour garder une somme par voie du vecteur, puis les additionner à la fin
-- pour lancer plusieurs threads
-- pour éviter les arrondis
-- c'est seulement plus lisible
-> Sans la clause, `sum += f(i)` est une dépendance entre itérations (p. 46).
++ pour garder une somme par voie du vecteur
+- pour lancer un thread par morceau de la somme
+- pour que la somme soit calculée sans arrondi
+- pour la lisibilité : le code produit est le même
+> On les additionne à la fin. Sans la clause, `sum += f(i)` est une dépendance entre itérations (p. 46).
 
 ? Associe chaque indication à son effet.
 & `#pragma GCC unroll 4` => dérouler quatre fois, avec gcc seulement
@@ -467,17 +467,17 @@ ref: AOC intro, p. 49-53 et 63-64
 
 ? Quel réglage du noyau MAQAO demande-t-il pour lire les compteurs ?
 + `perf_event_paranoid` à 1 ou moins
-- `ulimit -s unlimited`
-- `OMP_NUM_THREADS=1`
-- `vm.swappiness=0`
+- `ulimit -s unlimited` avant de lancer
+- `OMP_NUM_THREADS=1` dans l'environnement
+- `vm.swappiness=0` dans `sysctl`
 > Dans un Codespace il vaut 4 : MAQAO passe alors en mode dégradé (p. 52).
 
 ? Que calcule l'option `-WS` de MAQAO OneView ?
-+ la scalabilité : le même code avec plusieurs nombres de threads
-- la taille du working set
-- la vectorisation seule
++ la scalabilité
+- la taille du *working set*
+- la part de code vectorisé
 - la puissance consommée
-> *With Scalability* (p. 63-64).
+> *With Scalability* : le même code, avec plusieurs nombres de threads (p. 63-64).
 
 ? Ton programme se lance avec `./app 48`. Quelle commande l'analyse avec MAQAO ?
 + `maqao OV -R1 -- ./app 48`
@@ -487,10 +487,10 @@ ref: AOC intro, p. 49-53 et 63-64
 > Après `--` viennent ton programme et ses arguments (p. 52).
 
 ? Pourquoi lancer `taskset -c 3 ./app` pendant une mesure ?
-+ pour que le système ne déplace pas le programme d'un cœur à l'autre
-- pour utiliser trois cœurs
-- pour augmenter la fréquence
-- pour limiter la mémoire à 3 Go
++ pour que le programme reste sur le même cœur
+- pour donner trois cœurs au programme, pas un de plus
+- pour faire monter la fréquence au maximum
+- pour limiter la mémoire du programme à 3 Go
 > Changer de cœur, c'est repartir avec des caches L1 et L2 vides.
 
 ? `lscpu` affiche `Socket(s): 2`, `Core(s) per socket: 24`, `Thread(s) per core: 2`. Combien de cœurs physiques ?
@@ -506,12 +506,12 @@ une: `parallel for` partage les tours, `reduction` évite la course, `schedule` 
 casse: Paralléliser une petite boucle interne coûte plus cher que le calcul : on parallélise à gros grain.
 ref: AOC intro, p. 54-62
 
-? Trouve la ligne qui manque de protection.
+? Quelle ligne provoque une course de données ?
 | double s = 0;
 | #pragma omp parallel for
 | for (int i = 0; i < n; i++)
 |>   s += a[i];
-> Il faut `reduction(+:s)` : sinon tous les threads écrivent `s` en même temps (p. 58).
+> Tous les threads écrivent `s` en même temps. Il faut ajouter `reduction(+:s)` à la directive (p. 58).
 
 ? Le coût des tours est très inégal et imprévisible. Quel `schedule` ?
 + `dynamic`
@@ -530,8 +530,8 @@ ref: AOC intro, p. 54-62
 % speedupMac
 
 ? BT-MZ classe A à 4 cœurs : 3,51 s avec 4 processus MPI, 4,80 s avec 4 threads *dans* une zone. Pourquoi ?
-+ les threads travaillent à grain fin : un fork/join par boucle
-- MPI calcule moins
-- OpenMP n'utilise pas le cache
-- c'est le bruit de mesure seulement
-> La version OpenMP qui distribue des *zones* fait 3,69 s : c'est le grain qui compte, pas l'outil.
++ les threads travaillent à grain trop fin
+- la version MPI fait moins d'opérations flottantes
+- les threads ne peuvent pas partager le cache L3
+- les deux temps sont égaux, au bruit de mesure près
+> Un fork/join par boucle. La version OpenMP qui distribue des *zones* fait 3,69 s : c'est le grain qui compte, pas l'outil.

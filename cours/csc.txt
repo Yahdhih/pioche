@@ -167,7 +167,7 @@ ldr  w0, [x8, #4]
 + `int t = *p; *p = *q; *q = t;`
 - `int *t = *p; *p = *q; *q = t;`
 - `*p = *q; *q = *p;`
-> La première échange les **flèches** : `x` et `y` ne changent pas. La troisième met un `int` dans un `int *`, et ne compile pas sans avertissement. La dernière perd l'ancienne valeur de `x` : il faut une variable temporaire, de type `int`.
+> `p = q` échange les **flèches** : `x` et `y` ne changent pas. `int *t = *p` met un `int` dans un `int *`, et ne compile pas sans avertissement. Sans variable temporaire, `*p = *q; *q = *p;` perd l'ancienne valeur de `x`.
 
 ? `int *p = NULL; int *q = &*p;` Est-ce un comportement indéfini ?
 - oui : `*p` déréférence `NULL`
@@ -502,7 +502,7 @@ ref: C, partie A
 + `while (*pp && (*pp)->val != v) pp = &(*pp)->suiv;` puis, si `*pp`, `struct node *d = *pp; *pp = d->suiv; free(d);`
 - `while (pp && (*pp)->val != v) pp = &(*pp)->suiv;` puis `free(*pp); *pp = (*pp)->suiv;`
 - il faut traiter la tête à part : aucun `struct node **` ne peut la désigner, puisqu'elle n'est le `suiv` d'aucun nœud
-> `pp` désigne **le lien** qui mène au nœud courant : d'abord `tete`, puis les champs `suiv`. Retirer, c'est réécrire ce lien, et la tête n'est plus un cas particulier. La première boucle met un `struct node *` dans un `struct node **`. La troisième teste `pp` au lieu de `*pp`, et lit `(*pp)->suiv` après le `free`.
+> `pp` désigne **le lien** qui mène au nœud courant : d'abord `tete`, puis les champs `suiv`. Retirer, c'est réécrire ce lien, et la tête n'est plus un cas particulier. `pp = (*pp)->suiv` met un `struct node *` dans un `struct node **`. Et `while (pp && …)` teste `pp` au lieu de `*pp`, puis lit `(*pp)->suiv` après le `free`.
 
 ? On inverse par groupes de 3 la liste `1 2 3 4 5 6 7 8` (un dernier groupe incomplet reste dans l'ordre). Quelle liste obtient-on ? (nombres séparés par des espaces)
 = 32165478
@@ -531,7 +531,7 @@ ref: C, partie A
 - `while (pp) pp = v < (*pp)->val ? (*pp)->g : (*pp)->d;` puis `pp = nouveau;`
 - `while (*pp) *pp = v < (*pp)->val ? (*pp)->g : (*pp)->d;` puis `*pp = nouveau;`
 - il faut garder un pointeur vers le parent et savoir de quel côté accrocher, car `pp` ne peut pas désigner la racine
-> Comme pour les listes, `pp` désigne le **lien** à remplir, racine comprise. La troisième version écrit dans les liens pendant la descente, et détruit l'arbre. La quatrième marche, mais elle réintroduit le cas particulier de l'arbre vide.
+> Comme pour les listes, `pp` désigne le **lien** à remplir, racine comprise. `*pp = …` dans la boucle écrit dans les liens pendant la descente, et détruit l'arbre. Garder un pointeur vers le parent marche, mais ramène le cas particulier de l'arbre vide.
 
 ? Un tableau 2D irrégulier : `int **t = malloc(n * sizeof *t);` puis `t[i] = malloc(len[i] * sizeof **t);` pour chaque `i`. Comment le libérer ?
 - `free(t);` libère tout
@@ -795,7 +795,7 @@ ref: CSC5101, cours 2
 - `while (atomic_exchange_explicit(&l, 1, memory_order_relaxed)) {}` … `atomic_store_explicit(&l, 0, memory_order_relaxed);`
 - `volatile int l;` puis `while (l) {} l = 1;` … `l = 0;`
 + `while (!atomic_compare_exchange_weak(&l, &(int){0}, 1)) {}` … `atomic_store(&l, 0);`
-> Le premier est le spinlock de référence : l'`acquire` de la prise se synchronise avec le `release` du rendu. Le deuxième garantit l'exclusion sur `l` lui-même, mais rien n'ordonne les accès aux **données** protégées : sur ARM, une écriture de la section critique peut devenir visible après le `store` qui rend le verrou.
+> Avec `acquire` à la prise et `release` au rendu, les deux se synchronisent : c'est le spinlock de référence. En `relaxed`, l'exclusion sur `l` lui-même tient, mais rien n'ordonne les accès aux **données** protégées : sur ARM, une écriture de la section critique peut devenir visible après le `store` qui rend le verrou.
 
 ? `_Atomic int x = 3; int e = 0; bool ok = atomic_compare_exchange_strong(&x, &e, 5);` Que valent ensuite `ok`, `e` et `x` ?
 - `ok = 0, e = 0, x = 3`
@@ -902,7 +902,7 @@ ref: CSC5101, cours 3
 + une pile de Treiber est *lock-free* mais pas *wait-free* : un thread peut voir son CAS échouer indéfiniment
 + un algorithme avec un spinlock n'est pas *lock-free* : si le détenteur est suspendu, plus personne ne progresse
 - *wait-free* implique *obstruction-free*, mais pas *lock-free*
-> La deuxième définition est celle de *wait-free*. Un CAS échoue parce qu'un **autre** CAS a réussi : le système progresse, même si un thread malchanceux peut rater à chaque fois. *wait-free* ⇒ *lock-free* ⇒ *obstruction-free* : chaque garantie implique les suivantes.
+> « Chaque opération de chaque thread finit » : c'est la définition de *wait-free*. Un CAS échoue parce qu'un **autre** CAS a réussi : le système progresse, même si un thread malchanceux peut rater à chaque fois. *wait-free* ⇒ *lock-free* ⇒ *obstruction-free* : chaque garantie implique les suivantes.
 
 ? Pile de Treiber, `pop` : un thread lit `top = A` et `A->next = B`, puis il est suspendu. Pendant ce temps, d'autres threads dépilent A, dépilent B, puis rempilent A. Le thread reprend et fait `CAS(&top, A, B)`. Que se passe-t-il ?
 - le CAS échoue : le moniteur exclusif d'ARM détecte que la ligne de `top` a été modifiée depuis la lecture

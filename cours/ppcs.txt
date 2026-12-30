@@ -14,7 +14,7 @@ ref: PPCS CM1, p. 12-18
 6) métacognition
 > Traçabilité Cognitive Assistée : du but au recul sur sa propre démarche (p. 13-18).
 
-? Quand formule-t-on l'intention ?
+? Travailler avec une IA : quand formule-t-on l'intention ?
 + avant d'interagir avec l'IA
 - après la première réponse
 - au moment de rendre le travail
@@ -63,11 +63,11 @@ ref: PPCS CM1, p. 22-28
 > Un résultat rapide mais ni fiable ni reproductible ne vaut rien (p. 25-29).
 
 ? Que vise la « HA » ?
-+ la haute disponibilité : le service continue malgré une panne
-- la haute précision numérique
-- la hiérarchie d'accès
++ la haute disponibilité
+- la haute précision des calculs
+- la hiérarchie des droits d'accès
 - l'accélération matérielle
-> *High Availability*, le terrain des SRE.
+> *High Availability* : le service continue malgré une panne. C'est le terrain des SRE.
 
 ? Dans le cours, quel métier « réalise le code de calcul qui sait exploiter les nœuds » ?
 + l'ingénieur HPC
@@ -81,29 +81,29 @@ une: Ken Thompson (1984) : un compilateur piégé peut se transmettre de binaire
 casse: Relire tout le code source ne suffit pas si l'outil qui le compile est compromis.
 ref: PPCS CM1, p. 30
 
-? Dans « Reflections on Trusting Trust », où se cache la porte dérobée ?
-+ seulement dans le binaire du compilateur
+? Dans « Reflections on Trusting Trust », où se cache le piège qui fabrique la porte dérobée ?
++ dans le binaire du compilateur
 - dans le code source de `login`
-- dans le noyau
-- dans le matériel
-> Le compilateur se reconnaît lui-même et réinsère le piège quand on le recompile.
+- dans le code source du compilateur
+- dans le microcode du processeur
+> Dans aucun code source. Ce compilateur piège `login` quand il le compile, et se reconnaît lui-même pour réinsérer le piège quand on le recompile.
 
-? En quelle année ce texte paraît-il, et où ?
-+ 1984, *Communications of the ACM*
-- 1974, *Nature*
-- 1996, *IEEE Computer*
-- 2004, *CACM*
+? Quand et où paraît « Reflections on Trusting Trust », de Ken Thompson ?
++ en 1984, dans *Communications of the ACM*
+- en 1974, dans *Communications of the ACM*
+- en 1996, dans *IEEE Computer Architecture Letters*
+- en 2004, dans *ACM Transactions on Software*
 > C'est la conférence de réception de son prix Turing : CACM 27(8).
 
 ! F Si je compile un logiciel depuis son code source, je suis sûr qu'il ne contient pas de porte dérobée.
-> Le compilateur lui-même peut être piégé. Parade connue : la double compilation croisée avec un second compilateur indépendant.
+> Le compilateur lui-même peut être piégé. Parade connue : recompiler avec un second compilateur, indépendant, puis comparer (*diverse double-compiling*).
 
-? Quel rapport avec les images Docker Hub ?
-+ on exécute un binaire construit par quelqu'un d'autre : même problème de confiance
-- aucun
-- les images sont toujours vérifiées
-- Docker recompile tout à chaque lancement
-> Le cours met les deux références côte à côte : Thompson 1984 et une analyse à grande échelle des images de Docker Hub (CLUSTER 2019) (p. 30).
+? Le compilateur piégé de Ken Thompson : quel rapport avec les images Docker Hub ?
++ on exécute un binaire construit par un autre
+- aucun : une image ne contient que du code source
+- les images y sont toutes vérifiées avant publication
+- Docker recompile tout le contenu à chaque lancement
+> Même problème de confiance. Le cours met côte à côte Thompson 1984 et une analyse à grande échelle des images de Docker Hub (CLUSTER 2019) (p. 30).
 
 ? Récite l'attaque de Thompson en trois phrases.
 * Étape 1 : le compilateur reconnaît le programme `login` et y ajoute une porte dérobée.
@@ -119,7 +119,7 @@ ref: PPCS CM1, p. 36-38
 & namespaces => ce que le processus voit
 & cgroups => ce qu'il peut consommer
 & OverlayFS => son système de fichiers en couches
-> Trois briques Linux anciennes, que Docker a rendues faciles en 2013 (p. 36).
+> Docker a rendu ces briques faciles à utiliser à partir de 2013 ; OverlayFS y a remplacé AUFS un peu plus tard (p. 36).
 
 ? Associe chaque namespace à ce qu'il isole.
 & pid => les numéros de processus
@@ -133,11 +133,11 @@ ref: PPCS CM1, p. 36-38
 > Il partage celui de l'hôte. Sur Mac ou Windows, Docker lance donc une petite machine virtuelle Linux.
 
 ? Tu modifies un fichier venu de l'image, dans un conteneur en marche. Où va la modification ?
-+ dans la couche d'écriture du conteneur, au-dessus de l'image
-- dans l'image elle-même
-- sur Docker Hub
-- nulle part, c'est interdit
-> Copie à l'écriture : l'image reste intacte. La couche disparaît avec le conteneur.
++ dans la couche d'écriture du conteneur
+- dans l'image elle-même, pour tous les conteneurs
+- dans une nouvelle version sur Docker Hub
+- nulle part : ce fichier est en lecture seule
+> Elle est posée au-dessus de l'image, qui reste intacte (copie à l'écriture). La couche disparaît avec le conteneur.
 
 ? Dans quel langage Docker est-il écrit ?
 + Go
@@ -152,13 +152,13 @@ casse: Sur un supercalculateur, Docker est presque toujours interdit : son démo
 ref: PPCS CM1, p. 40-45
 
 ? Tu dois lancer un code scientifique conteneurisé sur un cluster HPC partagé. Quel outil ?
-+ Apptainer (ex-Singularity)
++ Apptainer
 - Docker
 - Docker Swarm
 - OpenFaaS
-> « Docker non-root pour les grilles » : l'utilisateur garde ses droits dans le conteneur (p. 43).
+> L'ancien Singularity : « Docker non-root pour les grilles ». L'utilisateur garde ses droits dans le conteneur (p. 43).
 
-? Et sur un petit boîtier IoT, selon le tableau du cours ?
+? Tu veux orchestrer des conteneurs sur un petit boîtier IoT. Quel outil, selon le tableau du cours ?
 + K3s
 - K8s complet
 - Singularity
@@ -180,10 +180,10 @@ ref: PPCS CM1, p. 40-45
 > Publié en 2014, écrit en Go (p. 41).
 
 ? Sur quoi s'appuie le réseau *overlay* de Swarm pour relier des conteneurs de machines différentes ?
-+ VXLAN, qui encapsule les trames dans UDP
-- un VPN IPsec obligatoire
-- MPI
-- le protocole NFS
++ VXLAN, des trames dans de l'UDP
+- un VPN IPsec, obligatoire entre les machines
+- MPI, avec un rang par conteneur
+- NFS, monté dans chaque conteneur
 > Les conteneurs croient être sur le même réseau local (p. 40).
 
 ! V Découper une application en microservices ajoute de la latence réseau et de la complexité d'exploitation.
@@ -203,11 +203,11 @@ ref: PPCS CM1, p. 46-60
 > Le réseau overlay exige que Swarm soit initialisé (p. 56-57).
 
 ? À quoi sert `/tini` en `ENTRYPOINT` ?
-+ à être un PID 1 correct : il relaie les signaux et ramasse les processus zombies
-- à compiler MPI
-- à compresser l'image
-- à chiffrer les échanges
-> Sans lui, `sshd` serait PID 1 et `docker stop` pourrait rester sans effet (p. 46-48).
++ à relayer les signaux et ramasser les zombies
+- à compiler MPI au premier lancement du conteneur
+- à compresser l'image avant de la publier
+- à chiffrer les échanges entre les conteneurs
+> C'est un PID 1 correct. Sans lui, `sshd` serait PID 1 et `docker stop` pourrait rester sans effet (p. 46-48).
 
 ? Pourquoi créer l'utilisateur `mpiuser` dans l'image ?
 + pour ne pas lancer MPI en root
@@ -224,18 +224,18 @@ ref: PPCS CM1, p. 46-60
 > ssh refuse une clé privée lisible par d'autres (p. 55).
 
 ? À quoi sert `--mca btl_tcp_if_include 10.0.1.0/24` ?
-+ à dire à Open MPI quel réseau utiliser entre les conteneurs
-- à limiter la mémoire
-- à fixer le nombre de rangs
-- à activer InfiniBand
++ à dire à Open MPI quel réseau utiliser
+- à limiter la mémoire que chaque rang peut prendre
+- à fixer le nombre de rangs sur chaque machine
+- à activer InfiniBand entre les conteneurs
 > Un conteneur a plusieurs interfaces : sans cette option, MPI peut choisir la mauvaise et bloquer (p. 57).
 
 ? Pourquoi écrire `apt-get update && apt-get install … && rm …` dans un seul `RUN` ?
-+ chaque `RUN` crée une couche : ce qu'on efface dans une couche suivante reste dans l'image
-- parce que `&&` est plus rapide
-- parce que Docker n'accepte qu'un seul `RUN`
-- pour éviter les droits root
-> Une couche ne peut que masquer un fichier d'une couche inférieure, pas le retirer.
++ un fichier effacé dans une autre couche reste dans l'image
+- `&&` lance les trois commandes en même temps, donc plus vite
+- Docker n'accepte qu'un seul `RUN` dans un Dockerfile
+- `rm` n'a les droits root que dans le premier `RUN` de l'image
+> Chaque `RUN` crée une couche. Une couche peut masquer un fichier d'une couche inférieure, pas le retirer.
 
 # gobases | Go en dix minutes
 une: Un langage compilé, typé, à 25 mots-clés, né chez Google en 2007 pour écrire des serveurs concurrents sans la lourdeur de C++.
@@ -251,18 +251,18 @@ ref: PPCS CM2, p. 21-37
 > L'indice 2 est imposé, le suivant prend 3 ; les cases 0 et 1 valent `""` (p. 28-30).
 
 ? Quelle différence entre `new(T)` et `make(T)` ?
-+ `new` rend un pointeur vers un `T` à zéro ; `make` prépare un slice, une map ou un channel utilisable
-- aucune
-- `new` alloue sur la pile, `make` sur le tas
-- `make` est réservé aux structures
-> `make` initialise la structure interne ; `new([]int)` donnerait un pointeur vers un slice nil (p. 31).
++ `new` rend un pointeur, `make` une valeur prête à servir
+- aucune : `make` est l'ancien nom de `new`, gardé par habitude
+- `new` alloue toujours sur la pile, `make` toujours sur le tas
+- `new` sert aux types simples, `make` seulement aux structures
+> `new(T)` pointe vers un `T` à zéro ; `make` prépare un slice, une map ou un channel. `new([]int)` donnerait un pointeur vers un slice nil (p. 31).
 
 ? Qu'est-ce qu'une `rune` en Go ?
-+ un point de code Unicode (alias de `int32`)
-- un octet
-- une chaîne d'un caractère
-- un caractère ASCII
-> `len("é")` vaut 2 octets, mais une seule rune (p. 26).
++ un point de code Unicode
+- un octet, comme `byte`
+- une chaîne d'un seul caractère
+- un caractère ASCII étendu
+> C'est un alias de `int32`. `len("é")` vaut 2 octets, mais une seule rune (p. 26).
 
 ? Combien de mots-clés compte Go ?
 + 25
@@ -316,11 +316,11 @@ for i := 0; i < 3; i++ {
 > Un receiver par valeur travaille sur une copie.
 
 ? Comment Go signale-t-il une erreur, d'habitude ?
-+ par une seconde valeur de retour `err`
-- par une exception
-- par une variable globale
-- par un code de sortie
-> D'où le fameux `if err != nil`.
++ par une valeur de retour en plus
+- par une exception à attraper plus haut
+- par une variable globale, comme `errno` en C
+- par le code de sortie de la fonction `main`
+> On la nomme `err`, d'où le fameux `if err != nil`.
 
 # csp | CSP : communiquer plutôt que partager
 une: Tony Hoare (1978) : des processus séquentiels qui ne se parlent que par des échanges synchronisés, sans mémoire partagée.
@@ -328,11 +328,11 @@ casse: « Partager la mémoire en communiquant » n'interdit pas les blocages : 
 ref: PPCS CM2, p. 2 et 46-50
 
 ? Quelle est la devise de Go inspirée de CSP ?
-+ « Ne communiquez pas en partageant la mémoire ; partagez la mémoire en communiquant »
-- « Un thread par cœur »
-- « Verrouillez tôt, déverrouillez tard »
-- « Tout est un objet »
-> Le channel transfère la donnée *et* la synchronisation.
++ « Partagez la mémoire en communiquant »
+- « Un thread par cœur, un cœur par thread »
+- « Verrouillez tôt, déverrouillez le plus tard possible »
+- « Tout est un objet, même les fonctions »
+> Et l'autre moitié : « ne communiquez pas en partageant la mémoire ». Le channel transfère la donnée *et* la synchronisation.
 
 ? Associe chaque paradigme à sa formule.
 & fonctionnel => tout est fonction
@@ -342,18 +342,18 @@ ref: PPCS CM2, p. 2 et 46-50
 > Les quatre paradigmes du début du CM2 (p. 2).
 
 ? De quand date l'article de Hoare « Communicating Sequential Processes » ?
-+ août 1978
++ 1978
 - 1968
 - 1989
 - 2009
 > CACM, trente ans avant Go (p. 46).
 
 ? Dans CSP, que se passe-t-il quand un processus veut envoyer et que personne ne reçoit ?
-+ il attend : l'échange est un rendez-vous
++ il attend un receveur
 - le message est perdu
-- le message est stocké
+- le message est mis de côté
 - une erreur est levée
-> C'est exactement un channel Go sans tampon.
+> L'échange est un rendez-vous : c'est exactement un channel Go sans tampon.
 
 # channels | Les channels, cas par cas
 une: Un channel sans tampon est un rendez-vous ; avec tampon, une file bornée ; fermé, il se vide puis rend la valeur zéro ; nil, il bloque pour toujours.
@@ -379,13 +379,13 @@ ref: PPCS CM2, p. 51 et 66-70
 > Si personne ne ferme le channel, la boucle attend pour toujours : un blocage classique (p. 66).
 
 ? Que fait `select` sans `default` si aucun channel n'est prêt ?
-+ il bloque jusqu'à ce qu'un cas soit prêt
-- il choisit au hasard
-- il sort immédiatement
-- il panique
++ il attend qu'un cas soit prêt
+- il choisit un cas au hasard et l'exécute
+- il sort immédiatement, sans rien faire
+- il arrête le programme avec `panic`
 > Avec `default`, il ne bloque jamais. Si plusieurs sont prêts, il choisit au hasard (p. 70).
 
-? Quel type n'autorise que l'écriture ?
+? En Go, quel type de channel n'autorise que l'écriture ?
 + `chan<- int`
 - `<-chan int`
 - `chan int`
@@ -426,11 +426,11 @@ func main() {
 > D'où la possibilité d'en lancer des centaines de milliers (CM2 p. 54).
 
 ? Une variable locale est renvoyée par adresse, `return &x`. Que fait Go ?
-+ l'analyse d'échappement la place sur le tas : c'est correct
-- comportement indéfini, comme en C
-- erreur de compilation
-- copie de la valeur
-> *Escape analysis* : visible avec `go build -gcflags=-m` (CM2 p. 55).
++ correct : `x` est placée sur le tas
+- comportement indéfini, exactement comme en C
+- erreur de compilation : `x` est locale
+- correct : Go renvoie en fait une copie de `x`
+> C'est l'analyse d'échappement (*escape analysis*), visible avec `go build -gcflags=-m` (CM2 p. 55).
 
 ? Associe concurrence et parallélisme.
 & concurrence => structurer un programme en tâches indépendantes
@@ -450,22 +450,22 @@ ref: PPCS CM3, p. 46-59
 > Fermer `results` avant que les workers aient fini ferait paniquer une écriture (p. 51).
 
 ? Dans le code du cours, quel est le bug de `addMatWorker` quand chaque goroutine exécute toute la boucle ?
-+ chaque élément est ajouté plusieurs fois, avec une course de données
-- la matrice est lue à l'envers
-- les goroutines ne démarrent pas
-- il manque un `return`
-> Il fallait donner à chaque worker sa propre plage de lignes (p. 46 et 52).
++ chaque élément est ajouté plusieurs fois
+- la matrice est lue colonne par colonne, à l'envers
+- les goroutines ne démarrent jamais, faute de `go`
+- il manque un `return` à la fin de la boucle
+> Et avec une course de données. Il fallait donner à chaque worker sa propre plage de lignes (p. 46 et 52).
 
 % goBlocs
 
-? Mesures du cours : à partir de quelle taille environ la version à workers gagne-t-elle ?
+? Addition de matrices en Go, mesures du cours : à partir de quelle taille les workers battent-ils le séquentiel ?
 + 50 000 éléments
 - 100 éléments
 - 1 000 éléments
 - jamais
 > À 20 000, le séquentiel gagne encore ; à 100 000 : 71 µs contre 113 µs (p. 57).
 
-? Le profileur montre que le point chaud est… et le programme passe de 12,8 s à 0,29 s.
+? En cours, un programme Go passe de 12,8 s à 0,29 s grâce au profileur. Quel était le point chaud ?
 + la lecture du fichier
 - la multiplication
 - le ramasse-miettes
@@ -473,17 +473,17 @@ ref: PPCS CM3, p. 46-59
 > La leçon : on mesure avant d'optimiser ; l'intuition se trompe d'endroit (p. 58-59).
 
 ? Dans un benchmark Go, à quoi servent `b.StopTimer()` et `b.StartTimer()` ?
-+ à exclure la préparation des données de la mesure
-- à limiter la durée du test
-- à lancer deux fois le code
-- à fixer le nombre de cœurs
-> Le `-8` à la fin du nom du benchmark, lui, donne le nombre de threads (p. 54-57).
++ à ne pas mesurer la préparation des données
+- à limiter la durée totale du test à une seconde
+- à lancer deux fois le code pour vérifier le résultat
+- à fixer le nombre de cœurs utilisés par le test
+> Le `-8` à la fin du nom du benchmark, lui, est la valeur de `GOMAXPROCS` : le nombre de cœurs que Go peut utiliser à la fois (p. 54-57).
 
 ? `GOGC=100` est la valeur par défaut. Quand le ramasse-miettes de Go se déclenche-t-il ?
 + quand le tas a doublé depuis la dernière collecte
-- toutes les 100 ms
-- quand 100 Mo sont utilisés
-- après 100 goroutines
+- toutes les 100 millisecondes, tant que le programme tourne
+- dès que le programme utilise plus de 100 Mo de mémoire
+- chaque fois que 100 nouvelles goroutines ont été lancées
 > 100 = croissance de 100 %. Plus la valeur est haute, plus les collectes sont *rares* ; `off` les coupe (p. 77 ; la diapo dit « agressif » pour 25000, c'est l'inverse).
 
 # interfaces | Interfaces et composition en Go
@@ -492,27 +492,27 @@ casse: L'oubli d'une méthode ne se voit qu'à l'usage, sauf si on force la vér
 ref: PPCS CM3, p. 60-70
 
 ? À quoi sert la ligne `var _ greatPacket = (*packet)(nil)` ?
-+ à faire vérifier par le compilateur que `*packet` satisfait l'interface
-- à allouer un paquet vide
-- à exporter le type
-- à éviter le ramasse-miettes
-> Elle ne coûte rien à l'exécution et casse la compilation si une méthode manque (p. 70).
++ à vérifier que `*packet` satisfait l'interface
+- à allouer un paquet vide au démarrage du programme
+- à rendre le type `packet` visible hors du package
+- à empêcher le ramasse-miettes d'effacer le paquet
+> C'est le compilateur qui vérifie : elle ne coûte rien à l'exécution et casse la compilation si une méthode manque (p. 70).
 
 ! F En Go, une structure doit écrire `implements Stringer` pour satisfaire cette interface.
 > La satisfaction est implicite : il suffit d'avoir la méthode `String() string`.
 
 ? Une structure `B` contient un champ anonyme `A`. Que gagne-t-elle ?
-+ les champs et méthodes de `A` sont accessibles directement sur `B`
-- `B` devient un sous-type de `A`
-- `A` devient privé
-- rien
++ elle a directement les champs et méthodes de `A`
+- elle devient un sous-type de `A`, comme par héritage
+- elle rend `A` privé : plus personne d'autre ne le voit
+- rien : il faut écrire `b.A.champ` à chaque fois
 > C'est de la composition : un `B` ne peut pas être passé là où on attend un `A`.
 
 ? Comment rend-on un identifiant visible hors du package ?
-+ en commençant son nom par une majuscule
-- avec `public`
-- avec `export`
-- en le déclarant dans `main`
++ son nom commence par une majuscule
+- on écrit `public` devant sa déclaration
+- on l'ajoute à une liste `export` du fichier
+- on le déclare dans le package `main`
 > `Print` est exporté, `print` ne l'est pas.
 
 # patrons | Factory et façade
@@ -521,11 +521,11 @@ casse: Une façade qui sait tout faire devient elle-même le sous-système compl
 ref: PPCS CM3, p. 71-76
 
 ? Que renvoie une factory en Go ?
-+ une interface, pour cacher le type concret
-- toujours un pointeur nul
++ une interface
+- un pointeur nul
 - un channel
-- le type concret, exporté
-> L'appelant ne dépend que du contrat ; on peut changer l'implémentation (p. 71-74).
+- le type concret
+> Elle cache le type concret : l'appelant ne dépend que du contrat, et on peut changer l'implémentation (p. 71-74).
 
 ? Tu veux un appel unique `LancerSimulation()` qui cache maillage, solveur et écriture. Quel patron ?
 + façade
@@ -534,7 +534,7 @@ ref: PPCS CM3, p. 71-76
 - visiteur
 > Une interface simplifiée devant plusieurs composants (p. 75).
 
-? Et pour choisir entre solveur CPU et GPU selon la machine ?
+? Le programme choisit entre un solveur CPU et un solveur GPU selon la machine. Quel patron ?
 + factory
 - façade
 - observateur
@@ -586,11 +586,11 @@ ref: PPCS CM2, p. 79-104
 > Les « trois amigos », 1997. Griesemer, Pike et Thompson ont fait Go (p. 82).
 
 ? Quel est l'intérêt de PlantUML ?
-+ le diagramme est du texte : on peut le versionner et le comparer dans git
-- il est plus joli
-- il génère le code C++
-- il vérifie les types
-> On décrit, il dessine (p. 83).
++ le diagramme est du texte, donc suivi par git
+- les diagrammes sont plus jolis qu'avec une souris
+- il génère le code C++ à partir du diagramme
+- il vérifie les types des classes dessinées
+> On peut le versionner et comparer deux versions. On décrit, il dessine (p. 83).
 
 ? Quel diagramme pour montrer l'ordre des messages entre `mpihead` et les `mpinode` ?
 + diagramme de séquence
@@ -612,18 +612,18 @@ ref: PPCS CM3, p. 6-17
 > Un cerveau, des bras, une mémoire (p. 13).
 
 ? Qu'est-ce qu'une étape de job (*job step*) ?
-+ un lancement parallèle à l'intérieur d'une allocation, souvent par `srun`
-- une ligne du script
-- un nœud réservé
-- un redémarrage
-> Un job peut contenir plusieurs étapes, successives ou simultanées (p. 14).
++ un lancement à l'intérieur d'une allocation
+- une ligne du script donné à `sbatch`
+- un nœud réservé, avec tous ses cœurs, pour le job
+- un redémarrage du job après une panne de nœud
+> Souvent un `srun`. Un job peut contenir plusieurs étapes, successives ou simultanées (p. 14).
 
 ? Un administrateur veut réparer un nœud sans tuer le job qui y tourne. Quel état demande-t-il ?
-+ *drain* : le nœud finit son job puis n'en prend plus
++ *drain*
 - *down*
 - *idle*
 - *completing*
-> Draining tant qu'un job tourne, drained ensuite (p. 16).
+> Le nœud finit son job puis n'en prend plus : *draining* tant qu'un job tourne, *drained* ensuite (p. 16).
 
 ? Remets les états normaux d'un job dans l'ordre.
 1) Pending
@@ -649,27 +649,27 @@ ref: PPCS CM3, p. 19-22 et 38-42
 % slurmCommande
 
 ? Que demande `srun -N 2 -n 8` ?
-+ 8 tâches réparties sur 2 nœuds
++ 8 tâches sur 2 nœuds
 - 2 tâches sur 8 nœuds
-- 16 tâches
+- 16 tâches, 8 par nœud
 - 8 nœuds de 2 cœurs
 > `-N` nœuds, `-n` tâches (p. 41).
 
-? Que fait `--exclusive` ?
+? Slurm : que fait l'option `--exclusive` ?
 + le job ne partage ses nœuds avec personne
 - le job passe en tête de file
 - il interdit les autres utilisateurs du cluster
 - il supprime la limite de temps
 > Indispensable pour des mesures de performance propres (p. 41).
 
-? Ton job va dépasser sa limite de temps. Que reçoit ton programme juste avant ?
-+ un signal SIGTERM, puis SIGKILL
-- un e-mail
-- rien
-- un SIGSEGV
-> On peut l'intercepter pour écrire un point de reprise (p. 42).
+? Ton job atteint sa limite de temps. Que reçoit ton programme avant d'être tué de force ?
++ un signal SIGTERM
+- un signal SIGSEGV
+- un e-mail du serveur
+- rien : il est tué d'un coup
+> Puis SIGKILL, 30 secondes plus tard par défaut. Pour être prévenu plus tôt et écrire un point de reprise, on demande `--signal` (p. 42).
 
-? Quelle commande montre la consommation d'un job *terminé* ?
+? Slurm : quelle commande montre la consommation d'un job *terminé* ?
 + `sacct`
 - `squeue`
 - `sstat`
@@ -686,25 +686,25 @@ ref: PPCS CM3, p. 25-30
 % backfill
 
 ? Pourquoi le backfilling a-t-il besoin d'une durée estimée ?
-+ pour garantir que le petit job finira avant le départ prévu du grand
-- pour facturer
-- pour choisir le nœud le plus rapide
-- pour calculer la QOS
-> C'est la condition : aucun retard pour le job prioritaire (p. 26).
++ pour savoir si le petit job finira à temps
+- pour facturer les heures avant même le départ du job
+- pour envoyer le job sur le nœud le plus rapide
+- pour calculer la priorité de tous les autres jobs
+> Il doit finir avant le départ prévu du grand : aucun retard pour le job prioritaire (p. 26).
 
 ? Que favorise le *fairshare* ?
-+ les utilisateurs qui ont peu consommé récemment par rapport à leur part
-- les plus gros jobs
-- les plus anciens comptes
-- les jobs GPU
-> Plus tu as calculé, plus ta priorité baisse (p. 25).
++ ceux qui ont peu calculé récemment
+- ceux qui demandent le plus de nœuds
+- ceux dont le compte est le plus ancien
+- ceux qui utilisent les GPU de la machine
+> Peu, par rapport à leur part : plus tu as calculé, plus ta priorité baisse (p. 25).
 
 ? À quoi sert l'*aging* ?
-+ à éviter qu'un job attende éternellement : sa priorité monte avec le temps
-- à supprimer les vieux jobs
-- à arrêter les nœuds anciens
-- à trier par date de naissance du compte
-> Sinon un gros job pourrait mourir de faim (p. 26).
++ à éviter qu'un job attende éternellement
+- à supprimer les jobs trop vieux de la file
+- à arrêter peu à peu les nœuds les plus anciens
+- à faire passer d'abord les plus anciens comptes
+> Sa priorité monte avec le temps d'attente. Sinon un gros job pourrait mourir de faim (p. 26).
 
 ? Associe chaque politique à son principe.
 & FIFO => premier arrivé, premier servi

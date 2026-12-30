@@ -9,7 +9,7 @@ ref: Fiche DDA, p. 2
 & risque réel => erreur moyenne sur toute la loi inconnue
 & risque empirique => erreur moyenne sur les n exemples
 & erreur de Bayes => la plus petite erreur possible
-> L'ERM minimise le deuxième en visant le premier.
+> L'ERM minimise le risque empirique, en visant le risque réel.
 
 ? Quelle est la règle de Bayes en classification 0/1 ?
 + répondre 1 si $P(Y=1 \mid X=x) > 1/2$
@@ -18,7 +18,7 @@ ref: Fiche DDA, p. 2
 - le plus proche voisin
 > Aucune méthode ne peut faire mieux.
 
-? Et en régression avec la perte carrée ?
+? Quelle est la règle de Bayes en régression, avec la perte carrée ?
 + $E[Y \mid X=x]$
 - la médiane de $Y$
 - la droite des moindres carrés
@@ -34,7 +34,7 @@ ref: Fiche DDA, p. 2
 - rien ne change sans nouvelles données
 > C'est le compromis biais-variance (p. 2-3).
 
-? Pose le diagnostic.
+? Erreur d'apprentissage, erreur de test : pose le diagnostic.
 & forte erreur sur l'apprentissage et sur le test => sous-apprentissage
 & erreur nulle sur l'apprentissage, forte sur le test => surapprentissage
 & erreur proche de celle de Bayes sur les deux => bon réglage
@@ -61,21 +61,21 @@ ref: Fiche DDA, p. 2-3
 - un bug de lecture
 > Remèdes : pénaliser, simplifier, ou plus de données.
 
-? Les deux erreurs sont élevées et proches. Diagnostic ?
-+ sous-apprentissage : la famille est trop simple
+? L'erreur d'apprentissage et l'erreur de test sont élevées et proches. Diagnostic ?
++ sous-apprentissage
 - surapprentissage
 - pas assez de données
 - $\lambda$ trop petit
-> Ajouter des données n'y changera rien.
+> La famille de modèles est trop simple : ajouter des données n'y changera rien.
 
-? Quand la famille $H$ grandit, à $n$ fixé…
-+ l'erreur d'approximation baisse et l'erreur d'estimation monte
-- les deux baissent
-- les deux montent
-- rien ne change
-> D'où un optimum au milieu.
+? Quand la famille de modèles $H$ grandit, à $n$ fixé…
++ l'approximation s'améliore, l'estimation se dégrade
+- l'approximation se dégrade, l'estimation s'améliore
+- les deux erreurs baissent ensemble jusqu'à zéro
+- les deux erreurs montent ensemble dès le début
+> L'erreur d'approximation baisse, l'erreur d'estimation monte : d'où un optimum au milieu.
 
-? Au tableau : la décomposition au point $x$.
+? Au tableau : la décomposition biais-variance de l'erreur au point $x$.
 * $E[(y-\hat h(x))^2] = \text{biais}^2 + \text{variance} + \sigma^2$
 * biais : écart entre la prédiction moyenne et la vraie fonction.
 * variance : dispersion de la prédiction quand on change d'échantillon.
@@ -100,10 +100,10 @@ ref: Fiche DDA, p. 4-6
 > Excellent et inutile : il faut regarder le rappel ou l'AUC.
 
 ? Que mesure l'AUC ?
-+ la probabilité qu'un positif soit mieux classé qu'un négatif
-- la proportion de bonnes réponses
-- le temps de calcul
-- la distance entre classes
++ la chance qu'un positif soit mieux classé qu'un négatif
+- la proportion de bonnes réponses, toutes classes confondues
+- la proportion de positifs que le modèle a bien retrouvés
+- la distance moyenne entre les deux classes
 > 0,5 = hasard ; 1 = parfait.
 
 % precisionRappel
@@ -118,18 +118,18 @@ ref: Fiche DDA, p. 4-6
 > (p. 4)
 
 ? k-NN avec $k = 1$, sans points en double : quelle erreur sur les données d'apprentissage ?
-+ 0 : chaque point est son propre voisin
++ 0
 - 1/2
 - l'erreur de Bayes
 - impossible à prévoir
-> Et pourtant il surapprend : petit $k$, forte variance (p. 5).
+> Chaque point est son propre voisin. Et pourtant il surapprend : petit $k$, forte variance (p. 5).
 
 ? Pourquoi règle-t-on les hyperparamètres par grille ou au hasard, et pas par descente de gradient ?
-+ l'erreur de validation est une boîte noire : ni formule, ni gradient
-- le gradient irait trop vite
-- il y a toujours trop peu d'hyperparamètres
-- cette erreur est une fonction linéaire
-> Elle est en plus coûteuse, bruitée et non convexe (p. 4).
++ l'erreur de validation n'a pas de gradient connu
+- le gradient irait trop vite et raterait le minimum
+- il y a trop peu d'hyperparamètres pour un gradient
+- l'erreur de validation est une fonction linéaire
+> C'est une boîte noire : ni formule, ni gradient. Elle est en plus coûteuse, bruitée et non convexe (p. 4).
 
 # regression | Moindres carrés
 une: $\hat\beta = (X^\top X)^{-1}X^\top Y$ : la droite qui minimise la somme des carrés des écarts verticaux.
@@ -147,29 +147,29 @@ ref: Fiche DDA, p. 7-8
 - de la validation croisée
 > Le problème est convexe : le point critique est le minimum global.
 
-? $d > n$ : plus de variables que d'exemples. Que se passe-t-il ?
-+ $X^\top X$ n'est pas inversible : une infinité de solutions
-- la solution est unique
-- l'erreur de test est nulle
-- on ne peut rien faire
-> Ridge ajoute $\lambda I$ et rend la matrice inversible.
+? Régression linéaire avec $d > n$ : plus de variables que d'exemples. Que se passe-t-il ?
++ il y a une infinité de solutions
+- la solution est unique, mais très bruitée
+- la solution est toujours le vecteur nul
+- l'erreur sur de nouvelles données est nulle
+> $X^\top X$ n'est pas inversible. Ridge ajoute $\lambda I$ et rend la matrice inversible.
 
 ? Pénalité $\ell_1$ (LASSO) contre $\ell_2$ (ridge) : que fait $\ell_1$ de particulier ?
-+ elle met des coefficients exactement à zéro
++ elle met des coefficients à zéro
 - elle a une solution explicite
-- elle augmente la variance
-- elle supprime le biais
-> Elle sélectionne donc des variables.
+- elle augmente beaucoup la variance
+- elle supprime complètement le biais
+> Exactement à zéro : elle sélectionne donc des variables.
 
 ! V Avec une constante dans le modèle, la somme des résidus des moindres carrés vaut zéro.
 > C'est la vérification à faire sur la copie (p. 8).
 
 ? Géométriquement, $\hat Y = X\hat\beta$ est…
-+ la projection orthogonale de $Y$ sur l'espace engendré par les colonnes de $X$
-- une rotation de $Y$
-- la moyenne des colonnes de $X$
-- la colonne de $X$ la plus proche de $Y$
-> Le résidu est orthogonal à chaque colonne de $X$ (p. 8).
++ la projection de $Y$ sur les colonnes de $X$
+- une rotation de $Y$ autour de l'origine
+- la moyenne des colonnes de $X$, pondérée par $Y$
+- la colonne de $X$ la plus proche de $Y$ en distance
+> Projection orthogonale sur l'espace qu'elles engendrent : le résidu est orthogonal à chaque colonne de $X$ (p. 8).
 
 ? $S_{xy} = 6$, $S_{xx} = 4$, $\bar x = 2$, $\bar y = 5$. Que vaut $\hat\beta_0$, l'ordonnée à l'origine ?
 = 2
@@ -190,15 +190,15 @@ ref: Fiche DDA, p. 10-11
 5) réajuster sur tous ses points
 > L'étape finale redonne la précision des moindres carrés.
 
-? Combien de points tire-t-on pour une droite ?
+? RANSAC : combien de points tire-t-on à chaque essai pour ajuster une droite ?
 = 2
 > Le minimum : plus on en tire, plus on risque d'en prendre un mauvais.
 
-? Pourquoi répète-t-on les tirages ?
-+ pour qu'au moins un tirage ne contienne aucun point aberrant
-- pour faire une moyenne
-- pour réduire le bruit
-- pour trier les points
+? Pourquoi RANSAC répète-t-il les tirages ?
++ pour tomber une fois sur un tirage sans point aberrant
+- pour faire ensuite la moyenne de tous les modèles trouvés
+- pour réduire le bruit de mesure de chaque point
+- pour trier les points du meilleur au moins bon
 > Probabilité de succès : $1 - (1 - w^m)^k$.
 
 ? RANSAC pour un *cercle* : combien de points tire-t-on à chaque essai ?
@@ -213,11 +213,11 @@ ref: Fiche DDA, p. 10-11
 > Le consensus devient l'ensemble entier, points aberrants compris (p. 10).
 
 ? Quelle différence entre RANSAC et le bootstrap ?
-+ RANSAC tire le minimum de points et garde le meilleur modèle ; le bootstrap retire $n$ points et fait une moyenne
-- aucune : ce sont deux noms de la même méthode
-- le bootstrap ignore les points aberrants, pas RANSAC
-- RANSAC tire avec remise, le bootstrap sans remise
-> Un point aberrant est dans 63 % des échantillons bootstrap : la moyenne en souffre (p. 10).
++ RANSAC garde le meilleur tirage, le bootstrap fait une moyenne
+- aucune : ce sont deux noms donnés à la même méthode
+- le bootstrap écarte les points aberrants, RANSAC les garde tous
+- RANSAC tire avec remise, le bootstrap toujours sans remise
+> RANSAC tire le minimum de points ; le bootstrap en retire $n$, avec remise. Un point aberrant est dans 63 % des échantillons bootstrap : la moyenne en souffre (p. 10).
 
 # kmeans | K-means
 une: On alterne : chaque point va au centre le plus proche, chaque centre va à la moyenne de ses points ; la somme des carrés ne fait que baisser.
@@ -226,19 +226,19 @@ ref: Fiche DDA, p. 12-16
 
 % kmeansIter
 
-? Pourquoi l'algorithme s'arrête-t-il forcément ?
-+ l'objectif baisse à chaque étape et le nombre de partitions est fini
-- parce qu'on fixe 100 tours
-- parce que l'objectif est convexe
-- grâce au hasard
-> Fini ne veut pas dire optimal.
+? Pourquoi k-means s'arrête-t-il forcément ?
++ l'objectif baisse et les partitions sont en nombre fini
+- l'objectif est convexe : il n'a qu'un seul minimum
+- on l'arrête toujours après un nombre fixé de tours
+- le hasard du départ finit toujours par le stabiliser
+> L'objectif baisse à chaque étape. Mais fini ne veut pas dire optimal.
 
-? L'objectif baisse toujours quand $k$ augmente. Comment choisir $k$ ?
-+ chercher le coude, ou utiliser un score comme la silhouette
-- prendre $k = n$
-- prendre le plus petit objectif
-- toujours $k = 2$
-> Avec $k = n$, l'objectif vaut 0 et on n'a rien appris.
+? L'objectif de k-means baisse toujours quand $k$ augmente. Comment choisir $k$ ?
++ au coude de la courbe
+- $k = n$, un groupe par point
+- là où l'objectif est le plus petit
+- $k = 2$, puis on coupe chaque groupe
+> Ou avec un score comme la silhouette. Avec $k = n$, l'objectif vaut 0 et on n'a rien appris.
 
 ? Quel type de groupes k-means trouve-t-il mal ?
 + des groupes allongés ou emboîtés
@@ -247,12 +247,12 @@ ref: Fiche DDA, p. 12-16
 - des groupes de même taille
 > Il découpe l'espace par des frontières droites entre centres.
 
-? Que change la version « soft » (mélange de gaussiennes, EM) ?
-+ chaque point appartient à chaque groupe avec une probabilité
-- les centres sont fixes
-- il n'y a plus de centres
-- la distance devient $\ell_1$
-> k-means est la limite quand la variance tend vers 0.
+? Que change la version « soft » de k-means (mélange de gaussiennes, EM) ?
++ un point peut appartenir à plusieurs groupes
+- les centres sont fixés une fois pour toutes
+- il n'y a plus de centres, seulement des frontières
+- la distance devient une somme de valeurs absolues
+> Chacun avec une probabilité. k-means est la limite quand la variance tend vers 0.
 
 # arbres | Arbres de décision
 une: On coupe l'espace en deux, encore et encore, en choisissant à chaque fois la coupure qui rend les morceaux les plus purs.
@@ -263,12 +263,12 @@ ref: Fiche DDA, p. 17-18
 
 % gini
 
-? Comment l'algorithme choisit-il une coupure ?
-+ il essaie toutes les variables et tous les seuils, et garde le plus gros gain de pureté
-- au hasard
-- selon la moyenne
-- par descente de gradient
-> Glouton : le meilleur choix maintenant, pas le meilleur arbre.
+? Comment un arbre de décision choisit-il une coupure ?
++ il les essaie toutes et garde la meilleure
+- il tire une variable et un seuil au hasard
+- il coupe toujours à la moyenne de la variable
+- il descend le gradient de l'erreur de test
+> Toutes les variables, tous les seuils, et le plus gros gain de pureté. C'est glouton : le meilleur choix maintenant, pas le meilleur arbre.
 
 ? Combien vaut l'entropie d'un nœud avec 50 % de chaque classe (deux classes, en bits) ?
 = 1
@@ -282,16 +282,16 @@ ref: Fiche DDA, p. 17-18
 > Ou en moyennant beaucoup d'arbres : la forêt.
 
 ? Quel est le grand défaut d'un arbre seul ?
-+ il est instable : quelques données changent, et l'arbre change
++ il est instable
 - il refuse les variables catégorielles
 - il faut normaliser les variables avant
 - il ne sait pas faire de régression
-> Forte variance : c'est elle que les forêts réduisent (p. 18).
+> Quelques données changent, et l'arbre change. Forte variance : c'est elle que les forêts réduisent (p. 18).
 
 ! F Il faut centrer et réduire les variables avant d'apprendre un arbre.
 > Une coupure $x \le s$ ne dépend que de l'ordre des valeurs (p. 18).
 
-? En régression, que prédit une feuille ?
+? Arbre de régression : que prédit une feuille ?
 + la moyenne des $y$ de ses points
 - leur maximum
 - une droite ajustée sur ses points
@@ -310,16 +310,16 @@ ref: Fiche DDA, p. 22
 ? Associe chaque méthode à ce qu'elle réduit surtout.
 & forêt aléatoire => la variance
 & boosting => le biais
-> Des arbres profonds pour la première, des arbres courts pour le second.
+> Des arbres profonds pour la forêt, des arbres courts pour le boosting.
 
 ? Quel hasard ajoute une forêt aléatoire par rapport au bagging ?
-+ à chaque coupure, on ne regarde qu'un sous-ensemble de variables
-- on change les étiquettes
-- on tire la profondeur au sort
-- aucun
-> Pour décorréler les arbres.
++ chaque coupure ne voit que quelques variables
+- quelques étiquettes sont changées dans chaque arbre
+- la profondeur de chaque arbre est tirée au sort
+- aucun : ce sont deux noms de la même méthode
+> Un sous-ensemble tiré à chaque coupure, pour décorréler les arbres.
 
-? Laquelle se parallélise le mieux ?
+? Forêt aléatoire ou boosting : laquelle de ces méthodes se parallélise le mieux ?
 + la forêt aléatoire : chaque arbre est indépendant
 - le boosting : chaque arbre est indépendant
 - les deux pareil
@@ -329,11 +329,11 @@ ref: Fiche DDA, p. 22
 % bootstrap
 
 ? À quoi servent les points qu'un échantillon bootstrap a laissés de côté ?
-+ à estimer l'erreur sans jeu de test : c'est l'erreur *out-of-bag*
-- à rien, on les jette
-- à initialiser l'arbre suivant
-- à calculer la profondeur
-> Environ 37 % des points pour chaque arbre (p. 23).
++ à estimer l'erreur sans jeu de test
+- à rien : on les jette après chaque tirage
+- à initialiser l'arbre suivant de la forêt
+- à choisir la profondeur maximale des arbres
+> C'est l'erreur *out-of-bag*. Environ 37 % des points pour chaque arbre (p. 23).
 
 ? Remets une étape d'AdaBoost dans l'ordre.
 1) apprendre un classifieur faible avec les poids actuels
@@ -355,18 +355,18 @@ casse: Seuls les vecteurs de support comptent : enlever les autres points ne cha
 ref: Fiche DDA, p. 22
 
 ? Que fait un grand $C$ dans un SVM ?
-+ il punit fort les erreurs : marge étroite, risque de surapprentissage
-- il élargit la marge
++ il punit fort les erreurs
+- il élargit la marge le plus possible
 - il augmente le nombre de classes
-- rien
-> Petit $C$ : marge large, plus d'erreurs tolérées.
+- il ajoute des points d'apprentissage
+> Marge étroite, risque de surapprentissage. Petit $C$ : marge large, plus d'erreurs tolérées.
 
 ? Qu'est-ce que l'astuce du noyau ?
-+ remplacer les produits scalaires par $K(x,x')$, sans calculer les nouvelles coordonnées
-- supprimer des variables
-- diviser les données
-- chercher un minimum local
-> Le noyau RBF correspond à un espace de dimension infinie.
++ remplacer les produits scalaires par $K(x,x')$
+- supprimer les variables qui ont le moins de poids
+- couper les données en blocs, puis faire la moyenne
+- chercher un minimum local plutôt que le minimum global
+> Sans jamais calculer les nouvelles coordonnées : le noyau RBF correspond à un espace de dimension infinie.
 
 ? Dans un SVM à marge souple, un point a $0 < \hat\alpha_i < C$. Où est-il ?
 + exactement sur la marge
@@ -376,10 +376,10 @@ ref: Fiche DDA, p. 22
 > $\hat\alpha_i = 0$ : bien classé, au-delà de la marge. $\hat\alpha_i = C$ : dans la marge ou mal classé (p. 22).
 
 ? Pourquoi normaliser les variables avant un k-NN ou un SVM ?
-+ sinon la variable à la plus grande échelle domine la distance
-- pour réduire $n$
-- pour rendre les classes équilibrées
-- c'est inutile
++ sinon la plus grande échelle domine la distance
+- sinon les classes ne sont plus du tout équilibrées
+- pour réduire le nombre d'exemples à comparer
+- pour rien : la distance ne dépend pas des échelles
 > Un salaire en euros écraserait un âge en années.
 
 # acp | ACP et dimension réduite
@@ -390,11 +390,11 @@ ref: Fiche DDA, p. 23-24
 % acpVariance
 
 ? Quel lien entre ACP et SVD ?
-+ ACP = SVD de la matrice centrée ; la variance expliquée est $\sigma_i^2 / \sum \sigma_j^2$
-- aucun
-- l'ACP n'utilise que $U$
-- la SVD est une approximation de l'ACP
-> Le même outil que dans MPNA.
++ l'ACP est la SVD de la matrice centrée
+- aucun : l'une trie les points, l'autre les regroupe
+- la SVD est une version approchée de l'ACP
+- l'ACP est la SVD de la matrice inversée
+> La variance expliquée par l'axe $i$ est $\sigma_i^2 / \sum \sigma_j^2$. Le même outil que dans MPNA.
 
 ! F La direction de plus grande variance est toujours la meilleure pour séparer deux classes.
 > L'ACP ne regarde pas les étiquettes. La LDA, si.
@@ -413,19 +413,19 @@ ref: Fiche DDA, p. 23-24
 - trier les lignes
 > Sinon la variable aux plus grands nombres prend toute la variance.
 
-? Tu gardes $r$ composantes. Qu'as-tu gagné, en langage de matrices ?
-+ la meilleure approximation de rang $r$ de la matrice centrée
+? Tu gardes $r$ composantes d'une ACP. Qu'as-tu gagné, en langage de matrices ?
++ la meilleure approximation de rang $r$
 - l'inverse de la matrice de covariance
 - une matrice diagonale de taille $r$
 - les $r$ lignes les plus importantes
-> C'est la SVD tronquée, meilleure au sens des moindres carrés (p. 23).
+> De la matrice centrée : c'est la SVD tronquée, meilleure au sens des moindres carrés (p. 23).
 
 ? Compléter une matrice en minimisant son rang est trop dur. Par quoi remplace-t-on le rang ?
-+ la norme nucléaire : la somme des valeurs singulières
-- le déterminant
-- la trace
++ la norme nucléaire
+- le déterminant de la matrice
+- la trace de la matrice
 - le nombre de zéros
-> Le même tour que $\ell_1$ à la place de $\ell_0$ : un remplaçant convexe (p. 24).
+> La somme des valeurs singulières. Le même tour que $\ell_1$ à la place de $\ell_0$ : un remplaçant convexe (p. 24).
 
 # profond | Réseaux de neurones
 une: Des couches affines séparées par des non-linéarités, réglées par descente de gradient stochastique ; la rétropropagation calcule tous les gradients en une passe arrière.
@@ -435,18 +435,18 @@ ref: Fiche DDA, p. 5-6
 % paramReseau
 
 ? Que calcule la rétropropagation ?
-+ le gradient de la perte par rapport à tous les poids, par la règle de la chaîne
++ le gradient de la perte
 - les poids optimaux
-- le nombre de couches
+- le meilleur nombre de couches
 - l'erreur de test
-> Pour un coût proche de deux passes avant.
+> Par rapport à tous les poids, avec la règle de la chaîne, pour un coût proche de deux passes avant.
 
 ? Pourquoi « stochastique » dans SGD ?
-+ le gradient est estimé sur un petit lot tiré au hasard
-- les poids sont aléatoires
-- la perte est aléatoire
-- on tire le pas au sort
-> Moins cher par pas, et le bruit aide à généraliser.
++ le gradient est estimé sur un petit lot
+- les poids sont tirés au hasard à chaque pas
+- la perte contient un terme aléatoire
+- la taille du pas est tirée au sort
+> Un lot tiré au hasard : moins cher par pas, et le bruit aide à généraliser.
 
 ? Un pas d'apprentissage trop grand provoque…
 + une perte qui oscille ou diverge
@@ -456,10 +456,10 @@ ref: Fiche DDA, p. 5-6
 > Trop petit : c'est juste très long.
 
 ? Que fait l'arrêt précoce ?
-+ il stoppe l'entraînement quand l'erreur de validation remonte
-- il stoppe après un temps fixé
-- il supprime les couches inutiles
-- il arrête les neurones morts
++ il stoppe quand l'erreur de validation remonte
+- il stoppe après un nombre de pas fixé d'avance
+- il supprime les couches qui ne servent presque pas
+- il éteint des neurones au hasard à chaque pas
 > Une régularisation presque gratuite (p. 5-6).
 
 ? Lesquels sont des hyperparamètres d'un réseau ?
@@ -489,11 +489,11 @@ ref: Fiche DDA, p. 19
 % bayes
 
 ? Une intrusion ou un court-circuit peuvent déclencher l'alarme, sans rapport entre eux. Elle sonne, et tu apprends qu'il y a un court-circuit. Que devient la probabilité d'une intrusion ?
-+ elle baisse : une cause suffit à expliquer l'alarme
++ elle baisse
 - elle monte
 - elle ne change pas
 - elle vaut 1
-> C'est l'effet d'explication (*explaining away*).
+> Une cause suffit à expliquer l'alarme : c'est l'effet d'explication (*explaining away*).
 
 ? Trois variables binaires en chaîne $A \to B \to C$. Combien de probabilités faut-il donner ?
 = 5

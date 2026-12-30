@@ -11,7 +11,7 @@ Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des
 ## Les règles
 
 - **La carte suivante est cachée.** On ne voit que le cours, jamais la notion. Le hasard mélange trois sources : les notions en cours, les rappels du jour et les vieux souvenirs.
-- **Trois notions en cours.** Quand l'une est sue, une inconnue prend sa place. À la première rencontre, on devine avant d'apprendre.
+- **L'inconnue.** De trois à huit notions sont en cours. Quand l'une est sue, une inconnue prend sa place, et une autre peut surgir à tout moment. À la première rencontre, on devine avant d'apprendre.
 - **Le pari.** À chaque réponse, on dit si on est sûr. Se tromper en étant sûr coûte plus que cela ne rapporte : le mieux est d'être honnête.
 - **Les rappels.** Une notion sue revient le lendemain, puis à 3, 7, 21 et 45 jours. Retrouvée trois jours différents, elle est acquise.
 - **Les surprises.** Coffres, quitte ou double, éclairs de 45 secondes, examen de la semaine, et des missions scellées : partir lire ou regarder quelque chose, puis revenir répondre à des questions dessus.

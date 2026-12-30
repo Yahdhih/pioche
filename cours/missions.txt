@@ -147,11 +147,11 @@ cherche: Pourquoi un JIT peut-il battre un compilateur classique ?
 cherche: Quel est son prix au démarrage ?
 
 ? Que sait un compilateur JIT qu'un compilateur classique ne sait pas ?
-+ ce qui se passe vraiment à l'exécution : types réels, branches chaudes
-- la norme du langage
-- la taille des registres
-- rien de plus
-> Il peut spécialiser le code pour le cas observé, et revenir en arrière si l'hypothèse casse.
++ les types et branches vus pendant l'exécution
+- la norme exacte du langage que le programme utilise
+- la taille et le nombre de registres du processeur
+- rien de plus : il est seulement plus rapide à lancer
+> Ce qui se passe vraiment, ici, maintenant. Il peut spécialiser le code pour le cas observé, et revenir en arrière si l'hypothèse casse.
 
 # c-regex | Expressions régulières et automates | 17 | video | en | https://www.youtube.com/watch?v=528Jc3q86F8
 de: Computerphile
@@ -161,11 +161,11 @@ cherche: Que peut reconnaître une expression régulière ?
 cherche: Que ne pourra-t-elle jamais reconnaître ?
 
 ? Lequel de ces langages n'est PAS reconnaissable par une expression régulière (au sens strict) ?
-+ les parenthèses bien équilibrées, de profondeur quelconque
-- les entiers décimaux
-- les identifiants
++ les parenthèses bien équilibrées
+- les nombres entiers en base dix
+- les identifiants d'un langage comme C
 - les mots de longueur paire
-> Il faut compter sans limite : un automate fini a un nombre fini d'états.
+> À une profondeur quelconque, il faut compter sans limite : un automate fini a un nombre fini d'états.
 
 # c-llvm100 | LLVM en 3 minutes | 3 | video | en | https://www.youtube.com/watch?v=BT2Cv-Tjq7Q
 de: Fireship
@@ -189,11 +189,11 @@ cherche: Combien de couleurs a-t-on, et pourquoi ?
 cherche: Quel lien avec une carte de géographie ?
 
 ? Colorier un graphe quelconque avec $K$ couleurs, pour $K \ge 3$, est un problème…
-+ NP-complet : on utilise une heuristique
-- facile, en temps linéaire
-- impossible
-- résolu par un tri
-> D'où l'idée de Chaitin : retirer d'abord les nœuds de degré inférieur à $K$.
++ NP-complet
+- linéaire
+- indécidable
+- un simple tri
+> On utilise donc une heuristique, comme celle de Chaitin : retirer d'abord les nœuds de degré inférieur à $K$.
 
 # c-godbolt | Qu'a fait mon compilateur pour moi ? | 76 | video | en | https://www.youtube.com/watch?v=bSkpMdDe4g4
 de: Matt Godbolt, CppCon 2017
@@ -203,11 +203,11 @@ cherche: Quelles astuces surprenantes voit-on dans l'assembleur ?
 cherche: Pourquoi une division par une constante n'utilise-t-elle pas `div` ?
 
 ? Tu écris `x / 10` avec `x` non signé. Que génère un bon compilateur ?
-+ une multiplication par une constante, puis un décalage
-- une instruction `div`
-- une boucle de soustractions
-- un appel de bibliothèque
-> Une division entière coûte des dizaines de cycles, une multiplication environ 3.
++ une multiplication, puis un décalage
+- une instruction de division `div`
+- une boucle de soustractions successives
+- un appel à une fonction de bibliothèque
+> On multiplie par une constante bien choisie. Une division entière coûte des dizaines de cycles, une multiplication environ 3.
 
 # c-ssago | SSA dans le compilateur Go | 35 | video | en | https://www.youtube.com/watch?v=uTMvKVma5ms
 de: Keith Randall, GopherCon 2017
@@ -239,18 +239,18 @@ cherche: Ajoute l'option `-emit-llvm` avec clang : reconnais-tu l'IR ?
 cherche: Remplace `x*8` par `x/8`, puis par `x/10`.
 
 ? En `-O2`, que devient `x * 8` ?
-+ un décalage de 3 bits à gauche (ou un `lea`)
-- une multiplication `imul`
-- trois additions en mémoire
-- un appel à `mul8`
-> $8 = 2^3$.
++ un décalage à gauche de 3 bits
+- une multiplication avec `imul`
+- trois additions, faites en mémoire
+- un appel à la fonction `mul8`
+> $8 = 2^3$. On voit parfois un `lea`, qui fait la même chose.
 
 ? Pour un `int` signé, `x / 8` demande plus d'instructions que `x * 8`. Pourquoi ?
-+ la division du C arrondit vers zéro, le décalage arrondit vers $-\infty$ : il faut corriger les négatifs
-- la division est interdite
-- 8 n'est pas une puissance de 2
-- le compilateur est moins bon en division
-> Avec `unsigned`, un seul décalage suffit.
++ il faut corriger l'arrondi des négatifs
+- la division entière signée est interdite en C
+- 8 n'est pas une puissance de 2 pour un `int`
+- le compilateur optimise mal toutes les divisions
+> La division du C arrondit vers zéro, le décalage vers $-\infty$. Avec `unsigned`, un seul décalage suffit.
 
 # c-labo-regex | Labo : écris les jetons de Tiger | 10 | labo | fr | https://regex101.com/
 de: regex101
@@ -319,7 +319,7 @@ cherche: Quelle est la formule avec $m$ et $p$ ?
 = 9
 > $m \pm \sqrt{m^2 - p} = 5 \pm 4$.
 
-? Et la plus petite ?
+? Matrice 2×2 de moyenne diagonale $m = 5$ et de déterminant $p = 9$. Quelle est la plus *petite* valeur propre ?
 = 1
 > La somme vaut 10 (la trace), le produit 9 (le déterminant).
 
@@ -384,11 +384,11 @@ cherche: Pourquoi la solution se trouve-t-elle dans cet espace ?
 cherche: De quelle seule opération sur $A$ a-t-on besoin ?
 
 ? De quoi une méthode de Krylov a-t-elle besoin sur la matrice $A$ ?
-+ seulement de savoir calculer $A v$
++ de savoir calculer $A v$
 - de sa factorisation LU
-- de son inverse
-- de ses valeurs propres
-> C'est pour cela qu'elles conviennent aux matrices creuses, et même aux matrices jamais stockées.
+- de son inverse, même approchée
+- de toutes ses valeurs propres
+> Rien d'autre : c'est pour cela qu'elles conviennent aux matrices creuses, et même aux matrices jamais stockées.
 
 # m-cg | Le gradient conjugué en 10 minutes | 10 | video | en | https://www.youtube.com/watch?v=eAYohMUpPMA
 de: Tom Carlone
@@ -453,11 +453,11 @@ cherche: Quel est le centre, quel est le rayon ?
 cherche: Quelle composante du vecteur propre choisit-on dans la preuve ?
 
 ? Dans la preuve de Gershgorin, quelle ligne regarde-t-on ?
-+ celle où le vecteur propre a sa plus grande composante en valeur absolue
-- la première
-- celle de plus petite norme
-- une ligne au hasard
-> On divise par cette composante : tous les rapports sont alors $\le 1$.
++ celle de la plus grande composante du vecteur
+- la première, puis on recommence sur les autres
+- celle qui a la plus petite norme dans la matrice
+- une ligne tirée au hasard : toutes se valent
+> La plus grande en valeur absolue, dans le vecteur propre. On divise par elle : tous les rapports sont alors $\le 1$.
 
 # m-block | Le blocage de cache, mesuré | 12 | video | en | https://www.youtube.com/watch?v=G92BCtfTwOE
 de: Creel
@@ -551,10 +551,10 @@ cherche: Quels appels système créent l'isolation ?
 cherche: Pourquoi `ps` montre-t-il encore les processus de l'hôte au début ?
 
 ? Dans un conteneur écrit à la main, `ps` affiche encore tous les processus de la machine. Que manque-t-il ?
-+ monter un nouveau `/proc` dans le namespace
-- un cgroup
-- un réseau
-- une image plus petite
++ un nouveau `/proc`, monté dans le conteneur
+- un cgroup, pour limiter les processus visibles
+- un réseau séparé, avec sa propre adresse
+- une image plus petite, sans la commande `ps`
 > `ps` lit `/proc` : tant que c'est celui de l'hôte, il voit tout.
 
 # p-dock | Docker en 2 minutes | 2 | video | en | https://www.youtube.com/watch?v=Gjnup-PuquQ
@@ -579,11 +579,11 @@ cherche: Que fait le plan de contrôle ?
 cherche: Que veut dire « état désiré » ?
 
 ? Dans Kubernetes, tu demandes 3 répliques et un nœud tombe. Que se passe-t-il ?
-+ le système relance ailleurs les pods manquants pour revenir à l'état désiré
-- rien, il faut intervenir
-- tout s'arrête
-- il passe à 2 répliques définitivement
-> On décrit un but, pas une suite de commandes.
++ il relance ailleurs les pods manquants
+- rien : un humain doit les relancer
+- tout s'arrête, pour éviter les erreurs
+- il reste à 2 répliques, définitivement
+> Le système revient à l'état désiré : on décrit un but, pas une suite de commandes.
 
 # p-go100 | Go en 2 minutes | 2 | video | en | https://www.youtube.com/watch?v=446E-r0rXHI
 de: Fireship
@@ -614,11 +614,11 @@ cherche: Que contient la structure `hchan` ?
 cherche: Que devient une goroutine bloquée sur un envoi ?
 
 ? Une goroutine envoie dans un channel plein. Que fait l'exécutif ?
-+ il endort la *goroutine* et donne son thread à une autre
-- il bloque le thread du système
-- il agrandit le tampon
-- il jette la valeur
-> C'est ce qui permet des milliers d'attentes sans milliers de threads.
++ il endort la goroutine, pas le thread
+- il bloque le thread du système d'exploitation
+- il agrandit le tampon du channel
+- il jette la valeur et continue
+> Le thread passe à une autre goroutine. C'est ce qui permet des milliers d'attentes sans milliers de threads.
 
 # p-sched | La saga de l'ordonnanceur | 31 | video | en | https://www.youtube.com/watch?v=YHRO5WQGh0k
 de: Kavya Joshi, GopherCon 2018
@@ -628,10 +628,10 @@ cherche: Pourquoi une file par processeur plutôt qu'une file globale ?
 cherche: Que fait un processeur dont la file est vide ?
 
 ? La file locale d'un processeur Go est vide. Que fait-il ?
-+ il vole la moitié de la file d'un autre
-- il s'arrête
-- il attend une seconde
-- il crée des goroutines
++ il vole la moitié d'une autre file
+- il s'arrête jusqu'à la fin du programme
+- il attend une seconde, puis regarde à nouveau
+- il crée lui-même de nouvelles goroutines
 > *Work stealing* : le même principe que TBB ou Cilk.
 
 # p-prof | Un programme Go, trois profils | 43 | video | en | https://www.youtube.com/watch?v=nok0aYiGiYA
@@ -674,10 +674,10 @@ cherche: Que veulent dire `?` et `!` ?
 cherche: Les processus partagent-ils des variables ?
 
 ? Dans la notation CSP de 1978, que veut dire `ouest?c` ?
-+ recevoir une valeur du processus `ouest` et la mettre dans `c`
-- envoyer `c` à `ouest`
-- tester si `ouest` existe
-- créer un processus
++ recevoir une valeur de `ouest` dans `c`
+- envoyer la valeur de `c` à `ouest`
+- tester si le processus `ouest` existe
+- créer un processus `ouest` nommé `c`
 > `?` reçoit, `!` envoie : `est!c` envoie `c` au processus `est`.
 
 # p-goact | Pourquoi Go a réussi | 25 | pdf | en | logiciel_pour_HPC/tps_prof/PPCS-CM2-2026/support-bibliographique/The Go Programming Language and Environment - May2022.pdf
@@ -695,11 +695,11 @@ cherche: Quelles commandes pour voir, soumettre, annuler ?
 cherche: Que veut dire l'état `PD` ?
 
 ? Dans `squeue`, que veut dire l'état `PD` ?
-+ *pending* : le job attend
++ *pending*
 - *paused*
 - *done*
 - *preempted*
-> `R` : en cours ; `CG` : fin en cours de nettoyage.
+> Le job attend. `R` : en cours ; `CG` : fin en cours de nettoyage.
 
 # p-slurmprio | Comment Slurm calcule une priorité | 12 | page | en | https://slurm.schedmd.com/priority_multifactor.html
 de: Documentation de Slurm
@@ -709,11 +709,11 @@ cherche: Quels sont les facteurs ?
 cherche: Entre quelles valeurs varie chacun ?
 
 ? Dans Slurm, chaque facteur de priorité vaut…
-+ un nombre entre 0 et 1, multiplié par un poids
-- un entier entre 1 et 100
++ entre 0 et 1
+- entre 1 et 100
 - un nombre de secondes
-- le nombre de nœuds demandés
-> La somme pondérée donne la priorité : les poids sont choisis par l'administrateur.
+- un nombre de nœuds
+> On le multiplie par un poids. La somme pondérée donne la priorité : les poids sont choisis par l'administrateur.
 
 # p-bf | Le backfilling, dans la doc | 10 | page | en | https://slurm.schedmd.com/sched_config.html
 de: Documentation de Slurm
@@ -765,11 +765,11 @@ cherche: Fais les pages 1 à 5, en prédisant chaque sortie avant de lancer.
 cherche: Enlève le `close` de la page 4 : que se passe-t-il ?
 
 ? Dans le Tour of Go, on enlève `close(c)` et on garde `for i := range c`. Que voit-on ?
-+ `fatal error: all goroutines are asleep - deadlock!`
-- une boucle infinie silencieuse
-- des zéros sans fin
-- rien de spécial
-> `range` attend une valeur qui ne viendra jamais ; l'exécutif détecte que plus personne ne peut avancer.
++ le programme s'arrête : *deadlock*
+- une boucle infinie, sans aucun message
+- des zéros affichés sans fin
+- rien de spécial : la boucle finit normalement
+> `fatal error: all goroutines are asleep - deadlock!` : `range` attend une valeur qui ne viendra jamais, et l'exécutif voit que plus personne ne peut avancer.
 
 # p-pipe | Pipelines et annulation | 20 | page | en | https://go.dev/blog/pipelines
 de: Blog officiel de Go
@@ -786,11 +786,11 @@ cherche: Dessine `mpihead` qui envoie à deux `mpinode` et reçoit leurs répons
 cherche: Quelle flèche pour une réponse ?
 
 ? Dans PlantUML, quelle flèche dessine-t-on d'habitude pour une réponse ?
-+ `-->` (en pointillés)
++ `-->`
 - `==>`
 - `<<`
 - `~~`
-> `->` est un trait plein, `-->` des pointillés.
+> En pointillés, quand `->` est un trait plein.
 
 # a-perf | Les performances comptent | 42 | video | en | https://www.youtube.com/watch?v=r-TLSBdHe1A
 de: Emery Berger, Strange Loop 2019
@@ -800,11 +800,11 @@ cherche: Quel détail absurde peut changer un temps d'exécution ?
 cherche: Comment fait-il pour neutraliser la disposition en mémoire ?
 
 ? Selon Berger, qu'est-ce qui peut fausser une comparaison entre deux versions d'un code ?
-+ la disposition en mémoire, changée par exemple par la taille des variables d'environnement
-- la couleur du terminal
-- le langage des commentaires
-- l'ordre alphabétique des fonctions seulement
-> Même le nom de l'utilisateur peut déplacer la pile. D'où l'outil Stabilizer, qui la rend aléatoire.
++ la disposition du code et des données en mémoire
+- la couleur et la police utilisées par le terminal
+- la langue dans laquelle les commentaires sont écrits
+- la version du système de gestion de code (git)
+> Même la taille des variables d'environnement ou le nom de l'utilisateur peut déplacer la pile. D'où l'outil Stabilizer, qui la rend aléatoire.
 
 # a-meyers | Les caches, et pourquoi tu devrais t'en soucier | 77 | video | en | https://www.youtube.com/watch?v=WDIkqP4JbkE
 de: Scott Meyers, code::dive 2014
@@ -876,11 +876,11 @@ cherche: Pourquoi 0,1 + 0,2 ne donne-t-il pas 0,3 ?
 cherche: Quel est l'équivalent décimal du problème ?
 
 ? Pourquoi $0{,}1$ n'est-il pas exact en `double` ?
-+ son développement en base 2 est infini, comme $1/3$ en base 10
-- il est trop petit
-- le processeur arrondit au hasard
-- c'est un bug de Python
-> On garde 53 bits : le reste est perdu.
++ son écriture en base 2 ne finit pas
+- il est plus petit que le plus petit `double`
+- le processeur arrondit chaque nombre au hasard
+- c'est un défaut de Python, corrigé en C
+> Comme $1/3$ en base 10. On garde 53 bits : le reste est perdu.
 
 # a-dram | Comment marche la mémoire | 36 | video | en | https://www.youtube.com/watch?v=7J7X7aZvMXQ
 de: Branch Education
@@ -891,9 +891,9 @@ cherche: Pourquoi faut-il la rafraîchir ?
 
 ? De quoi est faite une cellule de DRAM ?
 + un transistor et un condensateur
-- six transistors
-- une bobine
-- deux diodes
+- six transistors, montés en deux inverseurs
+- une bobine et un petit aimant
+- deux diodes montées tête-bêche
 > Le condensateur fuit : d'où le rafraîchissement. Six transistors, c'est la SRAM des caches.
 
 # a-omp1 | OpenMP avec Tim Mattson, module 1 | 8 | video | en | https://www.youtube.com/watch?v=cMWGeJyrc9w
@@ -918,11 +918,11 @@ cherche: Pourquoi modifier un élément sur 16 prend-il autant de temps que les 
 cherche: Dans quel exemple voit-on l'associativité ?
 
 ? Un tableau d'`int` : la boucle avec un pas de 16 fait 16 fois moins de travail, mais prend presque le même temps. Pourquoi ?
-+ les deux boucles lisent les mêmes lignes de cache, et c'est la mémoire qui coûte
-- le processeur devine le pas
-- la multiplication est gratuite
-- le compilateur annule la boucle
-> 16 `int` = 64 octets = une ligne.
++ elles lisent les mêmes lignes de cache
+- le processeur devine le pas et saute les calculs
+- la multiplication est gratuite sur un processeur récent
+- le compilateur transforme la première en la seconde
+> 16 `int` = 64 octets = une ligne : c'est la mémoire qui coûte, pas le calcul.
 
 # a-assoc | Le pas qui tue le cache | 10 | page | en | https://en.algorithmica.org/hpc/cpu-cache/associativity/
 de: Algorithmica, Sergey Slotin
@@ -932,10 +932,10 @@ cherche: Pourquoi un pas de 256 est-il bien pire qu'un pas de 257 ?
 cherche: Que faut-il éviter pour la taille d'une matrice ?
 
 ? Pourquoi éviter une matrice dont la ligne fait exactement une grande puissance de 2 octets ?
-+ les éléments d'une colonne tombent tous dans le même ensemble du cache
-- la mémoire est alors plus lente
-- le compilateur refuse
-- les entiers débordent
++ toute une colonne tombe dans le même ensemble du cache
+- la mémoire vive devient plus lente à ces adresses précises
+- le compilateur refuse de vectoriser ces boucles-là
+- le calcul de l'adresse déborde de la taille d'un entier
 > Conflits d'associativité : le cache est presque vide, et pourtant on manque.
 
 # a-red | Vectoriser une somme | 10 | page | en | https://en.algorithmica.org/hpc/simd/reduction/
@@ -975,10 +975,10 @@ cherche: Compare `-O3`, puis `-O3 -march=haswell`, puis `-Ofast -march=haswell`.
 cherche: Cherche `addss` et `addps`.
 
 ? Avec `-O3` seul, quelle addition voit-on dans la réduction de `float` ?
-+ des additions scalaires (`addss`)
-- `vaddps` sur `ymm`
-- aucune addition
-- des additions entières
++ `addss`, une addition scalaire
+- `vaddps` sur un registre `ymm`
+- aucune : tout est déjà calculé
+- `paddd`, une addition d'entiers
 > Changer l'ordre changerait le résultat. `-Ofast` lève l'interdiction.
 
 # q-3b1b | Ce qu'est vraiment le calcul quantique | 37 | video | en | https://www.youtube.com/watch?v=RQWpF2Gb-gU
@@ -989,11 +989,11 @@ cherche: Quelle idée fausse attaque-t-il en premier ?
 cherche: Que devient l'état à chaque itération, géométriquement ?
 
 ? Géométriquement, une itération de Grover est…
-+ une petite rotation vers la solution, faite de deux symétries
-- une projection
-- un tirage au sort
-- une copie de l'état
-> D'où l'effet de dépassement si on continue trop longtemps.
++ une petite rotation vers la solution
+- une projection sur la bonne réponse
+- un tirage au sort parmi les états
+- une copie de l'état, puis une comparaison
+> Elle est faite de deux symétries. D'où l'effet de dépassement si on continue trop longtemps.
 
 # q-shor | L'algorithme de Shor | 18 | video | en | https://www.youtube.com/watch?v=lvTqbM5Dq4Q
 de: minutephysics
@@ -1110,11 +1110,11 @@ cherche: Qui « mesure » un gros objet en permanence ?
 cherche: Pourquoi ne voit-on jamais de superposition à notre échelle ?
 
 ? Qu'est-ce que la décohérence ?
-+ la perte de la superposition quand un système s'intrique avec son environnement
-- une panne de réfrigérateur
-- l'effondrement voulu par l'observateur
-- une erreur de calcul
-> C'est l'ennemi numéro un d'un ordinateur quantique : d'où des circuits courts.
++ la perte de la superposition, à cause de l'environnement
+- une panne du réfrigérateur qui refroidit les qubits
+- un effondrement voulu par la personne qui observe
+- une erreur de calcul dans le programme du circuit, au départ
+> Le système s'intrique avec ce qui l'entoure. C'est l'ennemi numéro un d'un ordinateur quantique : d'où des circuits courts.
 
 # q-doc-pub | Doc : entrées et sorties des primitives | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/primitive-input-output
 de: IBM Quantum
@@ -1148,11 +1148,11 @@ cherche: Fabrique une paire de Bell : H sur le premier, puis un contrôle.
 cherche: Ajoute un deuxième H : retrouves-tu l'état de départ ?
 
 ? H, puis H sur le même qubit : qu'obtient-on ?
-+ l'état de départ, à coup sûr
-- 50 % / 50 %
-- $\lvert1\rangle$
++ l'état de départ
+- 0 ou 1, à 50 % chacun
+- toujours $\lvert1\rangle$
 - un état mélangé
-> Les deux chemins vers $\lvert1\rangle$ s'annulent : c'est l'interférence, ce qu'une pièce lancée deux fois ne fait jamais.
+> À coup sûr. Les deux chemins vers $\lvert1\rangle$ s'annulent : c'est l'interférence, ce qu'une pièce lancée deux fois ne fait jamais.
 
 # i-md1 | La dynamique moléculaire, l'essentiel | 12 | video | en | https://www.youtube.com/watch?v=IlwC3PSyZ0Q
 de: The Computational Chemist
@@ -1169,10 +1169,10 @@ cherche: Comment traite-t-il les bords ?
 cherche: Quel intégrateur choisit-il ?
 
 ? Changer toutes les vitesses d'un même facteur à chaque pas pour fixer $T$ : quel défaut ?
-+ on n'échantillonne pas la bonne distribution canonique
-- l'énergie devient négative
-- les atomes s'arrêtent
-- c'est trop lent
++ la distribution canonique est fausse
+- l'énergie cinétique devient négative
+- les atomes finissent tous par s'arrêter
+- la racine carrée rend le calcul trop lent
 > Le thermostat de Berendsen a ce défaut ; Nosé-Hoover ou Langevin sont corrects.
 
 # i-pbc | Conditions périodiques, température, pression | 32 | video | en | https://www.youtube.com/watch?v=IpdTtx98AWQ
@@ -1183,11 +1183,11 @@ cherche: Pourquoi le rayon de coupure est-il limité par la boîte ?
 cherche: Comment mesure-t-on la température ?
 
 ? Comment lit-on la température dans une simulation ?
-+ dans l'énergie cinétique moyenne : $\langle K\rangle = \frac{3}{2} N k_BT$
++ dans l'énergie cinétique
 - dans l'énergie potentielle
-- avec un thermomètre virtuel
-- dans la pression
-> $\frac12 k_BT$ par degré de liberté.
+- dans la pression du système
+- dans la distance entre les atomes
+> $\langle K\rangle = \frac{3}{2} N k_BT$ : c'est $\frac12 k_BT$ par degré de liberté.
 
 # i-ewald | Ewald, PME et compagnie | 21 | video | en | https://www.youtube.com/watch?v=SSmIMof0KvA
 de: The Computational Chemist
@@ -1211,10 +1211,10 @@ cherche: Où est rangée la vitesse ?
 cherche: Pourquoi cette méthode est-elle si stable ?
 
 ? Dans l'intégration de Verlet (positions), de quoi a-t-on besoin pour avancer ?
-+ des positions actuelle et précédente, et de l'accélération
-- de la vitesse seulement
-- de la masse volumique
-- de trois forces successives
++ des deux dernières positions et de l'accélération
+- de la vitesse, et seulement de la vitesse
+- de l'énergie totale à chacun des deux pas
+- des forces calculées à trois instants successifs
 > $x_{n+1} = 2x_n - x_{n-1} + a_n \Delta t^2$ : la vitesse est cachée dans la différence.
 
 # i-entro | Une meilleure image de l'entropie | 12 | video | en | https://www.youtube.com/watch?v=w2iTCm0xpDc
@@ -1232,11 +1232,11 @@ cherche: Que reçoit vraiment la Terre du Soleil ?
 cherche: Pourquoi le chaud va-t-il vers le froid ?
 
 ? Pourquoi la chaleur va-t-elle du chaud vers le froid ?
-+ il y a immensément plus de façons de répartir l'énergie que de la concentrer
-- les atomes chauds sont attirés
-- la conservation de l'énergie l'impose
-- la gravité
-> C'est une question de comptage, pas une force.
++ l'énergie a plus de façons d'être répartie
+- les atomes chauds attirent les atomes froids
+- la conservation de l'énergie l'impose à elle seule
+- l'air chaud monte, à cause de la gravité
+> Immensément plus que d'être concentrée. C'est une question de comptage, pas une force.
 
 # i-mh | Metropolis-Hastings | 18 | video | en | https://www.youtube.com/watch?v=yCv2N7wGDCw
 de: ritvikmath
@@ -1274,11 +1274,11 @@ cherche: Combien de structures connaissait-on avant ? Et après ?
 cherche: Sur quelles données a-t-il appris ?
 
 ? AlphaFold remplace-t-il la dynamique moléculaire ?
-+ non : il prédit une structure, pas le mouvement ni les énergies libres
-- oui, complètement
-- oui, sauf pour l'eau
-- non, il ne marche pas
-> Les deux se complètent : on part souvent d'une structure prédite pour simuler.
++ non : il prédit une structure, pas le mouvement
+- oui, complètement : la simulation devient inutile
+- oui, sauf pour les molécules d'eau autour
+- non : ses structures sont presque toujours fausses
+> Ni les énergies libres. Les deux se complètent : on part souvent d'une structure prédite pour simuler.
 
 # i-anton | Anton, une machine pour les protéines | 81 | video | en | https://www.youtube.com/watch?v=PGqCeSjNuTY
 de: NC State
@@ -1390,10 +1390,10 @@ cherche: « Sans mutex » suffit-il pour être *lock-free* ?
 cherche: Quels outils cite-t-il ?
 
 ? « Lock-free » veut dire…
-+ à tout moment, au moins un thread finit par progresser
-- le code n'utilise pas `mutex`
-- tous les threads progressent
-- il n'y a pas d'atomiques
++ au moins un thread finit toujours par avancer
+- le code n'utilise ni `mutex` ni sémaphore
+- tous les threads avancent, à chaque instant
+- le code n'utilise aucune opération atomique
 > Si on peut bloquer tout le monde en endormant un thread, ce n'est pas *lock-free*, même sans mutex.
 
 # s-acqrel | Acquire et release | 12 | page | en | https://preshing.com/20120913/acquire-and-release-semantics/
@@ -1480,11 +1480,11 @@ cherche: Que veut dire la largeur d'une boîte ?
 cherche: L'axe horizontal est-il le temps ?
 
 ? Dans un *flame graph*, que montre l'axe horizontal ?
-+ la part des échantillons, triée par ordre alphabétique
++ la part des échantillons
 - le temps qui passe
-- la profondeur de pile
+- la profondeur de la pile
 - les adresses mémoire
-> Une boîte large = beaucoup de temps passé là. La position gauche/droite ne veut rien dire.
+> Une boîte large = beaucoup de temps passé là. Les boîtes sont triées par ordre alphabétique : la position gauche/droite ne veut rien dire.
 
 # x-tens | Tenseurs pour la mécanique | 89 | video | fr | https://www.youtube.com/watch?v=8tqKmTPcBTg
 de: Jean Garrigues

@@ -8,11 +8,11 @@ ref: IMMC, chap. 1
 % divergenceVitesse
 
 ? Dans la dérivée particulaire $\dfrac{D f}{D t} = \dfrac{\partial f}{\partial t} + \vec V\cdot\nabla f$, que représente le second terme ?
-+ la variation due au déplacement de la particule (convection)
++ la convection
 - la variation en un point fixe
 - la diffusion
 - une source
-> Une rivière stationnaire qui se resserre accélère quand même l'eau.
+> La variation due au déplacement de la particule : une rivière stationnaire qui se resserre accélère quand même l'eau.
 
 ! V Si $\mathrm{div}\,\vec V = 0$, le volume de chaque particule reste constant.
 > C'est l'incompressibilité.
@@ -58,7 +58,7 @@ ref: IMMC, chap. 1
 + $\dfrac{\partial\rho}{\partial t}+\mathrm{div}(\rho\vec V)=0$
 + $\rho\,\det\mathbf F=\rho_0$
 - $\rho=\rho_0\,\det\mathbf F$
-> Les deux premières sont la même équation écrite avec la dérivée particulaire ou locale. Pour la troisième : si le volume augmente ($\det\mathbf F>1$), la masse volumique diminue. La quatrième dit l'inverse, elle est fausse.
+> Avec la dérivée particulaire $d/dt$ ou la dérivée locale $\partial/\partial t$, c'est la même équation. Et si le volume augmente ($\det\mathbf F>1$), la masse volumique diminue : $\rho=\rho_0\,\det\mathbf F$ dit l'inverse, c'est faux.
 
 # deformation | Mesurer une déformation
 une: $\varepsilon = \frac12(\nabla u + \nabla u^\top)$ : la partie du mouvement qui change longueurs et angles, sans la rotation.
@@ -66,17 +66,17 @@ casse: La formule linéarisée voit une déformation dans une grande rotation ri
 ref: IMMC, chap. 2
 
 ? Que valent les termes diagonaux de $\varepsilon$ ?
-+ les allongements relatifs dans les directions des axes
-- les rotations
-- les contraintes
-- les variations d'angle
++ les allongements relatifs selon les axes
+- les rotations autour de chacun des axes
+- les contraintes normales sur chaque facette
+- les variations d'angle entre deux axes
 > Les termes hors diagonale donnent la moitié des variations d'angle.
 
 ? Que vaut la trace de $\varepsilon$ en petites perturbations ?
 + la variation relative de volume
-- la rotation moyenne
-- toujours zéro
-- la pression
+- la rotation moyenne du solide
+- toujours zéro, par symétrie
+- la pression à l'intérieur du solide
 > $\mathrm{tr}\,\varepsilon = \mathrm{div}\,\vec u$.
 
 ? Un solide subit une rotation rigide d'angle $\theta$ quelconque. Quelles affirmations sont vraies ?
@@ -226,7 +226,7 @@ ref: IMMC, chap. 4
 - $\sigma_r(r_1)=p_1$
 > La normale sort de la matière, donc elle pointe vers le centre sur la paroi intérieure. On obtient $\sigma\cdot(-\vec e_r)=p_1\vec e_r$, soit $\sigma_r(r_1)=-p_1$ : une pression comprime, la contrainte radiale est négative.
 
-? Quelles affirmations sont vraies ?
+? Équilibre d'un solide et tenseur des contraintes : quelles affirmations sont vraies ?
 + L'équilibre local s'écrit $\vec{\mathrm{div}}\,\sigma+\vec f=\rho\vec\Gamma$.
 + La symétrie de $\sigma$ vient de l'équilibre en moment.
 - La symétrie de $\sigma$ vient de l'équilibre en résultante.
@@ -257,11 +257,11 @@ ref: IMMC, chap. 5 et 6
 % traction
 
 ? Que mesure le coefficient de Poisson $\nu$ ?
-+ la contraction latérale rapportée à l'allongement
-- la rigidité
-- la résistance à la rupture
-- la masse volumique
-> $\varepsilon_{22} = -\nu\,\varepsilon_{11}$ en traction simple.
++ la contraction latérale sous traction
+- la rigidité du matériau en traction
+- la contrainte juste avant la rupture
+- la masse volumique après déformation
+> Rapportée à l'allongement : $\varepsilon_{22} = -\nu\,\varepsilon_{11}$ en traction simple.
 
 ? $\nu = 0{,}5$ correspond à un matériau…
 + incompressible
@@ -302,11 +302,11 @@ ref: IMMC, chap. 7
 % reynolds
 
 ? Dans un écoulement de Poiseuille entre deux plaques, quel est le profil de vitesse ?
-+ une parabole, nulle aux parois
-- uniforme
-- linéaire
-- maximal aux parois
-> Linéaire, c'est Couette : une plaque bouge, sans gradient de pression.
++ une parabole
+- une droite
+- une valeur uniforme
+- une exponentielle
+> Nulle aux parois, maximale au milieu. Une droite, c'est Couette : une plaque bouge, sans gradient de pression.
 
 ? Quelles relations et propriétés concernent bien les fluides ?
 + Fluide Newtonien : $\sigma=2\mu_v\mathbf D-p\mathbf I$ (forme incompressible)
@@ -328,7 +328,7 @@ ref: IMMC, chap. 7
 & $-\overrightarrow{\mathrm{grad}}\,p$ => pression
 & $\rho\,\partial\vec V/\partial t$ => évolution dans le temps
 & $\rho\,(\mathbf{grad}\,\vec V)\cdot\vec V$ => convection
-> Le dernier est non linéaire : c'est lui qui rend l'équation difficile (§ 7.1).
+> La convection est non linéaire : c'est elle qui rend l'équation difficile (§ 7.1).
 
 ? En plus de l'équilibre et de la loi de comportement, quelle équation faut-il pour un fluide ?
 + la conservation de la masse
@@ -349,18 +349,18 @@ une: Parmi tous les déplacements admissibles, la solution est celui qui rend l'
 casse: Cinématiquement admissible ne veut pas dire solution : il manque encore l'équilibre.
 ref: IMMC, chap. 8
 
-? À quoi sert ce principe en calcul numérique ?
-+ c'est la base des éléments finis : on minimise sur un sous-espace
-- à calculer la masse
-- à choisir le matériau
-- à mailler automatiquement
-> L'énergie approchée est toujours au-dessus de la vraie.
+? À quoi sert le minimum de l'énergie potentielle en calcul numérique ?
++ c'est la base des éléments finis
+- à calculer la masse de la structure
+- à choisir le matériau le moins cher
+- à construire le maillage automatiquement
+> On minimise sur un sous-espace : l'énergie approchée est toujours au-dessus de la vraie.
 
 ? Un champ de déplacement est cinématiquement admissible s'il…
-+ est assez régulier et vérifie les déplacements imposés
-- vérifie l'équilibre
-- minimise l'énergie
-- est nul au bord
++ est régulier et vérifie les déplacements imposés
+- vérifie l'équilibre et les efforts imposés au bord
+- rend l'énergie potentielle minimale parmi tous
+- est nul sur tout le bord du domaine étudié
 > Un champ de contraintes est, lui, statiquement admissible s'il vérifie l'équilibre et les efforts imposés.
 
 ? Sur les champs admissibles et l'énergie potentielle, quelles affirmations sont vraies ?
