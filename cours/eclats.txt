@@ -59,3 +59,6 @@ dda | RANSAC (Fischler et Bolles, 1981) servait à retrouver la position d'une c
 immc | Robert Hooke a d'abord publié sa loi sous forme d'anagramme, en 1676 : *ceiiinosssttuv*. Deux ans plus tard, la solution : *ut tensio, sic vis*, telle extension, telle force.
 immc | Osborne Reynolds a vu la turbulence naître en 1883 avec un filet de colorant dans un tube de verre.
 immc | Un des sept problèmes du millénaire, posés en 2000 : prouver que les équations de Navier-Stokes incompressibles ont toujours une solution régulière en 3D, ou trouver un contre-exemple. Récompense : un million de dollars.
+ppcs | En 1993, un développeur s'étonne : remplacer un disque rapide par un disque lent fait *baisser* la charge de Linux. Depuis, elle compte aussi les tâches qui attendent le disque.
+ppcs | SQLite, la base de données cachée dans ton téléphone, a environ 590 fois plus de code de test que de code.
+ppcs | La première version de llama.cpp, un des moteurs d'Ollama, a été écrite en une soirée de mars 2023. Le but : faire tourner un modèle en 4 bits sur un MacBook.

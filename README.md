@@ -6,7 +6,7 @@ Une carte à la fois, sans jamais savoir ce qui vient après.
 
 Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des tâches de quelques secondes, tirées au hasard, qui s'adaptent à ce que tu sais. Il couvre les six cours de la phase 2 du master de calcul haute performance : optimisation de code (AOC), compilation, méthodes numériques (MPNA), paradigmes de programmation (PPCS), calcul quantique et simulation moléculaire.
 
-106 notions, 578 questions écrites, 83 générateurs d'exercices et 135 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
+110 notions, 619 questions écrites, 88 générateurs d'exercices et 148 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
 
 ## Les règles
 

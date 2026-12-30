@@ -792,6 +792,135 @@ cherche: Quelle flèche pour une réponse ?
 - `~~`
 > En pointillés, quand `->` est un trait plein.
 
+# p-pdf-go | Relis : tests et modules en cinq diapos | 5 | pdf | fr | logiciel_pour_HPC/tps_prof/PPCS-CM2-2026, p. 72 à 76
+de: Cours PPCS, séance 2
+cours: ppcs
+notions: gotests, gomodules
+cherche: Qu'est-ce que le test de la page 75 fait de plus que celui de la page 74 ?
+cherche: Page 76, quelle ligne envoie vers un dossier local ?
+
+# p-test | Ajouter un test, la page officielle | 5 | page | en | https://go.dev/doc/tutorial/add-a-test
+de: Documentation de Go
+cours: ppcs
+notions: gotests
+cherche: Pourquoi y a-t-il un test pour le nom vide ?
+cherche: Que voit-on quand on casse la fonction exprès ?
+
+? La page officielle « Add a test » finit par casser la fonction exprès. Pourquoi ?
++ pour voir que le test sait échouer
+- pour mesurer la vitesse des tests
+- pour montrer une erreur de compilation
+- pour effacer le résultat gardé en cache
+> Un test qu'on n'a jamais vu rouge ne prouve rien : il est peut-être mal nommé, ou ne compare rien.
+
+# p-testlabo | Labo : démasque un bug dans le navigateur | 10 | labo | en | https://go.dev/play/
+de: Go Playground
+cours: ppcs
+notions: gotests
+cherche: Écris `carre`, qui renvoie `2 * x` par erreur, puis un `TestCarre` qui la démasque. Pas besoin de `main`.
+cherche: Remplace `t.Error` par `t.Log` : que devient le résultat ?
+
+? Dans le Go Playground, le code n'a pas de `main`, seulement des fonctions `TestXxx`. Que fait le bouton *Run* ?
++ il lance les tests
+- il refuse : il manque un `main`
+- il compile, puis ne fait rien
+- il demande un fichier `_test.go`
+> Il se comporte alors comme `go test -v` : chaque test affiche PASS ou FAIL.
+
+# p-hashi | Tester un logiciel qui n'a pas le droit de tomber | 45 | video | en | https://www.youtube.com/watch?v=8hQG7QlcLBk
+de: Mitchell Hashimoto, GopherCon 2017
+cours: ppcs
+notions: gotests
+cherche: Qu'est-ce qu'un test « en table », et pourquoi donner un nom à chaque cas ?
+cherche: À quoi sert un fichier *golden* ?
+
+# p-gomod | Les modules Go, pas à pas | 12 | page | en | https://go.dev/blog/using-go-modules
+de: Tyler Bui-Palsulich et Eno Compton, blog officiel de Go
+cours: ppcs
+notions: gomodules
+cherche: Que montre `go list -m all` ?
+cherche: Pourquoi garde-t-on `go.sum` dans git ?
+
+! V On enregistre `go.sum` dans git, à côté de `go.mod`.
+> Il dit à quoi doit ressembler chaque téléchargement. Si un contenu a changé en route, Go s'arrête, chez toi comme chez les autres.
+
+# p-gomodvid | Modules, versions et `replace` en pratique | 17 | video | en | https://www.youtube.com/watch?v=20sLKEpHvvk
+de: Mario Carrion
+cours: ppcs
+notions: gomodules
+cherche: Dans quels cas utilise-t-on `replace` ?
+cherche: Que veut dire chacun des trois nombres d'une version ?
+
+# p-versions | Des versions pour Go, par celui qui les a conçues | 41 | video | en | https://www.youtube.com/watch?v=F8nrpe0XWRg
+de: Russ Cox, GopherCon Singapour 2018
+cours: ppcs
+notions: gomodules
+cherche: Qu'est-ce qui n'allait pas avant les modules ?
+cherche: Pourquoi prendre la plus petite version qui convient à tous ?
+
+# p-mini | Les modèles de langage en 8 minutes | 8 | video | en | https://www.youtube.com/watch?v=LPZh9BOjkQs
+de: 3Blue1Brown
+cours: ppcs
+notions: llmlocal
+cherche: Que calcule le modèle, exactement, à chaque pas ?
+cherche: Combien de temps faudrait-il à un humain pour lire tout ce que GPT-3 a lu ?
+
+? À chaque pas, que calcule vraiment un modèle de langage ?
++ une probabilité pour chaque mot
+- le mot exact, sans jamais hésiter
+- une phrase retrouvée sur internet
+- la réponse qui est la plus vraie
+> Un mot, ou plutôt un morceau de mot : un jeton. On en tire ensuite un parmi les plus probables. Voilà pourquoi la même question peut donner deux réponses différentes.
+
+# p-quant | Faire tenir un gros modèle dans peu de mémoire | 12 | video | en | https://www.youtube.com/watch?v=K75j8MkwgJ0
+de: Matt Williams
+cours: ppcs
+notions: llmlocal
+cherche: Que veulent dire q2, q4 et q8 ?
+cherche: Comment réduire aussi la mémoire prise par le contexte ?
+
+# p-pdf-tele | Relis : la télémétrie en cinq diapos | 5 | pdf | fr | logiciel_pour_HPC/PPCS-CM3-2026, p. 33 à 37
+de: Cours PPCS, séance 3
+cours: ppcs
+notions: supervision
+cherche: Quels ports pour Grafana, Chronograf et InfluxDB ?
+cherche: Page 37, où est la coupure, et combien d'heures dure-t-elle ?
+
+# p-prom | Jauges et compteurs : les cinq premières minutes | 5 | video | en | https://www.youtube.com/watch?v=fhx0ehppMGM
+de: Julius Volz, PromLabs
+cours: ppcs
+notions: supervision
+cherche: Regarde jusqu'à 4:53. Que se passe-t-il quand un compteur repart de zéro ?
+cherche: Pourquoi affiche-t-on un débit plutôt que la valeur du compteur ?
+
+# p-use | La méthode USE : que regarder d'abord ? | 15 | page | en | https://www.brendangregg.com/usemethod.html
+de: Brendan Gregg
+cours: ppcs
+notions: supervision
+cherche: Que veulent dire U, S et E ?
+cherche: Comment un processeur affiché à 80 % peut-il être saturé ?
+
+? Un outil affiche un processeur occupé à 80 % en moyenne sur 5 minutes. Pourtant, des tâches ont attendu. Comment est-ce possible ?
++ il était à 100 % par moments
+- 80 % est le maximum d'un vrai processeur
+- une tâche attend toujours, même à 10 %
+- l'outil se trompe forcément au-delà de 75 %
+> La moyenne efface les pointes. Pour voir une saturation, on regarde la file d'attente, pas seulement l'occupation.
+
+# p-load | Le mystère de la charge sous Linux | 20 | page | en | https://www.brendangregg.com/blog/2017-08-08/linux-load-averages.html
+de: Brendan Gregg, 2017
+cours: ppcs
+notions: supervision
+cherche: Que compte la charge, en plus des tâches qui calculent ?
+cherche: En quelle année, et pourquoi, Linux a-t-il changé ce calcul ?
+
+? Un nœud Linux affiche une charge de 30, mais ses processeurs ne font presque rien. Que soupçonner ?
++ des tâches bloquées sur le disque
+- un compteur qui est reparti de zéro
+- une horloge en retard sur les autres nœuds
+- un agent de mesure qui s'est arrêté
+> Linux compte aussi les tâches qui attendent une lecture ou une écriture. Un serveur de fichiers en panne fait donc monter la charge.
+
 # a-perf | Les performances comptent | 42 | video | en | https://www.youtube.com/watch?v=r-TLSBdHe1A
 de: Emery Berger, Strange Loop 2019
 cours: aoc

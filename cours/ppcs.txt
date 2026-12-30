@@ -237,6 +237,91 @@ ref: PPCS CM1, p. 46-60
 - `rm` n'a les droits root que dans le premier `RUN` de l'image
 > Chaque `RUN` crée une couche. Une couche peut masquer un fichier d'une couche inférieure, pas le retirer.
 
+? Un programme MPI chronomètre un `Allgather`. Pourquoi appeler `comm.Barrier()` juste avant de lire l'heure de départ ?
++ pour que tous les rangs partent ensemble
+- pour mettre tous les rangs à la même heure
+- pour vider le cache de chaque processeur
+- pour que le rang 0 mesure à la place des autres
+> Sinon, le premier arrivé compte aussi l'attente des retardataires. `MPI.Wtime()` n'est pas forcément la même horloge partout : on n'en tire que des durées.
+@ PPCS CM2, p. 3
+
+? Le test de débit `osu_bibw` multiplie les octets par 2, pas `osu_bw`. Pourquoi ?
++ les deux rangs envoient en même temps
+- chaque message part deux fois, par sécurité
+- un octet compte pour deux dans MPI
+- le test dure deux fois plus longtemps
+> Le « bi » veut dire bidirectionnel. Le résultat est un débit : millions d'octets échangés ÷ secondes.
+@ PPCS CM2, p. 4
+
+# llmlocal | Un modèle de langage chez soi
+une: Ollama est un serveur local : il télécharge un modèle, le charge en mémoire et répond sur le port 11434 ; Open WebUI n'est que la page web posée devant.
+casse: Si le modèle ne tient pas dans la mémoire du GPU, une partie tourne sur le processeur, et la vitesse s'effondre.
+ref: PPCS CM2, p. 7-13
+
+% llmTaille
+
+% llmTaille
+
+? De rien à ta première réponse, avec l'Ollama du TP : remets dans l'ordre.
+1) docker compose up -d
+2) docker exec -it ollama sh
+3) ollama pull qwen2.5:3b
+4) ollama run qwen2.5:3b
+5) écrire « hello »
+> Le conteneur d'abord, puis un shell dedans : c'est là que vit la commande `ollama` (p. 8-10).
+
+? Le modèle `qwen2.5:3b` a environ 3 milliards de paramètres, et son téléchargement fait 1,9 Go. Combien de bits par paramètre, à peu près ?
++ 5
+- 8
+- 16
+- 32
+> $1{,}9 \times 8 / 3 \approx 5$. Les poids sont **quantifiés** : arrondis sur 4 ou 5 bits au lieu de 16, pour tenir dans moins de mémoire (p. 10).
+
+? Open WebUI tourne dans son conteneur, Ollama dans un autre. Pourquoi Open WebUI ne trouve-t-il rien à `http://localhost:11434` ?
++ `localhost`, c'est son propre conteneur
+- `localhost` est réservé à l'administrateur
+- le port 11434 est toujours bloqué par Docker
+- il manque un mot de passe dans l'adresse
+> Dans un réseau Compose, chaque service s'appelle par son nom : `http://ollama:11434`. C'est l'adresse écrite dans le fichier du TP.
+
+? Le fichier Compose du TP publie le port d'Ollama avec `127.0.0.1:11434:11434`. À quoi sert le `127.0.0.1` ?
++ à n'accepter que les demandes de ta machine
+- à donner une adresse fixe au conteneur `ollama`
+- à faire passer les demandes par le GPU
+- à chiffrer les échanges avec la page web
+> Sans lui, Docker ouvre le port sur toutes les adresses de la machine. Et l'API locale d'Ollama ne demande aucun mot de passe.
+
+? Dans Ollama, tu fermes la discussion avec `/bye`. Sans autre réglage, quand le modèle quitte-t-il la mémoire ?
++ après cinq minutes sans demande
+- aussitôt, avec la fin de la discussion
+- seulement quand on éteint la machine
+- jamais, sauf si on efface le modèle
+> Il reste chargé un moment, pour répondre vite si tu reviens. Le TP l'écrit en clair : `OLLAMA_KEEP_ALIVE=5m`. Pour rendre la mémoire tout de suite : `ollama stop` (p. 10).
+
+? Pourquoi un modèle de langage local aide-t-il à refaire une expérience plus tard ?
++ sa version ne change pas toute seule
+- ses réponses sont toujours exactes
+- il répond mot pour mot pareil à chaque essai
+- il garde toutes tes questions en mémoire
+> Un service en ligne peut changer de modèle du jour au lendemain. Autre intérêt : il marche sans internet (p. 13). Mais même à version fixe, le tirage au hasard fait varier les réponses.
+
+? Avant d'installer l'outil qui passe le GPU NVIDIA aux conteneurs, que vérifie-t-on ?
++ que `nvidia-smi` répond sur la machine
+- que CUDA est installé dans l'image Docker
+- que le modèle est déjà téléchargé en entier
+- que le conteneur tourne bien en root
+> Le pilote vit sur la machine, pas dans le conteneur. L'outil ne fait que lui passer le GPU (p. 9).
+
+! F Un conteneur Ollama range ses modèles dans un volume Docker. Supprimer le conteneur efface les modèles.
+> Le volume, monté sur `/root/.ollama` dans le TP, survit au conteneur. C'est `docker compose down -v` qui efface les volumes.
+
+? On double la longueur du contexte d'un modèle de langage. Qu'est-ce qui grossit en mémoire ?
++ le cache des clés et des valeurs
+- les poids de toutes les couches
+- le vocabulaire du modèle
+- le nombre de bits par poids
+> Les poids ne bougent pas. Le cache KV garde une clé et une valeur par jeton, à chaque couche : il grandit avec le contexte.
+
 # gobases | Go en dix minutes
 une: Un langage compilé, typé, à 25 mots-clés, né chez Google en 2007 pour écrire des serveurs concurrents sans la lourdeur de C++.
 casse: Aucune conversion implicite : `int` + `float64` ne compile pas, même quand « c'est évident ».
@@ -436,6 +521,129 @@ func main() {
 & concurrence => structurer un programme en tâches indépendantes
 & parallélisme => exécuter plusieurs calculs au même instant
 > Un programme concurrent peut tourner sur un seul cœur (Rob Pike).
+
+# gotests | Les tests en Go
+une: Une fonction `TestXxx(t *testing.T)` dans un fichier `_test.go` : `go test` la trouve, la lance et répond PASS ou FAIL.
+casse: Un test qui affiche un résultat sans le comparer réussit toujours, même quand le code est faux.
+ref: PPCS CM2, p. 72-75
+
+% goTest
+
+% goTest
+
+? En Go, tu écris `histo.go`. Dans quel fichier vont ses tests ?
++ `histo_test.go`
+- `test_histo.go`
+- `histo.test.go`
+- `tests/histo.go`
+> Go reconnaît un fichier de tests à la fin de son nom : `go test` le compile, `go build` l'ignore (p. 73).
+
+? Quelle fonction la commande `go test` va-t-elle lancer ?
++ `func TestHisto(t *testing.T)`
+- `func HistoTest(t *testing.T)`
+- `func testHisto(t *testing.T)`
+- `func HistoOK(t *testing.T)`
+> Il faut `Test` au début, puis autre chose qu'une minuscule (p. 73). Les trois autres sont ignorées sans un mot : un test mal nommé ne se voit pas.
+
+? Dans un test Go, associe chaque appel à son effet.
+& `t.Log` => noter un message, sans rien juger
+& `t.Error` => marquer l'échec et continuer
+& `t.Fatal` => marquer l'échec et quitter ce test
+& `t.Skip` => quitter ce test sans échec
+> Le cours montre `Log` et `Error` (p. 75). Sans l'option `-v`, les messages ne s'affichent que si le test échoue.
+
+? La méthode `remise` devrait remettre `n` à 0, mais elle laisse 7. Que répond `go test` ?
+```go
+func TestRemise(t *testing.T) {
+    c := compteur{n: 3}
+    c.remise()
+    fmt.Println(c.n)
+}
+```
++ PASS : rien n'est comparé
+- FAIL : 7 n'est pas égal à 0
+- FAIL : `fmt` est interdit dans un test
+- rien : il manque l'option `-v`
+> Afficher, c'est vérifier à l'œil. Un test automatique compare, puis appelle `t.Error` (p. 74-75).
+
+? Trouve la ligne que Go refuse de compiler.
+| func TestZero(t *testing.T) {
+|     var p point
+|>     if p != point{} {
+|         t.Error("p non nul")
+|     }
+| }
+> Go prend l'accolade de `point{}` pour le début du bloc. Avec des parenthèses, ça passe : `if p != (point{}) {`.
+
+? La commande `go test ./...` répond `ok  mesures  (cached)`. Que veut dire `(cached)` ?
++ rien n'a changé : c'est l'ancien résultat
+- les tests ont tourné sans toucher au disque
+- les données du test tenaient dans le cache L2
+- une partie des tests a été sautée en route
+> Pour relancer pour de vrai : `go test -count=1 ./...`. Utile quand le test dépend de l'heure ou du réseau.
+
+? Tu viens de trouver un bug. Remets dans l'ordre pour qu'il ne revienne jamais en silence.
+1) écrire un test qui montre le bug
+2) voir ce test échouer
+3) corriger le code
+4) voir tous les tests passer
+5) garder le test avec le code
+> C'est un test de non-régression (p. 72). Le voir échouer d'abord prouve qu'il teste bien quelque chose.
+
+! F En Go, les fichiers `_test.go` alourdissent le programme que l'on distribue.
+> `go build` les ignore. Ils comptent quand même dans les lignes de code du projet, et servent de documentation (p. 72).
+
+# gomodules | Modules et versions en Go
+une: `go.mod` donne le nom du module et la version de chaque dépendance : tout le monde construit avec les mêmes.
+casse: Un `replace` vers un dossier local ne vaut que chez toi : quand un autre module importe le tien, Go l'ignore.
+ref: PPCS CM2, p. 76
+
+% goVersion
+
+? Ton module Go existe déjà, et tu veux y utiliser `gonum.org/v1/plot`. Remets les étapes dans l'ordre.
+1) écrire l'import dans le code
+2) go mod tidy
+3) go build
+4) lancer l'exécutable
+> `go mod tidy` lit les `import` du code : lancé trop tôt, il n'a rien à ajouter (p. 76). Sans lui, `go build` s'arrête : aucun module connu ne fournit ce paquet.
+
+? Que fait la commande `go mod tidy` ?
++ elle accorde `go.mod` avec les `import` du code
+- elle passe chaque dépendance à sa dernière version
+- elle remet en forme tous les fichiers `.go`
+- elle vide le cache des modules téléchargés
+> Elle ajoute ce qui manque et retire ce qui ne sert plus (p. 76). Pour les trois autres travaux, il y a `go get -u`, `gofmt` et `go clean -modcache`.
+
+? Dans un `go.mod`, que veut dire `replace configExtract => ./configExtract` ?
++ prends le code dans ce dossier local
+- renomme ce module dans tous mes fichiers
+- range ici le module que tu télécharges
+- publie ce dossier sous ce nom
+> Pratique pour écrire deux modules en même temps. Le dossier doit avoir son propre `go.mod` (p. 76).
+
+? Un `go.mod` demande `configExtract v0.0.0-00010101000000-000000000000`. D'où sort ce numéro ?
++ il est faux : ce module n'a pas de version
+- c'est la date de son dernier commit
+- c'est l'empreinte de tout son contenu
+- c'est la version de Go qu'il exige
+> `go mod tidy` met une date bidon, l'an 1, car le code vient d'un dossier local (p. 76). Pour un vrai dépôt sans version, on y lirait la date du commit et le début de son empreinte.
+
+? À quoi sert le fichier `go.sum`, à côté de `go.mod` ?
++ à refuser un module dont le contenu a changé
+- à additionner la taille de chaque dépendance
+- à garder la liste de tous les fichiers du projet
+- à choisir la version la plus récente
+> Il garde une empreinte par version. Si le téléchargement ne correspond pas, Go refuse, même quand le numéro est le bon.
+
+? Ton module Go contient `replace outils => ./outils`. Quelqu'un importe ton module dans le sien. Que fait Go de cette ligne ?
++ il l'ignore
+- il cherche le dossier `outils` chez l'autre
+- il télécharge ton dossier `outils`
+- il s'arrête et demande de choisir
+> Seuls les `replace` du module principal comptent. Avant de partager, on publie donc `outils` avec une vraie version.
+
+! V Pour Go, `v0.10.0` est plus récent que `v0.9.0`.
+> On compare des nombres, champ par champ : 10 > 9. Un tri alphabétique dirait le contraire.
 
 # workers | Le pool de workers
 une: Un channel de tâches, N goroutines qui le consomment, un channel de résultats : on ferme les tâches, on attend les workers, puis on ferme les résultats.
@@ -715,3 +923,78 @@ ref: PPCS CM3, p. 25-30
 
 ! V Une QOS est indépendante des partitions : on peut croiser les deux.
 > La partition dit *où*, la QOS dit *avec quels droits et quelle priorité* (p. 29).
+
+# supervision | Surveiller un cluster
+une: Sur chaque nœud, un agent (Telegraf) relève des mesures ; une base (InfluxDB) les garde avec leur heure ; une page (Chronograf ou Grafana) les dessine.
+casse: Une courbe relie les points reçus : un long trait bien droit cache souvent une coupure, pas une machine calme.
+ref: PPCS CM3, p. 31-37
+
+% courbe
+
+% courbe
+
+% mesures
+
+? Surveillance d'un cluster : associe chaque outil à son travail.
+& Telegraf => relever des mesures sur chaque nœud
+& InfluxDB => garder les mesures et leur heure
+& Chronograf => dessiner les courbes dans une page
+& Slurm => placer les jobs sur les nœuds
+> Telegraf envoie à la base, la page lit la base (p. 34-37). Grafana fait le même travail que Chronograf, et sait lire d'autres bases.
+
+? Suis une mesure de mémoire, du nœud de calcul jusqu'à tes yeux.
+1) le noyau Linux du nœud
+2) Telegraf
+3) InfluxDB
+4) Chronograf
+5) ton navigateur
+> La page ne parle jamais aux nœuds : elle interroge la base. Si un nœud tombe, son passé reste lisible (p. 34-37).
+
+? Laquelle de ces mesures est un compteur, et non une jauge ?
++ les octets envoyés depuis le démarrage
+- la mémoire utilisée à cet instant précis
+- la température actuelle du processeur
+- le nombre de jobs en attente dans la file
+> Un compteur ne fait que monter, et repart de zéro au démarrage. Une jauge monte et descend (p. 37).
+
+? Un compteur d'octets passe de 9 000 000 à 120 entre deux relevés. Que s'est-il sans doute passé ?
++ la machine a redémarré
+- le réseau a perdu des paquets
+- le nœud a envoyé moins vite
+- l'agent a calculé une moyenne
+> Un compteur repart de zéro au démarrage. Les bons outils le voient, et n'affichent pas un débit négatif.
+
+? Un nœud Linux de 64 cœurs ne fait que du calcul. Sa charge (*load average*) reste à 64. Qu'en penses-tu ?
++ il est bien rempli : une tâche par cœur
+- il croule : 64 fois trop de travail
+- il dort un peu : 64 % seulement
+- il se trompe : la charge s'arrête à 1
+> La charge compte les tâches qui calculent, attendent un cœur ou attendent le disque. Elle se lit avec le nombre de cœurs : 64 sur 8 cœurs, ce serait une file d'attente.
+
+? Pourquoi ne pas relever les mesures d'un nœud de calcul toutes les millisecondes ?
++ l'agent volerait du temps aux calculs
+- la base ne garde qu'un point par seconde
+- une mémoire ne change jamais aussi vite
+- le noyau Linux ne date pas si finement
+> En MPI, un rang interrompu fait attendre tous les autres. Sans autre réglage, Telegraf relève toutes les 10 secondes.
+
+? Un pic de mémoire dure 2 secondes, et l'agent relève toutes les 10 secondes. Que verra-t-on sur la courbe ?
++ souvent rien du tout
+- toujours le pic, mais cinq fois plus bas
+- toujours le pic, étalé sur 10 secondes
+- toujours un trou à cet endroit
+> Une jauge est une photo : entre deux photos, on ne sait rien. Un compteur, lui, garde la trace de ce qui est passé.
+
+? Dans la maquette Slurm du cours, la base de données est à part, sur un réseau que seul `slurmdbd` partage. Pourquoi ?
++ personne d'autre n'a besoin de lui parler
+- une base refuse de partager son réseau
+- les calculs MPI seraient trop lents sinon
+- Compose impose un réseau par service
+> Moins de portes ouvertes, moins de risques : un nœud de calcul ne peut même pas la joindre (p. 32).
+
+? Tu lances `docker run -p 3004:8083 …`. Quelle adresse ouvres-tu dans ton navigateur ?
++ `localhost:3004`
+- `localhost:8083`
+- `localhost:3004:8083`
+- `localhost:80`
+> À gauche le port de ta machine, à droite celui du conteneur (p. 34).

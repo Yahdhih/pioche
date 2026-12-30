@@ -174,11 +174,12 @@ textarea { width: 100%; display: block; resize: vertical; padding: 10px 12px; bo
 
 /* code, figures et tableaux dans les cartes */
 pre.code { margin: 0; padding: 12px 15px; overflow-x: auto; font: 400 15px/1.55 var(--mono); background: color-mix(in oklab, var(--carton, var(--panneau)), #fff 45%); border-radius: 3px; tab-size: 4; } pre.code code { font-size: 1em; }
-.carte p code, .carte li code, .texte code { background: color-mix(in oklab, currentColor, transparent 91%); padding: .08em .32em; border-radius: 2px; overflow-wrap: anywhere; }
+.carte p code, .carte li code, .texte code { background: color-mix(in oklab, currentColor, transparent 91%); padding: .08em .32em; border-radius: 2px; overflow-wrap: anywhere; } code.court { white-space: nowrap; }
 .c-com { color: #665f4d; font-style: italic; } .c-txt { color: #8a2b14; } .c-mot { color: #1c3f86; } .c-num { color: #6b2a7c; } .option.bonne [class^='c-'] { color: inherit; }
 .figure { margin-top: 15px; overflow-x: auto; } .fig { display: block; max-width: 100%; height: auto; margin: 0 auto; color: var(--encre); }
 .fig-graphe { width: 300px; } .fig line, .fig-circuit line { stroke: currentColor; stroke-width: 1.6; } .fig-graphe circle { fill: color-mix(in oklab, var(--carton), #fff 50%); stroke: currentColor; stroke-width: 1.6; } .fig text { font: 600 14px var(--mono); text-anchor: middle; fill: currentColor; } .fig .val { font-weight: 400; } .fig marker path { fill: currentColor; }
 .fig-circuit rect { fill: color-mix(in oklab, var(--carton), #fff 55%); stroke: currentColor; stroke-width: 1.6; } .fig-circuit circle { fill: none; stroke: currentColor; stroke-width: 1.6; } .fig-circuit .plein { fill: currentColor; } .fig-circuit .nom { font-weight: 400; text-anchor: start; } .fig-circuit .barriere { stroke-dasharray: 4 4; }
+.fig-courbe { width: 460px; } .fig-courbe line { stroke-width: 1; opacity: .3; } .fig-courbe polyline { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; } .fig-courbe text { font-size: 12.5px; } .fig-courbe .titre { text-anchor: start; }
 .t-cadre { overflow-x: auto; } table.t { border-collapse: collapse; font: 400 15px/1.4 var(--mono); margin: 0 auto; } table.t th, table.t td { padding: 5px 11px; border: 1px solid color-mix(in oklab, var(--encre), transparent 70%); text-align: center; } table.t thead th { background: color-mix(in oklab, var(--encre), transparent 90%); } table.t.t-lr th, table.t.t-lr td { padding: 4px 8px; font-size: 14px; }
 .katex-display { overflow-x: auto; overflow-y: hidden; margin: .7em 0; padding: 3px 0; } .katex { font-size: 1.08em; }
 

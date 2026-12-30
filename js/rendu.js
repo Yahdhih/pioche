@@ -28,13 +28,13 @@ export function fil(t, sauts = false) {
   const garde = [];
   const poser = h => `\u0001${garde.push(h) - 1}\u0002`;
   let s = String(t)
-    .replace(/`([^`]+)`/g, (_, c) => poser(`<code>${echap(c)}</code>`))
+    .replace(/`([^`]+)`/g, (_, c) => poser(`<code${c.length <= 16 ? ' class="court"' : ''}>${echap(c)}</code>`))   // un code court ne se coupe pas en fin de ligne
     .replace(/\$\$([^$]+)\$\$/g, (_, f) => poser(formule(f, true)))
     .replace(/\$([^$\n]+)\$/g, (_, f) => poser(`<span class="tex">${formule(f, false)}</span>`));
   s = echap(s)
     .replace(/\*\*(\S(?:[^*]*?\S)?)\*\*/g, '<strong>$1</strong>')
     .replace(/(^|[\s(«’'\u0001\u0002])\*([^\s*](?:[^*]*?[^\s*])?)\*(?=$|[\s.,;:!?)»…\u0001\u0002])/g, '$1<em>$2</em>')
-    .replace(/ ([?!:;»])/g, '\u202f$1').replace(/« /g, '«\u202f')
+    .replace(/ ([?!:;»%])/g, '\u202f$1').replace(/« /g, '«\u202f').replace(/(\d) (?=\d{3}(?!\d))/g, '$1\u202f')
     .replace(/[\p{L}]+-t-(?:ils?|elles?|on)(?!\p{L})/gu, '<span class="ins">$&</span>');
   if (sauts) s = s.replace(/\n/g, '<br>');   // avant de remettre les formules : KaTeX met des retours à la ligne dans ses tracés
   while (/\u0001\d+\u0002/.test(s)) s = s.replace(/\u0001(\d+)\u0002/g, (_, i) => garde[i]);
