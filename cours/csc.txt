@@ -109,7 +109,7 @@ p = q;
 printf("%d %d\n", a, b);
 ```
 Qu'affiche ce code ?
-= 23
+~ 2 3 | 2,3 | 2, 3 | 23
 > `*p = *q` copie la **valeur** de `b` dans `a` : `a = 2`. `p = q` déplace la **flèche** : `p` pointe maintenant vers `b`. `*p = 3` écrit donc dans `b`.
 
 ? `int x, t[4], *p = t;` et `int f(void);`. Lesquelles de ces expressions sont acceptées par le compilateur ?
@@ -129,8 +129,8 @@ int v = *p++;
 printf("%d %d\n", v, t[1]);
 ```
 Qu'affiche ce code ?
-= 1021
-> `*p++` se lit `*(p++)` : on lit `*p` (10), puis `p` avance sur `t[1]`. `(*p)++` incrémente l'**objet** pointé : `t[1]` passe à 21. La différence entre `*p++` et `(*p)++` revient à chaque examen.
+~ 10 21 | 10,21 | 10, 21 | 1021
+> `*p++` se lit `*(p++)` : on lit `*p` (10), puis `p` avance sur `t[1]`. `(*p)++` incrémente l'**objet** pointé : `t[1]` passe à 21. Confondre `*p++` et `(*p)++` est un piège classique.
 
 ? `int x = 5; int *p = &x; int **pp = &p; **pp = 7; *pp = NULL;` Où en est-on ?
 - `x == 5` et `p == NULL`
@@ -208,7 +208,8 @@ int x = 1, y = 1;
 h(x, &y);
 printf("%d %d\n", x, y);
 ```
-= 12
+Qu'affiche ce code ?
+~ 1 2 | 1,2 | 1, 2 | 12
 > `a` est une copie de `x` : `a++` ne touche pas `x`. `(*b)++` modifie `y` à travers l'adresse. `b++` déplace la copie du pointeur, sans effet pour l'appelant.
 
 ? ```c
@@ -505,7 +506,7 @@ ref: C, partie A
 > `pp` désigne **le lien** qui mène au nœud courant : d'abord `tete`, puis les champs `suiv`. Retirer, c'est réécrire ce lien, et la tête n'est plus un cas particulier. `pp = (*pp)->suiv` met un `struct node *` dans un `struct node **`. Et `while (pp && …)` teste `pp` au lieu de `*pp`, puis lit `(*pp)->suiv` après le `free`.
 
 ? On inverse par groupes de 3 la liste `1 2 3 4 5 6 7 8` (un dernier groupe incomplet reste dans l'ordre). Quelle liste obtient-on ? (nombres séparés par des espaces)
-= 32165478
+~ 3 2 1 6 5 4 7 8
 > Groupes `1 2 3`, `4 5 6`, puis `7 8` incomplet. Chaque groupe complet est inversé, puis on raccorde la fin de chaque groupe au début du suivant : c'est là qu'un `struct node **` sur le lien d'entrée du groupe simplifie tout.
 
 ? Algorithme du lièvre et de la tortue (Floyd) : la tortue avance d'un nœud, le lièvre de deux. Pourquoi, s'il y a un cycle, finissent-ils par se rencontrer ?
@@ -1000,7 +1001,7 @@ ref: CSC5101, cours 4
 + un *livelock* : les mêmes transactions se recroisent ; un recul aléatoire et exponentiel les désynchronise
 - le verrou de commit est trop gros : avec un verrou par case, des transactions sur des cases différentes ne se gêneraient plus
 - l'horloge globale déborde, car les abandons l'avancent aussi ; il faut un compteur sur 128 bits, ou la remettre à zéro
-> Deux transactions qui se gênent recommencent au même instant et se gênent encore. La solution du prof attend un nombre aléatoire d'itérations, et double la borne à chaque échec. C'est le même principe que le recul des spinlocks, ou d'Ethernet.
+> Deux transactions qui se gênent recommencent au même instant et se gênent encore. On attend donc un nombre aléatoire d'itérations, et on double la borne à chaque échec. C'est le même principe que le recul des spinlocks, ou d'Ethernet.
 
 ? Huit threads incrémentent chacun `x` 1 000 fois par transaction, avec une STM correcte. Combien de **commits réussis** y a-t-il au total, quel que soit le nombre d'abandons ?
 = 8000
@@ -1114,7 +1115,7 @@ ref: CSC5101, cours 6
 - `données ; valide = true ; pfence() ; pwb(données) ; pwb(valide)`
 > Le drapeau ne doit pas pouvoir atteindre la NVMM avant les données : il faut une barrière **entre** les deux époques, et le drapeau ne doit être **écrit** qu'après elle.
 
-? Le thread de nettoyage s'arrête dès qu'il lit `committed == false` puis `stop == true`. Pourquoi est-ce un bogue (présent dans la solution du prof) ?
+? Le thread de nettoyage s'arrête dès qu'il lit `committed == false` puis `stop == true`. Pourquoi est-ce un bogue ?
 + une course entre les deux lectures
 - parce que `stop` n'est pas atomique
 - parce que `committed` est lu sans `pwb` : le thread voit une valeur périmée, gardée dans son cache

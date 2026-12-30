@@ -18,7 +18,7 @@ ref: PP-C3, p. 24-27
 ? Associe chaque étude à son protocole.
 & scalabilité forte => taille totale fixe, plus de processus
 & scalabilité faible => taille fixe par processus, le total grandit
-> Parfait en fort : temps divisé par 2. Parfait en faible : temps constant (p. 27).
+> Avec deux fois plus de processus, l'idéal est un temps divisé par 2 en fort, et constant en faible (p. 27).
 
 % karpFlatt
 
@@ -31,12 +31,12 @@ ref: PP-C3, p. 24-27
 = 30 ; u=s
 > $20 + 80/8$. Même avec une infinité de cœurs : 20 s.
 
-? Pourquoi une attente entre processus compte-t-elle comme du séquentiel ?
-+ pendant ce temps, un seul travaille
-- le système arrête tout le nœud
-- elle utilise le réseau
-- elle est plus longue que le calcul
-> C'est la définition même du séquentiel (p. 26).
+? Pourquoi une attente entre processus compte-t-elle dans la part séquentielle d'Amdahl ?
++ ajouter des processus ne la réduit pas
+- le système arrête alors tout le nœud
+- elle passe toujours par le réseau
+- elle dure plus longtemps que le calcul
+> Quand l'un attend l'autre, un seul travaille : c'est la définition du séquentiel dans le cours. La part d'Amdahl, c'est tout ce qui ne diminue pas quand on ajoute des processus (p. 26).
 
 ? Scalabilité faible parfaite : tu passes de 1 à 64 processus. Que fait le temps ?
 + il ne bouge pas
@@ -99,12 +99,12 @@ ref: PP-C3, p. 37-49
 | MPI_Wait(&req, &st);
 > Le tampon appartient à MPI jusqu'au `Wait` (p. 39-42).
 
-? Que vaut `req` après un `MPI_Wait` réussi ?
+? Après `MPI_Isend(…, &req)`, que vaut `req` une fois le `MPI_Wait` réussi ?
 + `MPI_REQUEST_NULL`
 - le rang de l'expéditeur
 - 0
 - elle ne change pas
-> (p. 41)
+> La requête est rendue à MPI. Une requête persistante (`MPI_Send_init`), elle, reste réutilisable (p. 41).
 
 ? Remets un échange de halos efficace dans l'ordre.
 1) MPI_Irecv des halos
@@ -145,7 +145,7 @@ ref: PP-C2, p. 3-46
 
 % collectiveQuelle
 
-? Chaque processus calcule une norme locale au carré. Quelle collective donne la norme globale à tous ?
+? Chaque processus calcule une norme locale au carré. Quelle collective donne à tous la norme globale au carré ?
 + `MPI_Allreduce` avec `MPI_SUM`
 - `MPI_Reduce` avec `MPI_MAX`
 - `MPI_Gather`
@@ -163,11 +163,11 @@ ref: PP-C2, p. 3-46
 = 4
 > Réduction partielle : la somme des rangs 0 à 3 inclus (p. 43).
 
-! F Une collective autre que `MPI_Barrier` garantit que tous les processus en sortent en même temps.
-> Elle ne garantit que ses propres données. On ne doit pas s'en servir comme barrière.
+! F Dans toute collective, aucun processus ne sort avant que tous les autres soient entrés.
+> Seul `MPI_Barrier` le garantit. La racine d'un `MPI_Bcast` peut finir avant que les autres arrivent : on ne s'en sert pas comme barrière.
 
 # diffusion | Comment marche un Bcast
-une: Linéaire : $p - 1$ étapes. En arbre : $\lceil\log_2 p\rceil$ étapes, car à chaque étape le nombre de ceux qui savent double.
+une: Linéaire : $p - 1$ étapes. En arbre (« binaire » dans le cours, on dit aussi *binomial*) : $\lceil\log_2 p\rceil$ étapes, car à chaque étape le nombre de ceux qui savent double.
 casse: Deux arbres de même profondeur ne se valent pas : l'un traverse le réseau une fois, l'autre huit fois en même temps.
 ref: PP-C3, p. 28-36
 
@@ -175,19 +175,19 @@ ref: PP-C3, p. 28-36
 
 % arbreDiffusion
 
-? 16 processus sur 2 nœuds. Quel arbre binaire faut-il préférer ?
+? Diffusion en arbre vers 16 processus, sur 2 nœuds. Quel arbre faut-il préférer ?
 + celui qui traverse le réseau à la *première* étape : un seul message entre nœuds
 - celui qui traverse à la dernière étape : 8 messages en même temps
 - ils sont équivalents
 - l'algorithme linéaire
 > Même nombre d'étapes, mais 1 communication sur le réseau contre 8 (p. 32-35).
 
-? Pour un très gros message, quel schéma bat l'arbre binaire ?
+? Diffuser un très gros message : quel schéma bat l'arbre, qui renvoie tout le message à chaque étape ?
 + découper le message : *scatter* puis *allgather*
 - l'envoi linéaire
 - un seul processus qui relit le fichier
 - aucun
-> L'arbre envoie tout le message à chaque étape ; le découpage occupe tous les liens. MPI change d'algorithme selon la taille (p. 36).
+> Le découpage occupe tous les liens à la fois. MPI change d'algorithme selon la taille (p. 36).
 
 ? Diffusion *linéaire* depuis la racine sur 64 processus : combien d'étapes ?
 = 63
@@ -196,7 +196,7 @@ ref: PP-C3, p. 28-36
 ? Qui choisit l'algorithme derrière `MPI_Bcast` ?
 + la bibliothèque MPI
 - le compilateur, avec `-O3`
-- personne : c'est toujours un arbre binaire
+- personne : c'est toujours le même arbre
 - le système d'exploitation du nœud
 > Selon la taille du message et le nombre de processus. On peut le forcer par une option de lancement ou une variable d'environnement (p. 36).
 
@@ -204,7 +204,7 @@ ref: PP-C3, p. 28-36
 > Elle n'envoie qu'une fois par étape ; ceux qui ont déjà le message le relaient (p. 30).
 
 # anneau | Un petit changement, un grand effet
-une: Faire passer un jeton de rang en rang prend $P$ étapes ; alterner pairs et impairs n'en prend que 2.
+une: Échanger en anneau en attendant chacun son voisin prend $P$ étapes ; faire alterner rangs pairs et impairs n'en prend que 2.
 casse: Un code juste peut être totalement séquentiel : la dépendance entre messages compte autant que leur nombre.
 ref: PP-C8, p. 3-18
 
@@ -333,7 +333,7 @@ ref: PP-C4, p. 5-48
 > On lui donne deux tableaux : longueurs et positions (p. 33).
 
 # rma | Communications unilatérales
-une: On ouvre une fenêtre sur une partie de sa mémoire ; les autres y lisent (`MPI_Get`) ou y écrivent (`MPI_Put`) sans que la cible n'appelle rien.
+une: On ouvre une fenêtre sur une partie de sa mémoire ; les autres y lisent (`MPI_Get`) ou y écrivent (`MPI_Put`) sans que la cible fasse l'appel correspondant.
 casse: Lire une donnée avant la fin de l'époque ne garantit rien : `MPI_Get` ne fait que lancer la lecture.
 ref: PP-C6, p. 3-112
 
@@ -346,7 +346,7 @@ ref: PP-C6, p. 3-112
 
 ? Fenêtres MPI : associe chaque synchronisation à son type.
 & MPI_Win_fence => active et collective
-& Post / Start / Complete / Wait => active, entre paires
+& Post / Start / Complete / Wait => active, par groupes
 & MPI_Win_lock / unlock => passive
 > Active : la cible participe. Passive : elle ne fait rien.
 
@@ -456,8 +456,8 @@ ref: PP-C8, p. 47-85
 - LUMI
 > Les machines HPE Cray utilisent un réseau *dragonfly* (p. 56).
 
-? Associe chaque réseau de $n$ nœuds à sa bande passante de bissection.
-& arbre simple => 1
+? Associe chaque réseau de $n$ nœuds à sa bande passante de bissection, comptée en liens.
+& arbre binaire simple => 1
 & anneau => 2
 & tore 2D => $2\sqrt n$
 & hypercube => $n/2$
@@ -489,12 +489,12 @@ ref: Cours OpenMP ; norme OpenMP
 & reduction => copie par thread, combinées à la fin
 > Et `default(none)` oblige à tout déclarer : la meilleure habitude.
 
-? `critical`, `atomic` ou `reduction` pour une somme dans une boucle ?
-+ `reduction`
-- `critical`
-- `atomic`
-- aucun n'est correct
-> Les deux autres sont justes mais lents : une synchronisation à chaque tour.
+? Dans une boucle OpenMP, on ajoute chaque terme à une somme partagée. Que faut-il préférer ?
++ la clause `reduction`
+- la directive `critical`
+- la directive `atomic`
+- la clause `nowait`
+> `critical` et `atomic` donnent un résultat juste, mais lentement : une synchronisation à chaque tour. `nowait` ne protège rien.
 
 ? Deux threads incrémentent `c[0]` et `c[1]` : résultat juste mais lent. Pourquoi ?
 + les deux cases sont sur la même ligne de cache

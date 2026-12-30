@@ -7,11 +7,11 @@ ref: EDP, chap. 1
 
 % efficacite
 
-? Dans le cours, un métrique est dit « fiable » quand :
-- il donne la même valeur à chaque exécution du test
-- il est facile à mesurer sur toutes les machines
-+ il classe A devant B seulement si A est meilleur
-- il varie proportionnellement à la performance
+? Dans le cours, une métrique est dite « fiable » quand :
+- elle donne la même valeur à chaque exécution du test
+- elle est facile à mesurer sur toutes les machines
++ elle classe A devant B seulement si A est meilleur
+- elle varie proportionnellement à la performance
 > Donner la même valeur à chaque exécution, c'est le déterminisme ; varier proportionnellement à la performance, c'est la linéarité.
 
 ? Whetstone dure 1,08 s à 1,6 MIPS avec coprocesseur flottant, et 13,6 s à 2,7 MIPS sans. Que faut-il en conclure ?
@@ -163,7 +163,7 @@ ref: EDP, chap. 2
 
 # files | Files d'attente
 une: Clients dans le système = débit × temps passé ($N = \lambda R$), et une file n'est stable que si $\rho < 1$.
-casse: Près de la saturation, le temps d'attente explose : à 95 % d'occupation, on attend 20 fois le temps de service.
+casse: Près de la saturation, le temps de réponse explose : dans une file M/M/1 occupée à 95 %, il vaut 20 fois le temps de service.
 ref: EDP, chap. 3
 
 % mm1
@@ -380,7 +380,7 @@ ref: EDP, chap. 5
 - La loi uniforme
 > En dessous de 30 mesures, on utilise t à n − 1 degrés de liberté. À partir de 30, la loi normale convient.
 
-? Le métrique qui t'intéresse ne peut pas être mesuré directement. Que fais-tu ?
+? La métrique qui t'intéresse ne peut pas être mesurée directement. Que fais-tu ?
 - Tu abandonnes l'étude : pas de mesure, pas de résultat
 - Tu prends la valeur annoncée par le constructeur
 - Tu changes de système pour un autre plus facile à mesurer

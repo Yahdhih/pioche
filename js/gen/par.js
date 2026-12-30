@@ -50,6 +50,6 @@ export default {
   },
   ompStatic(r) {
     const T = r.un([3, 4]), c = r.oui(0.6) ? r.un([1, 2, 3]) : 0, n = c ? T * r.un([4, 6, 8]) : T * r.un([3, 4, 5, 8]), i = r.ent(1, n - 1), b = c || n / T, v = Math.floor(i / b) % T;
-    return calcul(r, { q: `\`#pragma omp parallel for schedule(static${c ? ', ' + c : ''}) num_threads(${T})\` sur \`i = 0…${n - 1}\`. Quel thread fait le tour \`i = ${i}\` ?`, rep: v, faux: [i % T, Math.floor(i / (n / T)), (v + 1) % T, Math.min(T - 1, Math.floor(i / T)), (v + 2) % T].filter(x => x < T), e: c ? `Paquets de ${c} donnés à tour de rôle : paquet n° ${Math.floor(i / c)}, modulo ${T}.` : `Sans taille de paquet : des blocs contigus de ${n} / ${T} = ${b} tours.` });
+    return calcul(r, { q: `\`#pragma omp parallel for schedule(static${c ? ', ' + c : ''}) num_threads(${T})\` sur \`i = 0…${n - 1}\`. Quel thread fait le tour \`i = ${i}\` ?`, rep: v, faux: Array.from({ length: T + 1 }, (_, t) => t).filter(t => t !== v), e: c ? `Paquets de ${c} donnés à tour de rôle : paquet n° ${Math.floor(i / c)}, modulo ${T}.` : `Sans taille de paquet : des blocs contigus de ${n} / ${T} = ${b} tours.` });
   }
 };

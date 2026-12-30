@@ -51,9 +51,13 @@ export function qcm(bon, faux, fmt = nb, max = 4) {
 // Un résultat chiffré : propositions au début, réponse à taper quand la notion est sue.
 export function calcul(r, { q, rep, u = '', faux = [], e, fig, tol, fmt = nb }) {
   if (r.dur) return { type: 'nombre', q, rep, u: u || undefined, tol: tol ?? (Number.isInteger(rep) ? 0 : 0.03), e, fig };
-  const reserve = [rep * 2, rep / 2, rep * 10, rep + 1, rep - 1, rep * 1.5, rep * 4].filter(x => x > 0 && (!Number.isInteger(rep) || Number.isInteger(x)));
+  // Quand l'exercice n'a pas assez de fausses réponses à lui : des voisins pour un petit compte, des multiples pour le reste.
+  const entier = Number.isInteger(rep), autres = entier && Math.abs(rep) <= 20 ? [rep + 1, rep - 1, rep + 2, rep * 2] : [rep * 2, rep / 2, rep * 1.5, rep * 4];
+  const reserve = autres.filter(x => x > 0 && (!entier || Number.isInteger(x)) && (u !== '%' || x <= 100 || rep > 100));
   const suffixe = u ? (u === '%' ? '\u202f%' : '\u00a0' + u) : '';
-  return { type: 'choix', q, options: qcm(rep, [...r.melange(faux), ...r.melange(reserve)], x => fmt(x) + suffixe), e, fig };
+  // Une fausse réponse presque égale à la bonne serait injuste, sauf pour un compte exact.
+  const loin = x => !(tol || !entier) || Math.abs(x - rep) > Math.max(tol ?? 0, 0.05) * Math.abs(rep);
+  return { type: 'choix', q, options: qcm(rep, [...r.melange(faux), ...r.melange(reserve)].filter(loin), x => fmt(x) + suffixe), e, fig };
 }
 export const choix = (q, bon, faux, e, fig) => ({ type: 'choix', q, options: qcm(bon, faux, x => x), e, fig });
 

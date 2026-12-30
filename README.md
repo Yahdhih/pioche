@@ -61,6 +61,12 @@ Les autres formes :
 | Trouver la ligne fautive | `\| ligne de code` et `\|> ligne fautive` |
 | Réciter | `* point à retrouver` |
 
+Trois règles d'écriture :
+
+- **Une question se comprend seule**, puisque la notion reste cachée.
+- **La bonne réponse n'est pas la plus longue.** Sinon, on gagne sans rien savoir.
+- **Une explication cite la réponse, jamais sa place** : les réponses sont mélangées à l'écran.
+
 Les missions sont dans `cours/missions.txt`, les anecdotes des coffres dans `cours/eclats.txt`, et les exercices calculés dans `js/gen/`.
 
 ## Le code

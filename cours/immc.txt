@@ -85,7 +85,7 @@ ref: IMMC, chap. 2
 + $\det\mathbf F=1$
 - $\boldsymbol\varepsilon=\mathbf 0$ quel que soit $\theta$
 + $\mathbf C=\mathbf F^T\mathbf F=\mathbf I$
-> $\mathbf F$ vaut la matrice de rotation, pas $\mathbf I$. Comme $\mathbf F^T\mathbf F=\mathbf I$, on a $\mathbf E=\mathbf 0$. Le tenseur linéarisé donne $\cos\theta-1$ sur la diagonale : il n'est nul que pour un petit angle, d'où l'hypothèse HPP.
+> $\mathbf F$ vaut la matrice de rotation, pas $\mathbf I$. Comme $\mathbf F^T\mathbf F=\mathbf I$, on a $\mathbf E=\mathbf 0$. Dans le plan de rotation, le tenseur linéarisé a $\cos\theta-1$ sur la diagonale : environ $-\theta^2/2$, négligeable seulement pour un petit angle. D'où l'hypothèse HPP.
 
 ? Une barre de 2 m est étirée jusqu'à 3 m selon son axe. Que valent ses déformations dans cette direction ?
 + $\varepsilon=0{,}5$
@@ -160,9 +160,9 @@ ref: IMMC, chap. 3
 
 ? Quelles affirmations sont vraies pour $$\sigma=\begin{pmatrix}\alpha&\gamma&0\\\gamma&\beta&0\\0&0&0\end{pmatrix}\ ?$$
 + Sur la facette de normale $\vec e_1$, la contrainte normale vaut $\alpha$.
-+ Sur la facette de normale $\vec e_1$, la contrainte tangentielle vaut $\gamma$.
++ Sur la facette de normale $\vec e_1$, le cisaillement selon $\vec e_2$ vaut $\gamma$.
 - Sur la facette de normale $\vec e_2$, la contrainte normale vaut $\alpha$.
-+ Sur la facette de normale $\vec e_2$, la contrainte tangentielle vaut $\gamma$.
++ Sur la facette de normale $\vec e_2$, le cisaillement selon $\vec e_1$ vaut $\gamma$.
 + Sur la facette de normale $\vec e_3$, le vecteur contrainte est nul.
 > Chaque colonne de $\sigma$ est le vecteur contrainte sur la facette correspondante. La diagonale donne la contrainte normale : $\beta$ pour $\vec e_2$, pas $\alpha$. La symétrie donne le même cisaillement $\gamma$ sur $\vec e_1$ et $\vec e_2$.
 
@@ -196,15 +196,15 @@ ref: IMMC, chap. 3
 - $\sigma_{VM}=\sqrt{\sigma^2+\tau^2}$
 + Tresca est ici plus strict que von Mises.
 - Von Mises est ici plus strict que Tresca.
-> Le coefficient 4 de Tresca dépasse le coefficient 3 de von Mises : $\sigma_{Tr}\geq\sigma_{VM}$, donc la limite $\sigma_e$ est atteinte plus tôt avec Tresca. C'est ce qu'attend aussi le QCM 2024 du prof en cisaillement pur.
+> Le coefficient 4 de Tresca dépasse le coefficient 3 de von Mises : $\sigma_{Tr}\geq\sigma_{VM}$, donc la limite $\sigma_e$ est atteinte plus tôt avec Tresca.
 
-? État biaxial $\sigma=\mathrm{diag}(\sigma_1,\sigma_2,0)$. La facette tourne dans le plan $(\vec e_1,\vec e_2)$, et $\alpha$ va de 0 à $2\pi$. Pour le point $(\sigma_n,\tau)$ :
+? État biaxial $\sigma=\mathrm{diag}(\sigma_1,\sigma_2,0)$. La normale $\vec n$ de la facette tourne dans le plan $(\vec e_1,\vec e_2)$ : l'angle $\alpha$ de $\vec e_1$ à $\vec n$ va de 0 à $2\pi$. Pour le point $(\sigma_n,\tau)$ :
 + Il décrit un cercle de centre $\left(\dfrac{\sigma_1+\sigma_2}{2},\,0\right)$.
 + Le rayon vaut $\dfrac{|\sigma_1-\sigma_2|}{2}$.
 + Il fait deux tours.
 - Il fait un seul tour.
-+ Le cisaillement est maximal à $\alpha=45°$.
-> Les formules font apparaître $\cos 2\alpha$ et $\sin 2\alpha$ : l'angle double donne deux tours. Le cisaillement $\tfrac12(\sigma_2-\sigma_1)\sin 2\alpha$ est maximal en valeur absolue à 45°.
++ $|\tau|$ est maximal à $\alpha=45°$.
+> Les formules font apparaître $\cos 2\alpha$ et $\sin 2\alpha$ : l'angle double donne deux tours. Le cisaillement $\tau=\tfrac12(\sigma_2-\sigma_1)\sin 2\alpha$ est le plus grand, en valeur absolue, à 45°.
 
 # equilibre | Équilibre et conditions aux limites
 une: À l'intérieur : $\mathrm{div}\,\sigma + \vec f = \rho\vec\gamma$. Au bord : soit le déplacement est imposé, soit $\sigma\cdot\vec n$ l'est.
@@ -247,7 +247,7 @@ ref: IMMC, chap. 4
 - Pa
 + Pa · m²
 - N · m
-> Une contrainte multipliée par une surface donne une force : Pa · m² = N et MPa · mm² = N. Avec en plus le bras de levier $\vec{OM}\wedge$, on obtiendrait un moment en N · m, comme dans les examens du prof.
+> Une contrainte multipliée par une surface donne une force : Pa · m² = N et MPa · mm² = N. Avec en plus le bras de levier $\vec{OM}\wedge$, on obtiendrait un moment, en N · m.
 
 # elasticite | Loi de Hooke
 une: $\sigma = \lambda\,\mathrm{tr}(\varepsilon)\,I + 2\mu\,\varepsilon$ : deux constantes suffisent pour un matériau isotrope.
@@ -268,7 +268,7 @@ ref: IMMC, chap. 5 et 6
 - infiniment rigide
 - sans contraction latérale
 - impossible
-> $\mathrm{tr}\,\varepsilon = (1 - 2\nu)\,\sigma/E = 0$. Le caoutchouc en est proche.
+> $\mathrm{tr}\,\varepsilon = (1 - 2\nu)\,\mathrm{tr}\,\sigma/E = 0$ : le volume ne change pas. Le caoutchouc en est proche.
 
 ? Sur l'élasticité linéaire isotrope, quelles écritures sont justes ?
 + $\sigma=\lambda\,\mathrm{Tr}(\boldsymbol\varepsilon)\,\mathbf I+2\mu\boldsymbol\varepsilon$
@@ -292,7 +292,7 @@ ref: IMMC, chap. 5 et 6
 - Les conditions aux limites en effort sont automatiquement vérifiées par Navier.
 + En approche directe en déplacement, on commence par supposer la forme de $\vec u$.
 - Le champ de déplacement solution peut être discontinu.
-> Navier combine l'équilibre, Hooke et la définition de $\boldsymbol\varepsilon$ en une équation sur $\vec u$. Il faut ensuite imposer les conditions aux limites pour fixer les constantes. Le QCM 2024 du prof attend un déplacement continu et régulier.
+> Navier combine l'équilibre, Hooke et la définition de $\boldsymbol\varepsilon$ en une équation sur $\vec u$. Il faut ensuite imposer les conditions aux limites pour fixer les constantes. Le déplacement cherché doit être continu et assez régulier.
 
 # fluides | Fluides newtoniens
 une: $\sigma = -p\,I + 2\mu D$ pour un fluide incompressible : la contrainte dépend de la *vitesse* de déformation.
@@ -380,9 +380,9 @@ ref: IMMC, chap. 8
 ! V Un déplacement CA et une contrainte SA reliés par la loi de comportement forment la solution.
 > L'erreur en relation de comportement est alors nulle (§ 8.2.2).
 
-? Tu raffines un maillage en gardant les anciens nœuds. Que fait l'énergie potentielle calculée ?
+? Tu raffines un maillage en coupant chaque élément en plus petits, sans déplacer les anciens nœuds. En général, que fait l'énergie potentielle calculée ?
 + elle descend vers l'énergie exacte
 - elle monte vers l'énergie exacte
 - elle oscille autour de l'énergie exacte
 - elle ne change pas
-> Un espace plus grand donne un minimum plus bas, mais jamais sous l'énergie exacte.
+> Le nouvel espace contient l'ancien : le minimum ne peut que baisser (au pire, il ne change pas), mais jamais sous l'énergie exacte.

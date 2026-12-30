@@ -6,7 +6,8 @@ const katex = createRequire(import.meta.url)('../lib/katex/katex.min.js');
 
 const dossier = new URL('../cours/', import.meta.url);
 const pb = [], ids = new Map(), cours = [];
-let nq = 0; const types = {};
+let nq = 0, nc = 0, gain = 0; const types = {};
+const longueur = t => t.replace(/\\[a-zA-Z]+/g, 'x').replace(/[`$*{}^_\\]/g, '').length;
 const formules = (t, ou) => {
   let s = String(t).replace(/^```[\s\S]*?^```$/gm, '').replace(/`[^`]*`/g, '');
   if ((s.match(/`/g) || []).length) pb.push(`${ou} : accent grave isolé : ${s.slice(0, 80)}`);
@@ -26,6 +27,9 @@ export function verifier(q, ou) {
     if (q.type === 'choix' && !q.options.some(o => !o.ok)) pb.push(`${ou} : aucune mauvaise réponse : ${q.q.slice(0, 80)}`);
     if (new Set(q.options.map(o => o.t)).size !== q.options.length) pb.push(`${ou} : options identiques : ${q.q.slice(0, 80)}`);
     if (q.options.length > 6) pb.push(`${ou} : ${q.options.length} options : ${q.q.slice(0, 60)}`);
+    // les réponses sont mélangées à l'écran : une explication ne peut pas les désigner par leur place
+    if (/(^|[.:] )(La|Le|Les deux) (premi[eè]re?s?|deuxième|troisième|quatrième|derni[eè]re?s?|autres?)( (option|réponse|version|ligne)s?)?[ ,]+(est|sont|ne|n'|a|lit|met|donne|marche)(?![a-zà-ÿ])/.test(q.e || '')) pb.push(`${ou} : réponse désignée par sa place : ${q.e.slice(0, 90)}`);
+    if (q.type === 'choix' && q.options.length > 2) { const l = q.options.map(o => longueur(o.t)), max = Math.max(...l), ex = q.options.filter((o, i) => l[i] === max); nc++; if (ex.some(o => o.ok)) gain += 1 / ex.length; }
   }
   if (q.type === 'nombre' && !Number.isFinite(q.rep)) pb.push(`${ou} : nombre illisible : ${q.q.slice(0, 60)}`);
   if (q.type === 'ordre' && q.etapes.length < 3) pb.push(`${ou} : ordre trop court`);
@@ -50,5 +54,7 @@ for (const m of missions) {
   m.cherche.forEach(t => formules(t, 'mission ' + m.id)); m.questions.forEach(q => verifier(q, 'mission ' + m.id));
 }
 console.log(`${connues.size} notions, ${missions.length} missions, ${nq} questions`, types);
+const part = Math.round(100 * gain / nc); console.log(`choisir toujours la réponse la plus longue réussit à ${part} % (au hasard : 25 %)`);
+if (part > 32) pb.push(`la bonne réponse est trop souvent la plus longue (${part} %) : raccourcis-la, ou étoffe les fausses`);
 if (pb.length) { console.log(`\n${pb.length} problèmes`); pb.slice(0, 80).forEach(p => console.log(' -', p)); process.exit(1); }
 console.log('contenu : tout est bon');

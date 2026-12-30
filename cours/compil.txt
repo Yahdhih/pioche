@@ -29,7 +29,7 @@ ref: Compil 1.1, p. 8-12
 - un langage qui n'a plus besoin de vérifier les types
 > Il s'exécute partout où la machine virtuelle existe : un compromis entre interprétation (portable) et compilation (rapide) (p. 10).
 
-! V Un compilateur a le droit de supprimer une boucle entière si son résultat n'est jamais utilisé.
+! V Un compilateur a le droit de supprimer une boucle entière si elle se termine, n'a aucun effet visible et que son résultat n'est jamais utilisé.
 > L'effet observable ne change pas. C'est le piège classique quand on mesure un noyau « trop beau pour être vrai ».
 
 ? Récite en deux phrases : pourquoi compiler plutôt qu'interpréter, et que perd-on ?
@@ -330,12 +330,12 @@ ref: Compil 2.5, p. 3-19
 - à trouver le symbole de départ de la grammaire
 > On ne réduit $A \to \alpha$ que si le jeton suivant peut suivre $A$.
 
-? De quoi est fait un automate à pile ?
-+ d'un automate fini et d'une pile
-- de deux automates finis
-- d'une pile et d'un tas
-- d'un arbre et d'une table de hachage
-> La pile est la mémoire qui manque à un automate fini pour compter.
+? Quelle machine reconnaît les langages décrits par une grammaire hors contexte ?
++ un automate fini avec une pile
+- un automate fini tout seul
+- deux automates finis en parallèle
+- un automate fini avec un seul compteur
+> C'est l'automate à pile : la pile est la mémoire qui manque à un automate fini pour compter.
 
 ? Par défaut, quel type d'analyseur Bison engendre-t-il ?
 + LALR(1)
@@ -468,7 +468,7 @@ ref: Compil 4.1, p. 2-10
 4) RTL
 > De l'arbre proche du source jusqu'aux registres (p. 10).
 
-? Combien de temporaires faut-il pour écrire `x = a*b + c*d` en code à trois adresses ?
+? On traduit `x = a*b + c*d` en code à trois adresses, sans rien ranger dans `x` avant la fin. Combien de temporaires ?
 + 2
 - 0
 - 1
@@ -534,12 +534,12 @@ une: Un bloc de base a une seule entrée (son début) et une seule sortie (sa de
 casse: On ne saute jamais au milieu d'un bloc : toute cible de branchement commence un nouveau bloc.
 ref: Compil 4.3 et 4.5
 
-? Par quoi se termine toujours un bloc de base ?
-+ un saut ou un retour
+? Dans l'IR de LLVM, quelle sorte d'instruction termine toujours un bloc de base ?
++ une qui quitte le bloc
 - une écriture en mémoire (`store`)
-- l'étiquette du bloc qui suit
+- une étiquette, celle du bloc suivant
 - une fonction φ par variable
-> `br`, `ret`… : c'est le *terminateur* du bloc.
+> `br`, `ret`, plus rarement `switch` ou `unreachable` : c'est le *terminateur* du bloc.
 
 ? Combien de blocs *nouveaux* crée-t-on pour traduire un `if … then … else` ?
 = 3
@@ -573,7 +573,7 @@ une: En SSA, chaque variable est affectée à un seul endroit du texte ; là où
 casse: « Une seule affectation » est statique : dans une boucle, la même ligne peut s'exécuter mille fois.
 ref: Compil 4.4, p. 3-11
 
-? Que signifie le S de SSA ?
+? Que signifie le premier S de SSA ?
 + *static* : une affectation dans le texte
 - *sequential* : une instruction à la fois
 - *simple* : un seul opérateur par instruction
@@ -673,12 +673,12 @@ ref: Compil 5.4, p. 15-27
 - une variable longtemps vivante mais rarement lue
 > On paierait un load et un store à chaque tour.
 
-? Quelle est la complexité du coloriage de graphe optimal ?
-+ NP-complet
-- linéaire
-- $O(n \log n)$
-- quadratique
-> D'où l'heuristique *simplify/select*.
+? Peut-on colorier un graphe général avec $K$ couleurs ($K \ge 3$) ? Cette question est…
++ NP-complète
+- résolue en temps linéaire
+- résolue en $O(n \log n)$
+- indécidable
+> D'où l'heuristique *simplify/select* pour allouer les registres.
 
 # gep | Cadres en LLVM et GEP
 une: Pour les variables qui s'échappent, chaque fonction range ses données dans une structure de cadre ; `getelementptr` calcule l'adresse d'un champ sans toucher à la mémoire.
@@ -703,7 +703,7 @@ ref: Compil 5.1, p. 3-13
 = 1
 > Les champs sont numérotés à partir de 0 : 0 pour le lien, 1 pour l'entier.
 
-! V Une fonction « pure », qui n'utilise aucune variable extérieure, n'a pas besoin du cadre englobant.
+! V Une fonction qui n'utilise aucune variable extérieure, et n'appelle aucune fonction du programme, n'a pas besoin du cadre englobant.
 > On peut alors lui éviter le passage du lien statique.
 
 ? Pourquoi ne met-on dans le cadre que les variables qui s'échappent ?
@@ -711,4 +711,4 @@ ref: Compil 5.1, p. 3-13
 - parce que le cadre est limité à deux champs
 - parce que LLVM l'impose
 - pour simplifier l'affichage
-> Mettre tout en mémoire empêcherait l'optimiseur de faire son travail.
+> L'adresse du cadre est donnée aux fonctions imbriquées : ce qu'on y range ne peut plus être promu en registre par `mem2reg`.

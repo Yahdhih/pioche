@@ -74,7 +74,7 @@ ref: CUDA cours 1
 > Un accès à la mémoire globale coûte des centaines de cycles. Quand un warp attend, l'ordonnanceur en fait avancer un autre, en un cycle : leurs registres sont déjà en place.
 
 ? Un GPU a 40 SM de 64 cœurs FP32, cadencés à 1,59 GHz. Quelle est sa puissance crête en simple précision, en GFLOP/s arrondis à l'unité (une FMA compte pour 2 opérations) ?
-= 8141
+= 8141 ; tol=0.0005
 > $2 \times 40 \times 64 \times 1{,}59 = 8140{,}8$, soit 8141 GFLOP/s : la Tesla T4.
 
 ? Un GPU calcule 8 TFLOPS et a un débit mémoire de 320 Go/s. Un noyau lit deux `float` et en écrit un pour une seule addition. Qu'est-ce qui le limite ?

@@ -23,7 +23,7 @@ ref: Fiche DDA, p. 2
 - la médiane de $Y$
 - la droite des moindres carrés
 - 0
-> La médiane, elle, minimise la perte absolue.
+> La médiane de $Y$ sachant $X=x$, elle, minimise la perte absolue.
 
 % bornesFinies
 
@@ -51,7 +51,7 @@ ref: Fiche DDA, p. 2
 
 # biais | Le compromis biais-variance
 une: Une famille trop pauvre rate la forme (approximation), une famille trop riche apprend le bruit (estimation).
-casse: Plus de données réduit la variance, jamais le biais.
+casse: Plus de données réduit la variance, mais ne corrige pas une famille de modèles trop simple.
 ref: Fiche DDA, p. 2-3
 
 ? L'erreur d'apprentissage est quasi nulle, l'erreur de test est élevée. Diagnostic ?
@@ -97,7 +97,7 @@ ref: Fiche DDA, p. 4-6
 
 ? 99 % des pièces sont bonnes. Un modèle répond toujours « bonne ». Son taux d'erreur ?
 = 1 ; u=%
-> Excellent et inutile : il faut regarder le rappel ou l'AUC.
+> Excellent et inutile : il faut regarder le rappel sur les pièces défectueuses (ici 0 %), ou l'AUC.
 
 ? Que mesure l'AUC ?
 + la chance qu'un positif soit mieux classé qu'un négatif
@@ -217,7 +217,7 @@ ref: Fiche DDA, p. 10-11
 - aucune : ce sont deux noms donnés à la même méthode
 - le bootstrap écarte les points aberrants, RANSAC les garde tous
 - RANSAC tire avec remise, le bootstrap toujours sans remise
-> RANSAC tire le minimum de points ; le bootstrap en retire $n$, avec remise. Un point aberrant est dans 63 % des échantillons bootstrap : la moyenne en souffre (p. 10).
+> RANSAC tire le minimum de points ; le bootstrap en tire $n$, avec remise. Un point aberrant est dans 63 % des échantillons bootstrap : la moyenne en souffre (p. 10).
 
 # kmeans | K-means
 une: On alterne : chaque point va au centre le plus proche, chaque centre va à la moyenne de ses points ; la somme des carrés ne fait que baisser.
@@ -394,7 +394,7 @@ ref: Fiche DDA, p. 23-24
 - aucun : l'une trie les points, l'autre les regroupe
 - la SVD est une version approchée de l'ACP
 - l'ACP est la SVD de la matrice inversée
-> La variance expliquée par l'axe $i$ est $\sigma_i^2 / \sum \sigma_j^2$. Le même outil que dans MPNA.
+> La part de variance expliquée par l'axe $i$ est $\sigma_i^2 / \sum \sigma_j^2$. Le même outil que dans MPNA.
 
 ! F La direction de plus grande variance est toujours la meilleure pour séparer deux classes.
 > L'ACP ne regarde pas les étiquettes. La LDA, si.
@@ -429,7 +429,7 @@ ref: Fiche DDA, p. 23-24
 
 # profond | Réseaux de neurones
 une: Des couches affines séparées par des non-linéarités, réglées par descente de gradient stochastique ; la rétropropagation calcule tous les gradients en une passe arrière.
-casse: Sans non-linéarité, cent couches ne valent qu'une seule application linéaire.
+casse: Sans non-linéarité, cent couches ne valent qu'une seule application affine.
 ref: Fiche DDA, p. 5-6
 
 % paramReseau
@@ -482,7 +482,7 @@ ref: Fiche DDA, p. 5-6
 > Une époque = un passage sur toutes les données.
 
 # graphique | Réseaux bayésiens
-une: Un graphe orienté qui factorise une loi jointe : chaque variable ne dépend que de ses parents.
+une: Un graphe orienté sans cycle qui factorise une loi jointe : une fois ses parents connus, une variable ne dépend plus de ses autres ancêtres.
 casse: Deux causes indépendantes deviennent liées dès qu'on observe leur effet commun.
 ref: Fiche DDA, p. 19
 

@@ -158,14 +158,14 @@ de: Computerphile
 cours: compil
 notions: lexer
 cherche: Que peut reconnaître une expression régulière ?
-cherche: Que ne pourra-t-elle jamais reconnaître ?
+cherche: Quel lien y a-t-il entre une expression régulière et une grammaire ?
 
-? Lequel de ces langages n'est PAS reconnaissable par une expression régulière (au sens strict) ?
-+ les parenthèses bien équilibrées
-- les nombres entiers en base dix
-- les identifiants d'un langage comme C
-- les mots de longueur paire
-> À une profondeur quelconque, il faut compter sans limite : un automate fini a un nombre fini d'états.
+? Avec l'étoile de Kleene, que reconnaît `(ab)*` ?
++ le mot vide, `ab`, `abab`, `ababab`…
+- tous les mots faits de `a` et de `b`
+- `a`, puis autant de `b` qu'on veut
+- `ab`, `abab`… mais pas le mot vide
+> L'étoile répète tout le groupe, zéro fois ou plus. Pour « au moins une fois », on écrit `(ab)+`.
 
 # c-llvm100 | LLVM en 3 minutes | 3 | video | en | https://www.youtube.com/watch?v=BT2Cv-Tjq7Q
 de: Fireship
@@ -186,7 +186,7 @@ de: Heon Lee
 cours: compil
 notions: couleur
 cherche: Combien de couleurs a-t-on, et pourquoi ?
-cherche: Quel lien avec une carte de géographie ?
+cherche: Comment construit-on le graphe d'interférences ?
 
 ? Colorier un graphe quelconque avec $K$ couleurs, pour $K \ge 3$, est un problème…
 + NP-complet
@@ -328,7 +328,7 @@ de: Mohamed Omar
 cours: mpna
 notions: puissance
 cherche: Pourquoi le vecteur s'aligne-t-il sur le vecteur propre dominant ?
-cherche: Qu'est-ce qui règle la vitesse ?
+cherche: Comment retrouve-t-on ensuite la valeur propre ?
 
 # m-svd1 | La SVD en 7 minutes | 7 | video | en | https://www.youtube.com/watch?v=gXbThCXjZFM
 de: Steve Brunton
@@ -353,7 +353,7 @@ de: Steve Brunton
 cours: mpna
 notions: svd
 cherche: Que fait la matrice aléatoire ?
-cherche: Pourquoi prend-on quelques colonnes de plus que le rang voulu ?
+cherche: Comment revient-on de la petite SVD à celle de la grande matrice ?
 
 # m-pagerank | L'algorithme à mille milliards | 25 | video | en | https://www.youtube.com/watch?v=JGQe4kiPnrU
 de: Reducible
@@ -423,7 +423,7 @@ de: Nick Space Cowboy
 cours: mpna
 notions: qr
 cherche: Quel décalage choisit-on ?
-cherche: Combien d'itérations gagne-t-on ?
+cherche: Pourquoi le décalage accélère-t-il la convergence ?
 
 # m-roof | Le modèle roofline, version courte | 19 | video | en | https://www.youtube.com/watch?v=IrkNZG8MJ64
 de: NHR@FAU
@@ -748,14 +748,14 @@ de: Christopher Okhravi
 cours: ppcs
 notions: patrons
 cherche: Que cache-t-on à l'appelant ?
-cherche: Quand un simple `new` suffit-il ?
+cherche: Quelle différence entre *simple factory* et *factory method* ?
 
 # p-fac | Le patron façade | 16 | video | en | https://www.youtube.com/watch?v=K4FkHVO5iac
 de: Christopher Okhravi
 cours: ppcs
 notions: patrons
 cherche: Quel problème de couplage résout-il ?
-cherche: L'accès direct au sous-système reste-t-il possible ?
+cherche: Que dit la loi de Déméter ?
 
 # p-tour | Labo : les goroutines dans le navigateur | 15 | labo | en | https://go.dev/tour/concurrency/1
 de: A Tour of Go
@@ -859,8 +859,8 @@ cherche: Combien d'octets faut-il entre deux compteurs ?
 de: Nick
 cours: aoc
 notions: simd, asm
-cherche: Que contient un `__m256` ?
-cherche: Que veut dire le `u` de `loadu` ?
+cherche: Combien de nombres traite-t-on en une seule instruction ?
+cherche: Que voit-on changer dans l'assembleur ?
 
 # a-simd5 | La vectorisation en 5 minutes | 5 | video | en | https://www.youtube.com/watch?v=afWqyGdKcsk
 de: CodeLucky
@@ -901,7 +901,7 @@ de: OpenMP ARB
 cours: par
 notions: openmp, lois
 cherche: Pourquoi la fréquence des processeurs a-t-elle cessé de monter ?
-cherche: Quelle différence entre concurrence et parallélisme ?
+cherche: Qui doit maintenant accélérer les programmes : le matériel ou le programmeur ?
 
 # a-omp3 | OpenMP avec Tim Mattson, module 3 | 11 | video | en | https://www.youtube.com/watch?v=FQ1k_YpyG_A
 de: OpenMP ARB
@@ -1208,7 +1208,7 @@ de: Pezzza's Work
 cours: ism
 notions: md
 cherche: Où est rangée la vitesse ?
-cherche: Pourquoi cette méthode est-elle si stable ?
+cherche: Comment rend-il la simulation plus stable ?
 
 ? Dans l'intégration de Verlet (positions), de quoi a-t-on besoin pour avancer ?
 + des deux dernières positions et de l'accélération
@@ -1249,8 +1249,8 @@ cherche: Que veut dire « bilan détaillé » ?
 de: Ben Lambert
 cours: ism
 notions: mc
+cherche: Quand accepte-t-on toujours le point proposé ?
 cherche: Que fait-on d'un point refusé ?
-cherche: Que se passe-t-il si les pas sont trop grands ?
 
 # i-chaos | L'effet papillon | 13 | video | en | https://www.youtube.com/watch?v=fDek6cYijxI
 de: Veritasium
@@ -1330,8 +1330,8 @@ cherche: Que veut dire « sursouscrire » un GPU en threads ?
 de: Computerphile
 cours: cuda
 notions: simt, grille
-cherche: Qui lance le noyau, et qui l'exécute ?
-cherche: Pourquoi les graphismes et les matrices se ressemblent-ils ?
+cherche: Quelle partie d'un programme reste sur le processeur ?
+cherche: Que contient CUDA, en plus du langage ?
 
 # g-gtc25 | Penser en parallèle | 42 | video | en | https://www.youtube.com/watch?v=GmNkYayuaA4
 de: NVIDIA, GTC 2025
@@ -1414,8 +1414,8 @@ cherche: Quelle image propose-t-il pour raisonner ?
 de: Valigo
 cours: csc
 notions: threads
-cherche: Quel bug apparaît en premier ?
-cherche: Quel prix paie-t-on pour le corriger ?
+cherche: Pourquoi ajouter des threads n'accélère-t-il rien au début ?
+cherche: Quel petit changement rend le programme dix fois plus rapide ?
 
 # s-many | Trop de threads ralentit tout | 9 | video | en | https://www.youtube.com/watch?v=O66BVbLhosQ
 de: ML Guy
@@ -1435,7 +1435,8 @@ cherche: Comment chaque processus sait-il quoi faire ?
 de: ADACS Learning
 cours: par
 notions: collectives
-cherche: Qui doit appeler `MPI_Bcast` ?
+cherche: Que fait `Reduce`, et qui reçoit le résultat ?
+cherche: Comment partage-t-on le calcul de $\pi$ ?
 
 # r-tuto | Diffuser mieux qu'avec une boucle | 12 | page | en | https://mpitutorial.com/tutorials/mpi-broadcast-and-collective-communication/
 de: MPI Tutorial
