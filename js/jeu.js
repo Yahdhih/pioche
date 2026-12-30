@@ -104,7 +104,7 @@ export function vueJeu(app, el, param) {
   }
 
   // --- les surprises ---------------------------------------------------------------------------------------------------
-  const eclatsRestants = () => app.eclats.map((_, i) => i).filter(i => !e.eclats.includes(i));
+  const eclatsRestants = () => [...app.eclats.keys()].filter(i => app.eclats[i] && !e.eclats.includes(i));
   const EVTS = {
     coffre() {
       annonce({ genre: 'dos-plein', titre: '?', corps: '<p class="note">Il y a quelque chose sous cette carte.</p>', boutons: [{ t: 'Retourner', f: () => {
@@ -115,7 +115,7 @@ export function vueJeu(app, el, param) {
         if (l.lot === 'gel') { titre = 'Un gel'; txt = 'Il protège ta série si tu rates un jour. Il s\'utilise tout seul.'; e.serie.gels++; }
         if (l.lot === 'avance') { titre = 'Une inconnue de plus'; txt = 'Une notion de plus vient de rejoindre le paquet, en avance.'; const id = M.choisirNouvelle(e, C, r); if (id) M.ouvrir(e, id, j); }
         if (l.lot === 'eclat') { const i = r.un(eclatsRestants()); e.eclats.push(i); titre = 'Un éclat'; txt = app.eclats[i].t; }
-        enregistrer(); annonce({ genre: 'lot ' + l.lot, titre, corps: `<p class="une">${fil(txt)}</p>${l.lot === 'eclat' ? `<p class="note">Éclat ${e.eclats.length} sur ${app.eclats.length}, rangé dans ta collection.</p>` : ''}`, boutons: [{ t: 'Continuer', f: prochaine }] });
+        enregistrer(); annonce({ genre: 'lot ' + l.lot, titre, corps: `<p class="une">${fil(txt)}</p>${l.lot === 'eclat' ? `<p class="note">Éclat ${app.eclatsVus().length} sur ${app.nEclats()}, rangé dans ta collection.</p>` : ''}`, boutons: [{ t: 'Continuer', f: prochaine }] });
       } }] });
     },
     quitte() {
@@ -179,8 +179,8 @@ export function vueJeu(app, el, param) {
 
   // --- s'arrêter -------------------------------------------------------------------------------------------------------------
   function fermer() {
-    const d = M.dues(e, M.plusJours(jour(), 1)).length;
-    annonce({ genre: 'dos-plein ferme', titre: '?', corps: `<p class="note">À demain.${d ? ` ${d} rappel${d > 1 ? 's' : ''} t'attendr${d > 1 ? 'ont' : 'a'}, et au moins une inconnue.` : ' Au moins une inconnue t\'attend.'}</p>`, boutons: [{ t: 'Rouvrir le paquet', f: () => { e.veille = jour(); prochaine(); } }], fermable: false });
+    const d = M.dues(e, M.plusJours(jour(), 1)).length, x = M.resteInconnue(e, C) || Object.values(e.n).some(n => n.neuf);
+    annonce({ genre: 'dos-plein ferme', titre: '?', corps: `<p class="note">À demain.${d ? ` ${d} rappel${d > 1 ? 's' : ''} t'attendr${d > 1 ? 'ont' : 'a'}${x ? ', et au moins une inconnue' : ''}.` : x ? ' Au moins une inconnue t\'attend.' : ''}</p>`, boutons: [{ t: 'Rouvrir le paquet', f: () => { e.veille = jour(); prochaine(); } }], fermable: false });
   }
   function coucher() {
     annonce({ genre: 'nuit', titre: 'Il est tard', corps: '<p class="une">Ce que tu as appris aujourd\'hui se range pendant que tu dors. La prochaine carte sera encore là demain.</p><p class="note">Tu peux changer l\'heure dans les réglages.</p>', boutons: [{ t: 'Bonne nuit', f: () => { fermer(); } }, { t: 'Encore quelques cartes', f: () => { e.veille = jour(); prochaine(); } }] });

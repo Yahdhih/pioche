@@ -4,6 +4,7 @@
 //   node outils/horsligne.mjs --verifier  échoue si quelque chose n'est plus à jour
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { ORDRE } from '../js/moteur.js';
 import './repli.mjs';
 
 const racine = new URL('../', import.meta.url), fichiers = ['index.html', 'manifest.webmanifest'], verifier = process.argv.includes('--verifier');
@@ -14,7 +15,13 @@ const ecrire = (nom, texte) => {
 };
 const parcourir = d => { for (const f of readdirSync(new URL(d, racine), { withFileTypes: true })) { if (f.name.startsWith('.')) continue; f.isDirectory() ? parcourir(d + f.name + '/') : fichiers.push(d + f.name); } };
 ['cours/', 'css/', 'icones/', 'js/', 'lib/katex/', 'polices/'].forEach(parcourir);
-const garder = fichiers.filter(f => !/LICENSE$/.test(f)).sort();
+
+// Seulement ce que le jeu charge : les modules atteints depuis js/main.js et les cours en jeu. Les cours en réserve restent dans le dépôt.
+const charges = new Set(['missions', 'eclats', ...ORDRE].map(c => `cours/${c}.txt`));
+const suivre = f => { if (charges.has(f)) return; charges.add(f); for (const [, m] of readFileSync(new URL(f, racine), 'utf8').matchAll(/^(?:import|export)\b[^;]*?\bfrom '(\.[^']+)'/gm)) suivre(new URL(m, new URL(f, racine)).href.slice(racine.href.length)); };
+suivre('js/main.js');
+const garder = fichiers.filter(f => !/LICENSE$/.test(f) && (charges.has(f) || !/^(js|cours)\//.test(f))).sort();
+for (const f of charges) if (!garder.includes(f)) throw new Error(`${f} : chargé par le jeu, mais absent`);
 
 // Les noms les plus souvent arrêtés par les bloqueurs de publicité ; le contrôle complet est dans outils/bloqueurs.mjs.
 const risque = garder.filter(f => /(^|\/)(ads?|analytics?|banners?|beacon|collect(or)?|counter|ga|gtm|log(ger)?|metrics?|pixel|pub|quant(cast)?|stats?|telemetry|track(er|ing)?|visit(or)?s?)\.js$/i.test(f));

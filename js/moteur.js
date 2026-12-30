@@ -5,7 +5,9 @@ import { fabriquer } from './gen/index.js';
 export const PALIERS = [1, 3, 7, 21, 45];          // rappels, en jours
 export const VERT = 0.8, MIN_REPONSES = 4, FRONT = 3, FRONT_MAX = 8, SURPRISE = 0.08;
 export const PRIORITES = { compil: 3, mpna: 3, ppcs: 3, aoc: 3, quant: 3, ism: 3, cuda: 2, par: 2, csc: 2, edp: 1, dda: 1, immc: 1 };
-export const ORDRE = ['compil', 'mpna', 'ppcs', 'aoc', 'quant', 'ism', 'cuda', 'par', 'csc', 'edp', 'dda', 'immc'];
+// Les cours en jeu : ceux de la phase 2, dans l'ordre d'affichage. Les autres fichiers de cours/ sont en réserve.
+// Pour en remettre un : ajouter son nom ici, et ses exercices dans gen/index.js.
+export const ORDRE = ['aoc', 'compil', 'mpna', 'ppcs', 'quant', 'ism'];
 
 // --- jours : la journée change à 4 h du matin ------------------------------------------
 export const jourDe = t => { const d = new Date(t - 4 * 36e5); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
@@ -25,7 +27,8 @@ export function etatNeuf() {
 
 // --- contenu indexé ----------------------------------------------------------------------
 export function indexer(cours, missions = []) {
-  const notions = new Map(), questions = new Map();
+  const notions = new Map(), questions = new Map(), enJeu = new Set(cours.map(c => c.id));
+  missions = missions.filter(m => enJeu.has(m.cours));
   for (const c of cours) c.notions.forEach((n, i) => { n.rang = i; notions.set(n.id, n); n.questions.forEach(q => questions.set(q.id, { q, n: n.id })); });
   for (const m of missions) m.questions.forEach(q => questions.set(q.id, { q, n: m.notions[0], mission: m.id }));
   const tri = [...cours].sort((a, b) => ORDRE.indexOf(a.id) - ORDRE.indexOf(b.id));
@@ -45,6 +48,7 @@ export function choisirNouvelle(e, C, r, seulement) {
   const c = poids(r, cours, x => (e.reglages.priorites[x.id] || 1) ** 1.5 / (1 + 3 * enFront(x.id)));
   return r.un(c.notions.filter(n => !e.n[n.id]).slice(0, 3)).id;
 }
+export const resteInconnue = (e, C) => C.cours.some(c => e.reglages.priorites[c.id] > 0 && c.notions.some(n => !e.n[n.id]));   // rien à promettre quand tout est découvert
 export function ouvrir(e, id, j) { e.n[id] = { c: 0, k: 0, b: 0, s: [], p: 0, du: null, v: j, d: null, a: null, neuf: true }; e.front.push(id); }
 export function remplirFront(e, C, r, j, taille = FRONT) {
   const neuves = [];
@@ -157,7 +161,7 @@ export function repondre(e, C, carte, { part, pari, ms, plafond = 90 }, r, maint
     else if (!juste) { n.p = Math.max(0, n.p - 1); }
   }
   if (e.front.includes(id) && n.c >= VERT && n.k >= MIN_REPONSES) {
-    e.front = e.front.filter(x => x !== id); res.verte = true; if (!n.du) { n.p = 0; n.du = plusJours(j, 1); }
+    e.front = e.front.filter(x => x !== id); res.verte = true; res.releve = resteInconnue(e, C); if (!n.du) { n.p = 0; n.du = plusJours(j, 1); }
   }
   if (!n.a && n.s.length >= 3 && n.c >= VERT) { n.a = j; jour.acq.push(id); res.acquise = true; }
   if (n.a && n.c < 0.35) { n.a = null; n.s = []; res.perdue = true; }
@@ -201,7 +205,7 @@ export function manche(e, C, r, taille, types) {
 }
 
 export function coffre(e, C, r, eclatsRestants) {
-  const lots = [['points', 30], ['double', 20], ['eclat', eclatsRestants ? 26 : 0], ['joker', 12], ['gel', e.serie.gels < 2 ? 8 : 0], ['avance', e.front.length <= FRONT ? 6 : 0]];
+  const lots = [['points', 30], ['double', 20], ['eclat', eclatsRestants ? 26 : 0], ['joker', 12], ['gel', e.serie.gels < 2 ? 8 : 0], ['avance', e.front.length <= FRONT && resteInconnue(e, C) ? 6 : 0]];
   const [lot] = poids(r, lots, x => x[1]);
   if (lot === 'points') return { lot, n: r.un([20, 30, 40, 50, 80, 120, 200]) };
   return { lot };

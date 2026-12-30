@@ -1,14 +1,16 @@
 // Joue 60 jours avec un élève simulé et vérifie les règles du jeu.   node tests/moteur.mjs
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { lireCours, lireMissions } from '../js/parse.js';
 import { alea } from '../js/gen/outils.js';
 import * as M from '../js/moteur.js';
 import { lireReponse, bonNombre, bonTexte } from '../js/saisie.js';
+import { nettoyer } from '../js/etat.js';
 
 const D = new URL('../cours/', import.meta.url);
-const cours = readdirSync(D).filter(f => f.endsWith('.txt') && !['missions.txt', 'eclats.txt'].includes(f)).map(f => lireCours(readFileSync(new URL(f, D), 'utf8')));
-const C = M.indexer(cours, lireMissions(readFileSync(new URL('missions.txt', D), 'utf8')));
+const lire = f => readFileSync(new URL(f + '.txt', D), 'utf8'), contenu = ids => M.indexer(ids.map(id => lireCours(lire(id))), lireMissions(lire('missions')));
+const C = contenu(M.ORDRE);
+assert.deepEqual(C.cours.map(c => c.id), M.ORDRE); assert.ok(C.missions.length > 0 && C.missions.every(m => M.ORDRE.includes(m.cours)));
 
 // jours et semaines
 assert.equal(M.jourDe(new Date(2026, 11, 30, 3, 59).getTime()), '2026-12-29');
@@ -62,6 +64,29 @@ for (const [nom, talent, jours, cartes] of [['élève moyen', 0.6, 60, 70], ['é
 }
 // gel de série
 { const e = M.etatNeuf(); e.serie = { n: 5, dernier: '2027-01-04', record: 5, gels: 1 }; assert.deepEqual(M.ouvrirJour(e, '2027-01-06'), { gels: 1 }); assert.equal(e.serie.n, 5); assert.deepEqual(M.ouvrirJour(e, '2027-01-08'), { perdue: 5 }); assert.equal(e.serie.n, 0); }
+// mettre des cours en réserve ne perd rien : tout revient avec eux, et rien d'eux ne traîne entre-temps
+{
+  const tout = contenu(['aoc', 'cuda', 'par']), moins = contenu(['aoc']), n = (c, plus) => ({ c, k: 5, b: 3, s: ['2027-01-04'], p: 0, du: null, v: '2027-01-04', d: '2027-01-04', a: null, ...plus });
+  const [a, b, x, y, z] = ['aoc', 'aoc', 'cuda', 'cuda', 'par'].map((id, i) => tout.parCours.get(id).notions[i % 2 + (id === 'cuda' ? 1 : 0)]), faute = q => ({ n: q, p: 3, j: '2027-01-04', s: [] });
+  const [ma, mx] = ['aoc', 'cuda'].map(id => tout.missions.find(m => m.cours === id).id), qa = a.questions[0].id, qx = x.questions[0].id;
+  const e = M.etatNeuf(); Object.assign(e, { n: { [a.id]: n(0.5), [b.id]: n(0.9, { du: '2027-01-06' }), [x.id]: n(0.4), [y.id]: n(0.9, { du: '2027-01-07' }), [z.id]: n(1, { a: '2027-01-05' }) }, front: [a.id, x.id], file: [{ n: x.id, q: qx, a: 9 }, { n: a.id, q: qa, a: 9 }], err: { [qa]: faute(a.id), [qx]: faute(x.id), 'gen:simt': faute(x.id), disparue: faute(a.id) }, missions: { [ma]: { e: 'faite' }, [mx]: { e: 'encours', t: 1 } }, pts: 500 });
+  const copie = x => JSON.parse(JSON.stringify(x)), avant = copie(e);
+  const petit = copie(nettoyer(e, moins));
+  assert.deepEqual(Object.keys(petit.n).sort(), [a.id, b.id].sort()); assert.deepEqual(petit.front, [a.id]); assert.deepEqual(Object.keys(petit.err), [qa]); assert.deepEqual(Object.keys(petit.missions), [ma]); assert.deepEqual(petit.file, [avant.file[1]]); assert.equal(petit.pts, 500);
+  assert.deepEqual(copie(nettoyer(copie(petit), moins)), petit);   // le refaire à chaque ouverture ne change rien
+  const r = alea(11); for (let k = 0, t = new Date(2027, 0, 8, 18).getTime(); k < 200; k++, t += 15000) { const c = M.tirer(petit, moins, r, t); assert.ok(moins.notions.has(c.notion.id)); M.repondre(petit, moins, c, { part: +(r() < 0.8), pari: 2, ms: 8000 }, r, t); }
+  const retour = nettoyer(copie(petit), tout);
+  for (const id of [x.id, y.id, z.id]) assert.deepEqual(retour.n[id], avant.n[id]);
+  assert.ok(retour.front.includes(x.id)); assert.ok(!retour.front.includes(y.id) && !retour.front.includes(z.id));   // l'une était en cours, les autres attendaient leur rappel ou étaient acquises
+  assert.deepEqual(retour.err[qx], avant.err[qx]); assert.deepEqual(retour.err['gen:simt'], avant.err['gen:simt']); assert.deepEqual(retour.missions[mx], avant.missions[mx]); assert.deepEqual(retour.reserve, { n: {}, err: {}, missions: {} });
+}
+// tout découvert : le jeu continue sans promettre une inconnue
+{
+  const petit = contenu(['aoc']), r = alea(21), e = M.etatNeuf(); let t = new Date(2027, 0, 4, 18).getTime(), promis = 0, sues = 0; assert.ok(M.resteInconnue(e, petit));
+  for (let k = 0; k < 900; k++) { if (k % 60 === 59) t += 864e5; const c = M.tirer(e, petit, r, t); const res = M.repondre(e, petit, c, { part: +(r() < 0.9), pari: c.prediction ? 0 : 2, ms: 8000 }, r, t); t += 15000; if (res.verte) { sues++; if (res.releve) promis++; } }
+  assert.ok(!M.resteInconnue(e, petit)); assert.equal(Object.keys(e.n).length, petit.notions.size); assert.ok(sues > promis);
+  e.front = []; for (let k = 0; k < 400; k++) assert.notEqual(M.coffre(e, petit, r, 3).lot, 'avance');
+}
 // missions : toutes atteignables, avec au moins 3 questions
 { const r = alea(5), e = M.etatNeuf(); let min = 99; for (const m of C.missions) min = Math.min(min, M.questionsMission(e, C, m, r).length); console.log('missions : au moins', min, 'questions au retour'); assert.ok(min >= 3); for (const [a, b] of [[0, 6], [7, 16], [17, 40]]) assert.ok(M.choisirMission(e, C, r, { min: a, max: b })); }
 // lecture des réponses tapées : toutes les écritures naturelles, et rien d'autre

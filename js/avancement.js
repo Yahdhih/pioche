@@ -60,7 +60,7 @@ export function vueAvancement(app, el) {
 
   animerPlan(el.querySelector('.plan'));
   // cumul : premières rencontres, et notions acquises encore tenues aujourd'hui
-  const dec = {}, or = {}; for (const d of jours) for (const id of e.j[d].neuf) dec[id] ??= d; for (const id of acq) or[id] = e.n[id].a;
+  const dec = {}, or = {}; for (const d of jours) for (const id of e.j[d].neuf) if (e.n[id]) dec[id] ??= d; for (const id of acq) or[id] = e.n[id].a;
   const cumul = jours.map(d => ({ j: d, d: Object.values(dec).filter(x => x <= d).length, a: Object.values(or).filter(x => x <= d).length }));
   if (cumul.at(-1).j < j) cumul.push({ ...cumul.at(-1), j });
   arrets.push(courbes(el.querySelector('#g-cumul'), { points: cumul, titre: 'Notions découvertes et acquises au fil des jours', hauteur: 200, series: [{ nom: 'découvertes', cl: 's2', val: p => p.d }, { nom: 'acquises', cl: 's1', val: p => p.a }] }));

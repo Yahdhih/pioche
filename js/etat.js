@@ -23,12 +23,18 @@ export function valide(x) { return !!x && typeof x === 'object' && x.v === 1 && 
 export function importer(texte) { let x; try { x = JSON.parse(texte); } catch { return null; } return valide(x) ? completer(x) : null; }
 export const surAutreOnglet = f => addEventListener('storage', ev => { if (ev.key === CLE && ev.newValue) f(charger()); });
 
-// Retire de la progression ce qui n'existe plus dans le contenu.
+// Accorde la progression au contenu. Un cours mis en réserve emporte la sienne dans e.reserve, et la rapporte quand il revient.
 export function nettoyer(e, C) {
-  for (const id of Object.keys(e.n)) if (!C.notions.has(id)) delete e.n[id];
-  e.front = e.front.filter(id => e.n[id]);
+  const reserve = e.reserve ??= {};
+  const ranger = (nom, enJeu) => {
+    const ici = e[nom], la = reserve[nom] ??= {}, rendus = Object.keys(la).filter(k => enJeu(k, la[k]));
+    for (const k of Object.keys(ici)) if (!enJeu(k, ici[k])) { la[k] = ici[k]; delete ici[k]; }
+    for (const k of rendus) { ici[k] ??= la[k]; delete la[k]; }
+    return rendus;
+  };
+  const revenues = ranger('n', id => C.notions.has(id)); ranger('err', (_, x) => C.notions.has(x.n)); ranger('missions', m => C.parMission.has(m));
+  e.front = [...new Set([...e.front, ...revenues.filter(id => !e.n[id].du && !e.n[id].a)])].filter(id => e.n[id]);
   e.file = e.file.filter(f => C.notions.has(f.n) && (f.q.startsWith('gen:') || C.questions.has(f.q)));
-  for (const q of Object.keys(e.err)) if (!C.notions.has(e.err[q].n) || (!q.startsWith('gen:') && !C.questions.has(q))) delete e.err[q];
-  for (const m of Object.keys(e.missions)) if (!C.parMission.has(m)) delete e.missions[m];
+  for (const q of Object.keys(e.err)) if (!q.startsWith('gen:') && !C.questions.has(q)) delete e.err[q];   // question réécrite ou retirée
   return e;
 }

@@ -4,9 +4,9 @@ Une carte à la fois, sans jamais savoir ce qui vient après.
 
 **Jouer : https://yahdhih.github.io/pioche/**
 
-Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des tâches de quelques secondes, tirées au hasard, qui s'adaptent à ce que tu sais. Il couvre douze cours du master de calcul haute performance : compilation, méthodes numériques, paradigmes de programmation, optimisation de code, quantique, simulation moléculaire, GPU, parallélisme, C et concurrence, évaluation de performance, données et apprentissage, milieux continus.
+Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des tâches de quelques secondes, tirées au hasard, qui s'adaptent à ce que tu sais. Il couvre les six cours de la phase 2 du master de calcul haute performance : optimisation de code (AOC), compilation, méthodes numériques (MPNA), paradigmes de programmation (PPCS), calcul quantique et simulation moléculaire.
 
-166 notions, 1 085 questions écrites, 121 générateurs d'exercices et 173 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
+106 notions, 578 questions écrites, 83 générateurs d'exercices et 135 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
 
 ## Les règles
 
@@ -68,6 +68,12 @@ Trois règles d'écriture :
 - **Une explication cite la réponse, jamais sa place** : les réponses sont mélangées à l'écran.
 
 Les pages citées sont celles du fichier PDF, qui diffèrent parfois du numéro imprimé en bas.
+
+### Choisir les cours en jeu
+
+La liste `ORDRE`, dans `js/moteur.js`, décide des cours en jeu. Six autres cours, déjà écrits, attendent en réserve dans `cours/` : `cuda`, `par`, `csc`, `edp`, `dda` et `immc`. Pour en remettre un, ajouter son nom à `ORDRE` et ses exercices dans `js/gen/index.js`, puis lancer `npm run version`. La progression faite sur un cours en réserve est gardée, et revient avec lui.
+
+### Les autres fichiers
 
 Les missions sont dans `cours/missions.txt`, les anecdotes des coffres dans `cours/eclats.txt`, et les exercices calculés dans `js/gen/`.
 

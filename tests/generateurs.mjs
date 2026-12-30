@@ -3,11 +3,15 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { GEN, fabriquer } from '../js/gen/index.js';
 import { lireCours } from '../js/parse.js';
+import { ORDRE } from '../js/moteur.js';
 const katex = createRequire(import.meta.url)('../lib/katex/katex.min.js');
 const pb = new Map(), noter = (g, m) => { const k = g + ' : ' + m; pb.set(k, (pb.get(k) || 0) + 1); };
 const seul = process.argv[2], N = seul ? 6 : 250, vues = new Map();
 
 const cours = readdirSync(new URL('../cours/', import.meta.url)).filter(f => f.endsWith('.txt') && !['missions.txt', 'eclats.txt'].includes(f)).map(f => lireCours(readFileSync(new URL('../cours/' + f, import.meta.url), 'utf8')));
+for (const c of cours) if (ORDRE.includes(c.id)) for (const g of c.notions.flatMap(n => n.gens)) if (!GEN[g]) noter(g, `appelé par ${c.id}, qui est en jeu, mais absent de gen/index.js`);
+const enJeu = Object.keys(GEN).length;
+for (const f of readdirSync(new URL('../js/gen/', import.meta.url))) if (!['index.js', 'outils.js'].includes(f)) Object.assign(GEN, (await import('../js/gen/' + f)).default);   // les exercices des cours en réserve aussi
 const appeles = new Set(cours.flatMap(c => c.notions.flatMap(n => n.gens)));
 for (const g of appeles) if (!GEN[g]) noter(g, 'appelé par un cours mais absent');
 for (const g of Object.keys(GEN)) if (!appeles.has(g)) noter(g, 'jamais appelé');
@@ -40,7 +44,7 @@ for (const g of seul ? [seul] : Object.keys(GEN)) {
 }
 if (!seul) {
   const peu = [...vues].filter(([, n]) => n < 12).map(([g, n]) => `${g} ${n}`);
-  console.log(`${vues.size} générateurs, médiane ${[...vues.values()].sort((a, b) => a - b)[vues.size >> 1]} énoncés différents sur ${N} tirages`);
+  console.log(`${vues.size} générateurs dont ${enJeu} en jeu, médiane ${[...vues.values()].sort((a, b) => a - b)[vues.size >> 1]} énoncés différents sur ${N} tirages`);
   if (peu.length) console.log('peu variés :', peu.join(', '));
 }
 if (pb.size) { console.log(`\n${pb.size} problèmes`); [...pb].slice(0, 60).forEach(([k, n]) => console.log(` - ${k}  ×${n}`)); process.exit(1); }

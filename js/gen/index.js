@@ -4,12 +4,10 @@ import ppcs from './ppcs.js';
 import aoc from './aoc.js';
 import quant from './qubits.js';   // surtout pas « quant.js » : les bloqueurs de publicité l'arrêtent
 import ism from './ism.js';
-import par from './par.js';
-import dda from './dda.js';
-import divers from './divers.js';
 import { alea } from './outils.js';
 
-export const GEN = { ...compil, ...mpna, ...ppcs, ...aoc, ...quant, ...ism, ...par, ...dda, ...divers };
+// En réserve avec leurs cours : par.js (par), dda.js (dda), divers.js (cuda, csc, edp, immc).
+export const GEN = { ...compil, ...mpna, ...ppcs, ...aoc, ...quant, ...ism };
 
 export function fabriquer(nom, graine, dur = false) {
   const q = GEN[nom](alea(graine, dur));

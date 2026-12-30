@@ -30,6 +30,7 @@ async function lire(url, cache) {
 const texte = async f => { for (let essai = 1; ; essai++) try { return await lire(`cours/${f}.txt`, essai > 1 ? 'reload' : 'default'); } catch (err) { if (essai === 3) throw new Error(`cours/${f}.txt : ${err.name === 'AbortError' ? 'pas de réponse' : err.message}`); await attendre(400 * essai); } };
 const app = {
   e: null, C: null, eclats: [], nGen: Object.keys(GEN).length, r: alea(crypto.getRandomValues(new Uint32Array(1))[0]),
+  eclatsVus: () => app.e.eclats.filter(i => app.eclats[i]), nEclats: () => app.eclats.filter(Boolean).length,
   sauver() { if (!sauver(app.e, jourDe(Date.now())) && !app.plein) { app.plein = true; app.avis('Le navigateur refuse d\'enregistrer. Exporte ta progression depuis les réglages.'); } },
   avis(t, bouton) {
     clearTimeout(app.minuteur); avisEl.replaceChildren(Object.assign(document.createElement('span'), { textContent: t })); avisEl.classList.add('la');
@@ -77,7 +78,8 @@ async function demarrer() {
   const [cours, missions, eclats] = await Promise.all([Promise.all(ORDRE.map(texte)), texte('missions'), texte('eclats')]);
   if (await neuve) return;
   app.C = indexer(cours.map(lireCours), lireMissions(missions));
-  app.eclats = eclats.trim().split('\n').map(l => { const i = l.indexOf(' | '); return { c: l.slice(0, i), t: l.slice(i + 3) }; });
+  // La progression retient les anecdotes par leur numéro de ligne : celles des cours en réserve gardent leur place, vide.
+  app.eclats = eclats.trim().split('\n').map(l => { const i = l.indexOf(' | '), c = l.slice(0, i); return app.C.parCours.has(c) ? { c, t: l.slice(i + 3) } : null; });
   app.e = nettoyer(charger(), app.C); app.appliquerReglages();
   if (document.readyState === 'loading') await new Promise(f => addEventListener('DOMContentLoaded', f, { once: true }));   // KaTeX est chargé en différé
   addEventListener('hashchange', aller); surAutreOnglet(e => { app.e = nettoyer(e, app.C); app.appliquerReglages(); courante?.rafraichir?.(); });

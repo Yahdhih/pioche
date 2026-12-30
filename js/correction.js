@@ -8,7 +8,7 @@ export function motRetour(res, pari, r) {
 }
 export function faitsDe(res) {
   const f = [];
-  if (res.verte) f.push('Notion sue. Une inconnue prend sa place dans le paquet.');
+  if (res.verte) f.push(res.releve ? 'Notion sue. Une inconnue prend sa place dans le paquet.' : 'Notion sue.');
   if (res.acquise) f.push('Notion acquise : retrouvée trois jours différents.');
   if (res.rappelFait) f.push(`Rappel tenu. Prochain dans ${res.rappelFait} jour${res.rappelFait > 1 ? 's' : ''}.`);
   if (res.erreurEffacee) f.push('Erreur effacée de ta liste.');
