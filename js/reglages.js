@@ -2,9 +2,8 @@
 import * as M from './moteur.js';
 import { importer } from './etat.js';
 import { echap } from './rendu.js';
-import { copier, fr, typo } from './commun.js';
-
-const radios = (nom, options, val) => `<div class="segments" role="radiogroup" aria-label="${echap(nom)}">${options.map(([v, t]) => `<label><input type="radio" name="${echap(nom)}" value="${v}"${String(v) === String(val) ? ' checked' : ''}><span>${t}</span></label>`).join('')}</div>`;
+import { copier, fr, radios, typo } from './commun.js';
+import { champObjectif, changerObjectif } from './objectif.js';
 
 export function vueReglages(app, el) {
   el.className = 'page reglages';
@@ -12,7 +11,7 @@ export function vueReglages(app, el) {
     const { e, C } = app, g = e.reglages;
     el.innerHTML = typo(`<h1>Réglages</h1>
     <section class="bloc"><h2>Rythme</h2>
-      <div class="reglage"><span>Objectif du jour</span>${radios('objectif', [[10, '10 min'], [20, '20'], [30, '30'], [45, '45'], [60, '1 h']], g.objectif)}</div>
+      <div class="reglage"><span>Objectif du jour<small>Une fois atteint, tu peux te reposer. Il se change aussi d'un clic sur la barre du jeu.</small></span>${champObjectif(g.objectif)}</div>
       <div class="reglage"><span>Couvre-feu<small>Un simple rappel, après tes dix cartes. Tu peux passer outre.</small></span>${radios('couvrefeu', [['non', 'non'], [21, '21 h'], [22, '22 h'], [23, '23 h'], [0, 'minuit']], g.couvrefeu ?? 'non')}</div>
       <div class="reglage"><span>Son</span>${radios('son', [[false, 'coupé'], [true, 'actif']], g.son)}</div>
       <div class="reglage"><span>Thème</span>${radios('theme', [['auto', 'auto'], ['light', 'clair'], ['dark', 'sombre']], g.theme)}</div></section>
@@ -28,14 +27,15 @@ export function vueReglages(app, el) {
       <dt>Le pari</dt><dd>« Sûr » rapporte 30 mais coûte 40. Le mieux est de dire la vérité : « sûr » au-dessus de 75 % de chances, « je pense » entre 50 et 75, « au hasard » en dessous.</dd>
       <dt>Les rappels</dt><dd>Une notion sue revient le lendemain, puis à 3, 7, 21 et 45 jours. Une notion retrouvée trois jours différents est acquise, et son trou devient doré.</dd>
       <dt>Les erreurs</dt><dd>Une carte ratée revient quelques cartes plus tard, puis les jours suivants, jusqu'à trois réussites sur trois jours.</dd>
+      <dt>L'objectif du jour</dt><dd>Il compte le temps des cartes, lecture des corrections comprise, et celui des missions. Quand tu caches la page ou que tu la laisses ouverte sans jouer, il s'arrête.</dd>
       <dt>La série</dt><dd>${M.CARTES_JOUR} cartes valident un jour. Un gel protège un jour manqué. La journée change à 4 h du matin.</dd></dl></section>
     <p class="note pied-page">${fr(C.notions.size)} notions, ${fr(C.questions.size)} questions écrites, ${app.nGen} générateurs d'exercices, ${C.missions.length} missions. Écrit à partir de cours de master : vérifie avec la source citée si un point te surprend.</p>`);
   };
   const appliquer = x => { app.remplacer(x); peindre(); app.avis('Progression importée.'); };
   const tenter = t => { const x = importer(t); if (!x) return app.avis('Ce n\'est pas une sauvegarde de Pioche.'); const a = Object.keys(app.e.n).length; if (a < 4 || confirm('Remplacer la progression de ce navigateur par celle-ci ?')) appliquer(x); };
   const change = async ev => {
-    const i = ev.target, g = app.e.reglages; if (i.type === 'file') { if (i.files[0]) tenter(await i.files[0].text()); i.value = ''; return; } if (i.type !== 'radio') return;
-    if (i.name.startsWith('p-')) g.priorites[i.name.slice(2)] = +i.value; else if (i.name === 'objectif') g.objectif = +i.value; else if (i.name === 'couvrefeu') g.couvrefeu = i.value === 'non' ? null : +i.value; else if (i.name === 'son') g.son = i.value === 'true'; else if (i.name === 'theme') g.theme = i.value;
+    const i = ev.target, g = app.e.reglages; if (i.type === 'file') { if (i.files[0]) tenter(await i.files[0].text()); i.value = ''; return; } if (i.name === 'objectif' || i.name === 'minutes') return changerObjectif(app, el, i); if (i.type !== 'radio') return;
+    if (i.name.startsWith('p-')) g.priorites[i.name.slice(2)] = +i.value; else if (i.name === 'couvrefeu') g.couvrefeu = i.value === 'non' ? null : +i.value; else if (i.name === 'son') g.son = i.value === 'true'; else if (i.name === 'theme') g.theme = i.value;
     app.sauver(); app.appliquerReglages();
   };
   const clic = async ev => {

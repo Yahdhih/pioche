@@ -71,8 +71,14 @@ main:focus { outline: none; }
 .mesures dt { font: 600 13px/1.3 var(--cond); color: var(--texte2); }
 .mesures dd { font: 600 19px/1.35 var(--mono); white-space: nowrap; }
 .mesures small { font-size: 13px; font-weight: 400; margin-left: 7px; color: var(--texte2); } .mesures small.mieux { color: var(--mieux); } .mesures small.moins { color: var(--moins); }
-.objectif { display: flex; align-items: center; gap: 14px; margin-top: 12px; font: 400 13px/1 var(--mono); color: var(--texte2); white-space: nowrap; }
-.barre { flex: 1; height: 5px; background: var(--trait-doux); border-radius: 3px; overflow: hidden; } .barre i { display: block; height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s; }
+.objectif { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding: 6px 0; white-space: nowrap; cursor: pointer; }
+.but { display: inline-flex; align-items: baseline; gap: 10px; } .but-nom { font: 600 13px/1.3 var(--cond); color: var(--texte2); }
+.but-val { font: 400 14px/1.3 var(--mono); color: var(--texte2); } .but-val b { color: var(--texte); } .but-val u { text-decoration: underline dotted; text-underline-offset: 4px; } .objectif:hover u { color: var(--texte); text-decoration-style: solid; }
+.barre { flex: 1; min-width: 40px; height: 15px; border: 1.5px solid var(--trait); } .barre i { display: block; height: 100%; background: var(--accent); transition: width .5s, background .5s; }
+.objectif:hover .barre { border-color: var(--texte2); } .atteint .but-nom { color: var(--texte); } .atteint .barre i { background: var(--or); }
+.regle-objectif { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin: 6px 0 4px; padding: 12px 14px; background: var(--panneau); border: 1.5px solid var(--trait); border-radius: 4px; font-size: 15px; } .regle-objectif[hidden] { display: none; }
+.regle-objectif .segments { background: var(--fond); } .regle-objectif .bouton { padding: 6px 18px; margin-left: auto; } .choix-objectif { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.libre { white-space: nowrap; color: var(--texte2); font-size: 15px; } .libre input { width: 4.4em; margin: 0 4px; padding: 6px 4px 6px 9px; font: 400 15px/1.55 var(--mono); color: var(--texte); background: var(--fond); border: 1.5px solid var(--trait); border-radius: 4px; }
 .front { display: flex; gap: 10px 26px; flex-wrap: wrap; margin-top: 14px; min-height: 24px; }
 .tuile { display: inline-flex; align-items: center; gap: 9px; font-size: 14.5px; color: var(--texte2); --c: var(--grise); max-width: 100%; }
 .tuile-c { font: 400 13px/1 var(--mono); }
@@ -256,7 +262,8 @@ table { border-collapse: collapse; width: 100%; } .page th { text-align: left; f
   body { padding-bottom: calc(62px + env(safe-area-inset-bottom)); }
   .tete { padding: 11px 16px; } .tete .discret { display: none; } .marque { font-size: 17px; } .marque svg { width: 26px; }
   .menu { position: fixed; inset: auto 0 0; z-index: 10; gap: 0; background: var(--panneau); border-top: 1px solid var(--trait); padding-bottom: env(safe-area-inset-bottom); } .menu a { flex: 1; text-align: center; font: 600 13px/1 var(--cond); padding: 22px 2px 20px; border-bottom: 0; border-top: 3px solid transparent; margin-top: -1px; } .menu a[aria-current] { border-color: var(--texte); }
-  .jeu { padding: 2px 12px 28px; } .bandeau { margin-bottom: 18px; } .mesures { gap: 4px 12px; flex-wrap: nowrap; padding: 0 4px; } .mesures dd { font-size: 16px; } .mesures dt { font-size: 12.5px; } .mesures small, .front { display: none; } .objectif { margin-top: 8px; padding: 0 4px; }
+  .jeu { padding: 2px 12px 28px; } .bandeau { margin-bottom: 18px; } .mesures { gap: 4px 12px; flex-wrap: nowrap; padding: 0 4px; } .mesures dd { font-size: 16px; } .mesures dt { font-size: 12.5px; } .mesures small, .front, .long { display: none; } .objectif { margin-top: 2px; padding: 6px 4px; gap: 12px; } .but { gap: 8px; }
+  .regle-objectif { padding: 10px 12px 12px; } .regle-objectif .choix-objectif { order: 1; flex: 1 0 100%; justify-content: space-between; gap: 8px 6px; } .regle-objectif .segments span { padding: 7px 8px; } .regle-objectif .libre input { width: 3.9em; padding-left: 7px; }
   .carte { min-height: 0; } .carte-tete { padding: 12px 16px 0 30px; min-height: 48px; gap: 10px; } .hollerith { height: 32px; } .carte-corps { padding: 10px 18px 6px; } .carte-pied { padding: 8px 18px 20px; } .enonce { font-size: 18px; }
   .joker { order: 3; } .joker ~ .hollerith, .carte-tete:has(.joker) .hollerith { display: none; } .carte-tete:has(.joker) .joker { margin-left: auto; }
   .options.courtes { grid-template-columns: 1fr 1fr; } .paris { gap: 7px; } .pari { grid-template-columns: 1fr; padding: 9px 10px; } .pari .touche { display: none; } .pari > span:nth-child(2):last-child { text-align: center; } .invite { min-height: 0; }

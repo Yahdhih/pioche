@@ -15,7 +15,8 @@ Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des
 - **Le pari.** À chaque réponse, on dit si on est sûr. Se tromper en étant sûr coûte plus que cela ne rapporte : le mieux est d'être honnête.
 - **Les rappels.** Une notion sue revient le lendemain, puis à 3, 7, 21 et 45 jours. Retrouvée trois jours différents, elle est acquise.
 - **Les surprises.** Coffres, quitte ou double, éclairs de 45 secondes, examen de la semaine, et des missions scellées : partir lire ou regarder quelque chose, puis revenir répondre à des questions dessus.
-- **L'arrêt.** Un objectif de temps par jour et un couvre-feu réglable. Le jeu ne pousse pas à veiller.
+- **L'objectif du jour.** Une barre se remplit avec le temps passé, corrections et missions comprises. Un clic dessus change la durée, de 1 à 600 minutes. Une fois l'objectif atteint, le jeu propose de se reposer.
+- **Le couvre-feu.** Un rappel, à l'heure de son choix. Le jeu ne pousse pas à veiller.
 
 La page *Avancement* montre la progression par cours, la justesse et la vitesse dans le temps, le calendrier, les rappels à venir, et si les « sûr » sont mérités.
 

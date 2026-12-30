@@ -5,7 +5,7 @@ import { lireCours, lireMissions } from '../js/parse.js';
 import { alea } from '../js/gen/outils.js';
 import * as M from '../js/moteur.js';
 import { lireReponse, bonNombre, bonTexte } from '../js/saisie.js';
-import { nettoyer } from '../js/etat.js';
+import { nettoyer, completer } from '../js/etat.js';
 
 const D = new URL('../cours/', import.meta.url);
 const lire = f => readFileSync(new URL(f + '.txt', D), 'utf8'), contenu = ids => M.indexer(ids.map(id => lireCours(lire(id))), lireMissions(lire('missions')));
@@ -49,6 +49,15 @@ for (const [nom, talent, jours, cartes] of [['élève moyen', 0.6, 60, 70], ['é
   assert.ok(b.meme <= b.cartes * 0.002, 'même notion deux fois de suite : ' + b.meme);
   assert.ok(b.memeCours <= b.cartes * 0.02, 'trois fois le même cours : ' + b.memeCours);
   assert.ok(b.repetees <= b.cartes * 0.01, 'question répétée trop vite : ' + b.repetees);
+}
+// objectif du jour : franchi une seule fois, remis en jeu quand on le relève, jamais hors bornes
+{
+  const e = M.etatNeuf(), j = '2027-01-04', temps = min => { M.aujourdhui(e, j).s = 60 * min; }; assert.equal(M.avancee(e, j), 0); assert.equal(M.franchir(e, j), false); assert.deepEqual(e.j, {});
+  M.fixerObjectif(e, j, 30); temps(22.5); assert.equal(M.avancee(e, j), 0.75); assert.equal(M.franchir(e, j), false);
+  temps(30); assert.equal(M.franchir(e, j), true); assert.equal(M.franchir(e, j), false); M.fixerObjectif(e, j, 10); assert.equal(M.franchir(e, j), false);   // le baisser ne le refête pas
+  M.fixerObjectif(e, j, 45); assert.equal(M.franchir(e, j), false); temps(46); assert.equal(M.franchir(e, j), true); assert.equal(M.franchir(e, '2027-01-05'), false);
+  for (const [x, y] of [[7, 7], ['35', 35], [12.6, 13], [0, 20], [-5, 1], [9999, 600], ['abc', 20], [undefined, 20]]) assert.equal(M.fixerObjectif(e, j, x), y);
+  assert.equal(completer({ reglages: { objectif: 'demain' } }).reglages.objectif, 20); assert.equal(completer({ reglages: { objectif: 25 } }).reglages.objectif, 25); assert.equal(completer({}).reglages.objectif, 20);
 }
 // une erreur revient, puis s'efface après 3 réussites sur 3 jours
 {

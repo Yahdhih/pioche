@@ -53,12 +53,13 @@ export function vueMissions(app, el, param) {
     el.querySelector('.premier').addEventListener('click', () => { x.note = t.value.trim().slice(0, 600); if (!x.note) delete x.note; app.sauver(); quiz(m, x); });
   }
   function quiz(m, x) {
-    const l = M.questionsMission(e, C, m, r); let i = 0, ok = 0; const debut = Date.now(), deja = new Set();
+    const l = M.questionsMission(e, C, m, r); let i = 0, ok = 0, lu = null; const debut = Date.now(), deja = new Set();
     const suivante = () => {
+      if (lu !== null) { M.aujourdhui(e, jour()).s += Math.min(90, (performance.now() - lu) / 1000); lu = null; }   // lire une correction compte, comme dans le jeu
       if (i >= l.length) return fin(); const t = l[i++], q = t.q, premiere = !!e.n[t.notion.id]?.neuf || !e.n[t.notion.id];
       carte = new Carte(q, { cours: t.notion.cours, entete: C.parCours.get(t.notion.cours).court, nature: `mission, ${i} sur ${l.length}`, numero: 'MISSION', melange: r.melange, pari: !premiere, surValider: v => {
         const res = M.repondre(e, C, t, v, r, Date.now()); if (res.juste) ok++; app.sauver(); app.entete(); son(res.juste ? 'juste' : 'faux'); deja.add(t.notion.id);
-        afficherRetour(carte, { mot: motRetour(res, v.pari, r), points: res.points, q, notion: t.notion, faits: faitsDe(res) }); suite = suivante; piedSuite(carte, i < l.length ? 'Suite' : 'Terminer', () => { const f = suite; suite = null; f?.(); }); montrerRetour(carte, doux.matches);
+        afficherRetour(carte, { mot: motRetour(res, v.pari, r), points: res.points, q, notion: t.notion, faits: faitsDe(res) }); suite = suivante; piedSuite(carte, i < l.length ? 'Suite' : 'Terminer', () => { const f = suite; suite = null; f?.(); }); lu = performance.now(); montrerRetour(carte, doux.matches);
       } });
       app.carte = carte; carte.el.tabIndex = -1; el.replaceChildren(carte.el); carte.el.classList.add('entre'); if (!carte.el.contains(document.activeElement)) carte.el.focus({ preventScroll: true }); scrollTo({ top: 0, behavior: 'instant' });
     };

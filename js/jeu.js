@@ -3,46 +3,51 @@ import * as M from './moteur.js';
 import { Carte } from './carte.js';
 import { plan, animerPlan, bande } from './plan.js';
 import { fil, echap } from './rendu.js';
-import { fr, minutes, court, doux, typo } from './commun.js';
+import { fr, minutes, court, doux, souris, typo } from './commun.js';
 import { afficherRetour, faitsDe, motRetour, piedSuite, montrerRetour } from './correction.js';
 import { MACHINES, NATURES, TYPES_MISSION } from './textes.js';
 import { son } from './son.js';
+import { barreObjectif } from './objectif.js';
 
 export function vueJeu(app, el, param) {
   const { C, r } = app;
-  let e = app.e, carte = null, courante = null, res = null, suite = null, minuterie = null, vise = null, apres = [];
+  let e = app.e, carte = null, courante = null, res = null, suite = null, minuterie = null, vise = null, apres = [], lecture = null;
   const maintenant = () => Date.now(), jour = () => M.jourDe(maintenant());
 
   el.className = 'jeu';
-  el.innerHTML = `<section class="bandeau" aria-label="Mesures"></section><section class="scene"><div class="paquet" aria-hidden="true"><span class="dos d3"></span><span class="dos d2"></span><span class="dos d1"><b>?</b></span></div><div class="pose"></div></section><p class="astuce"></p><div class="plan-zone"></div>`;
-  const bandeau = el.querySelector('.bandeau'), pose = el.querySelector('.pose'), planZone = el.querySelector('.plan-zone'), astuce = el.querySelector('.astuce');
+  el.innerHTML = `<section class="bandeau" aria-label="Mesures"><dl class="mesures"></dl><div class="zone-objectif"></div><ul class="front" aria-label="Notions en cours"></ul></section><section class="scene"><div class="paquet" aria-hidden="true"><span class="dos d3"></span><span class="dos d2"></span><span class="dos d1"><b>?</b></span></div><div class="pose"></div></section><p class="astuce"></p><div class="plan-zone"></div>`;
+  const mesures = el.querySelector('.mesures'), front = el.querySelector('.front'), pose = el.querySelector('.pose'), planZone = el.querySelector('.plan-zone'), astuce = el.querySelector('.astuce');
   animerPlan(planZone);
+  const but = barreObjectif(app, el.querySelector('.zone-objectif'), () => { const c = pose.querySelector('.carte:not(.sort)'); (souris.matches && c?.querySelector('input:not([readonly]), textarea') || c)?.focus({ preventScroll: true }); });
 
   // --- bandeau de mesures, façon keybr ---------------------------------------------------------------
   function peindreBandeau() {
-    const m = M.mesures(e, jour()), obj = e.reglages.objectif * 60, p = Math.min(1, m.temps / obj);
+    const m = M.mesures(e, jour());
     const delta = (a, b, f, inverse) => a === null || b === null || Math.abs(a - b) < 0.005 ? '' : `<small class="${(a > b) !== !!inverse ? 'mieux' : 'moins'}">${a > b ? '+' : '−'}${f(Math.abs(a - b))}</small>`;
     const chiffre = (nom, val, d = '', titre = '') => `<div title="${titre}"><dt>${nom}</dt><dd>${val}${d}</dd></div>`;
-    bandeau.innerHTML = `<dl class="mesures">
-      ${chiffre('Vitesse', m.vitesse === null ? '–' : fr(m.vitesse) + ' s', delta(m.vitesse, m.vitesseAvant, x => fr(x, 1), true), 'Secondes par carte, sur les 20 dernières')}
+    mesures.innerHTML = `${chiffre('Vitesse', m.vitesse === null ? '–' : fr(m.vitesse) + ' s', delta(m.vitesse, m.vitesseAvant, x => fr(x, 1), true), 'Secondes par carte, sur les 20 dernières')}
       ${chiffre('Justesse', m.justesse === null ? '–' : fr(100 * m.justesse) + ' %', delta(m.justesse, m.justesseAvant, x => fr(100 * x)), 'Sur les 20 dernières cartes')}
       ${chiffre('Flops du jour', fr(m.points), delta(m.points, m.pointsMoy, x => fr(x)), 'Comparé à ta moyenne des derniers jours')}
       ${chiffre('D\'affilée', e.combo ? `${e.combo} <small>×${fr(M.multiplicateur(e), 1)}</small>` : '0', '', 'Bonnes réponses d\'affilée : chaque réponse augmente le gain, jusqu\'à ×2')}
-      ${chiffre('Jours de suite', e.serie.n, e.serie.gels ? `<small>${e.serie.gels} gel${e.serie.gels > 1 ? 's' : ''}</small>` : '', '10 cartes au moins pour valider un jour')}
-      </dl>
-      <div class="objectif" title="Temps actif aujourd'hui"><div class="barre" role="progressbar" aria-label="Objectif du jour" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(100 * p)}"><i style="width:${100 * p}%"></i></div><span>${Math.floor(m.temps / 60)} / ${e.reglages.objectif} min</span></div>
-      <ul class="front" aria-label="Notions en cours">${e.front.map(id => { const n = C.notions.get(id), x = e.n[id]; return x.neuf ? '<li class="tuile neuve"><span class="jauge"><i style="--h:0%"></i></span><span class="tuile-nom">?</span></li>' : `<li class="tuile ${M.statut(e, id)}" data-cours="${n.cours}"><span class="jauge"><i style="--h:${Math.round(100 * x.c)}%"></i></span><span class="tuile-nom">${echap(C.parCours.get(n.cours).court)}</span><span class="tuile-c">${fr(100 * x.c)}</span></li>`; }).join('')}</ul>`;
+      ${chiffre('Jours de suite', e.serie.n, e.serie.gels ? `<small>${e.serie.gels} gel${e.serie.gels > 1 ? 's' : ''}</small>` : '', '10 cartes au moins pour valider un jour')}`;
+    but.peindre();
+    front.innerHTML = e.front.map(id => { const n = C.notions.get(id), x = e.n[id]; return x.neuf ? '<li class="tuile neuve"><span class="jauge"><i style="--h:0%"></i></span><span class="tuile-nom">?</span></li>' : `<li class="tuile ${M.statut(e, id)}" data-cours="${n.cours}"><span class="jauge"><i style="--h:${Math.round(100 * x.c)}%"></i></span><span class="tuile-nom">${echap(C.parCours.get(n.cours).court)}</span><span class="tuile-c">${fr(100 * x.c)}</span></li>`; }).join('');
     app.entete();
   }
   const peindrePlan = () => { planZone.querySelector('.plan')?.remove(); planZone.insertAdjacentHTML('afterbegin', plan(e, C, jour(), { vise })); };
   const enregistrer = () => app.sauver();
 
+  // Lire une correction ou une annonce compte dans l'objectif, 90 secondes au plus. Le temps d'une question, lui, est compté à la réponse.
+  function compterLecture() { if (lecture === null) return; M.aujourdhui(e, jour()).s += Math.min(90, (performance.now() - lecture) / 1000); lecture = null; }
+  const corrigee = () => { lecture = performance.now(); montrerRetour(carte, doux.matches); };
+
   // --- poser quelque chose au centre --------------------------------------------------------------------------
   function montrer(noeud, type = 'question') {
-    clearInterval(minuterie); suite = null;
+    clearInterval(minuterie); suite = null; compterLecture();
     for (const vieux of [...pose.children]) { if (doux.matches || vieux.classList.contains('sort')) { vieux.remove(); continue; } vieux.classList.remove('entre'); vieux.classList.add('sort'); vieux.inert = true; setTimeout(() => vieux.remove(), 220); }
     noeud.classList.add('entre'); noeud.tabIndex = -1; pose.append(noeud); el.dataset.etat = type; son('carte'); if (!noeud.contains(document.activeElement)) noeud.focus({ preventScroll: true });
     if (innerWidth < 760 || noeud.getBoundingClientRect().top < 0) scrollTo({ top: 0, behavior: 'instant' });
+    if (type === 'annonce') lecture = performance.now();
   }
   // Une carte spéciale : titre, texte, boutons. Le premier bouton répond à Entrée.
   function annonce({ genre, titre, corps = '', boutons, cours = '', fermable = true }) {
@@ -56,8 +61,9 @@ export function vueJeu(app, el, param) {
 
   // --- la boucle ---------------------------------------------------------------------------------------------------
   function prochaine() {
-    e = app.e;
+    e = app.e; compterLecture();
     if (apres.length) return apres.shift()();
+    if (M.franchir(e, jour())) return arrivee();
     // Le couvre-feu laisse toujours finir les cartes qui valident la journée.
     const h = new Date(maintenant()).getHours(), c = e.reglages.couvrefeu, assez = M.aujourdhui(e, jour()).n >= M.CARTES_JOUR;
     if (c !== null && assez && (c === 0 ? h < 4 : h >= c || h < 4) && e.veille !== jour()) return coucher();
@@ -89,8 +95,7 @@ export function vueJeu(app, el, param) {
     if (res.premiere) apres.push(() => essence(t.notion));
     if (res.niveau !== null && res.niveau !== undefined) { const k = res.niveau; apres.push(() => niveau(k)); }
     if (!t.manche) { const ev = M.evenement(e, C, r, res, maintenant()); if (ev) { apres.push(EVTS[ev]); enregistrer(); } }
-    suite = prochaine;
-    montrerRetour(carte, doux.matches);
+    suite = prochaine; corrigee();
   }
 
   // --- première rencontre : la carte de la notion se retourne ----------------------------------------------------
@@ -137,13 +142,9 @@ export function vueJeu(app, el, param) {
     boss() {
       const l = M.manche(e, C, r, 8, ['choix', 'multi', 'vf']); if (l.length < 8) return prochaine();
       annonce({ genre: 'boss', titre: 'Examen surprise', corps: '<p class="une">8 questions sur tout ce que tu as vu. Le corrigé n\'arrive qu\'à la fin.</p><p class="note">Il passe une fois par semaine. 6 sur 8 : 300 flops et un gel.</p>', boutons: [{ t: 'J\'y vais', f: () => jouerBoss(l) }, { t: 'Un autre jour', f: prochaine }] });
-    },
-    objectif() {
-      const x = M.aujourdhui(e, jour());
-      annonce({ genre: 'fin-jour', titre: 'Objectif atteint', corps: `<ul class="bilan"><li><b>${minutes(x.s)}</b> actives</li><li><b>${x.n}</b> cartes, ${fr(100 * x.b / Math.max(1, x.n))} % justes</li><li><b>${x.neuf.length}</b> notion${x.neuf.length > 1 ? 's' : ''} découverte${x.neuf.length > 1 ? 's' : ''}</li></ul><p class="note">La prochaine carte est déjà posée, face cachée. Elle peut attendre demain.</p>`, boutons: [{ t: 'M\'arrêter là', f: fermer }, { t: 'Encore un peu', f: prochaine }] });
     }
   };
-  const finManche = () => { piedSuite(carte, 'Suite', () => suite?.()); suite = prochaine; peindreBandeau(); peindrePlan(); astuce.textContent = ''; montrerRetour(carte, doux.matches); };
+  const finManche = () => { piedSuite(carte, 'Suite', () => suite?.()); suite = prochaine; peindreBandeau(); peindrePlan(); astuce.textContent = ''; corrigee(); };
 
   function jouerEclair(l) {
     let i = 0, bons = 0, vus = 0; const fin = performance.now() + 45000, rates = [];
@@ -177,10 +178,17 @@ export function vueJeu(app, el, param) {
     suivante();
   }
 
+  // --- l'objectif est franchi : on peut se reposer -----------------------------------------------------------------------
+  function arrivee() {
+    const x = M.aujourdhui(e, jour()), o = e.reglages.objectif; enregistrer(); son('coffre');
+    annonce({ genre: 'fin-jour', titre: 'Objectif atteint', corps: `<p class="une">${o > 1 ? `Tes ${o} minutes sont faites` : 'Ta minute est faite'}. Tu peux te reposer.</p><ul class="bilan"><li><b>${x.n}</b> carte${x.n > 1 ? 's' : ''}${x.n ? `, ${fr(100 * x.b / x.n)} % justes` : ''}</li><li><b>${x.neuf.length}</b> notion${x.neuf.length > 1 ? 's' : ''} découverte${x.neuf.length > 1 ? 's' : ''}</li></ul><p class="note">La prochaine carte est déjà posée, face cachée. Elle peut attendre demain.</p>`, boutons: [{ t: 'Me reposer', f: fermer }, { t: 'Encore un peu', f: prochaine }] });
+  }
+
   // --- s'arrêter -------------------------------------------------------------------------------------------------------------
   function fermer() {
     const d = M.dues(e, M.plusJours(jour(), 1)).length, x = M.resteInconnue(e, C) || Object.values(e.n).some(n => n.neuf);
     annonce({ genre: 'dos-plein ferme', titre: '?', corps: `<p class="note">À demain.${d ? ` ${d} rappel${d > 1 ? 's' : ''} t'attendr${d > 1 ? 'ont' : 'a'}${x ? ', et au moins une inconnue' : ''}.` : x ? ' Au moins une inconnue t\'attend.' : ''}</p>`, boutons: [{ t: 'Rouvrir le paquet', f: () => { e.veille = jour(); prochaine(); } }], fermable: false });
+    lecture = null; enregistrer();   // le repos ne compte pas
   }
   function coucher() {
     annonce({ genre: 'nuit', titre: 'Il est tard', corps: '<p class="une">Ce que tu as appris aujourd\'hui se range pendant que tu dors. La prochaine carte sera encore là demain.</p><p class="note">Tu peux changer l\'heure dans les réglages.</p>', boutons: [{ t: 'Bonne nuit', f: () => { fermer(); } }, { t: 'Encore quelques cartes', f: () => { e.veille = jour(); prochaine(); } }] });
@@ -193,7 +201,12 @@ export function vueJeu(app, el, param) {
     if ((ev.key === 'Enter' || ev.key === ' ') && suite && !ev.repeat) { if (ev.target instanceof HTMLElement && ev.target.closest('a, button:not(.suite):not(.premier)')) return; ev.preventDefault(); const f = suite; suite = null; f(); }
   }
   addEventListener('keydown', touche);
-  let cache = 0; const visible = () => { if (document.hidden) cache = performance.now(); else if (cache && carte && carte.phase !== 'corrige') { carte.pause += performance.now() - cache; cache = 0; } };
+  // Page cachée : le temps s'arrête, et ce qui était lu jusque-là est gardé.
+  let cache = 0; const visible = () => {
+    if (document.hidden) { cache = performance.now(); if (lecture !== null) { compterLecture(); lecture = cache; enregistrer(); } return; }
+    if (!cache) return; const absence = performance.now() - cache; cache = 0;
+    if (lecture !== null) lecture += absence; else if (carte && carte.phase !== 'corrige') carte.pause += absence;
+  };
   document.addEventListener('visibilitychange', visible);
 
   // --- ouverture -----------------------------------------------------------------------------------------------------------------
@@ -202,5 +215,5 @@ export function vueJeu(app, el, param) {
   if (param && C.notions.has(param)) { const n = C.notions.get(param); if (!e.n[param]) { M.ouvrir(e, param, jour()); } poserQuestion({ nature: 'front', notion: n, q: M.choisirQuestion(e, n, r, { prediction: !!e.n[param].neuf }), prediction: !!e.n[param].neuf }); }
   else prochaine();
 
-  return { quitter() { removeEventListener('keydown', touche); document.removeEventListener('visibilitychange', visible); clearInterval(minuterie); }, rafraichir() { e = app.e; peindreBandeau(); peindrePlan(); } };
+  return { quitter() { but.quitter(); if (lecture !== null) { compterLecture(); enregistrer(); } removeEventListener('keydown', touche); document.removeEventListener('visibilitychange', visible); clearInterval(minuterie); }, rafraichir() { e = app.e; peindreBandeau(); peindrePlan(); } };
 }

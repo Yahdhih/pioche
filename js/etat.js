@@ -1,11 +1,11 @@
 // Sauvegarde de la progression dans le navigateur (localStorage), export et import.
-import { etatNeuf, PRIORITES } from './moteur.js';
+import { etatNeuf, borner, PRIORITES } from './moteur.js';
 
 const CLE = 'pioche:v1', SECOURS = 'pioche:v1:secours';
 
 export function completer(e) {
   const n = etatNeuf(), s = { ...n, ...e };
-  s.reglages = { ...n.reglages, ...e.reglages, priorites: { ...PRIORITES, ...e.reglages?.priorites } };
+  s.reglages = { ...n.reglages, ...e.reglages, priorites: { ...PRIORITES, ...e.reglages?.priorites } }; s.reglages.objectif = borner(s.reglages.objectif);
   s.serie = { ...n.serie, ...e.serie }; s.ev = { ...n.ev, ...e.ev };
   return s;
 }

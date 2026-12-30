@@ -21,7 +21,7 @@ export function etatNeuf() {
     v: 1, no: 0, n: {}, q: {}, err: {}, front: [], file: [], j: {}, rec: [], paris: { 1: [0, 0], 2: [0, 0], 3: [0, 0] },
     pts: 0, max: 0, combo: 0, record: 0, serie: { n: 0, dernier: null, record: 0, gels: 0 }, jokers: 1, bonus: 0,
     eclats: [], missions: {}, boss: {}, ev: { coffre: 6, mission: 12, eclair: 22, quitte: 15 }, passe: [],
-    reglages: { objectif: 20, couvrefeu: 22, son: false, theme: 'auto', priorites: { ...PRIORITES } }
+    reglages: { objectif: OBJECTIF.defaut, couvrefeu: 22, son: false, theme: 'auto', priorites: { ...PRIORITES } }
   };
 }
 
@@ -180,10 +180,19 @@ export function ouvrirJour(e, j) {
 }
 function marquerSerie(e, j, res) { const s = e.serie; if (s.dernier === j || aujourdhui(e, j).n < CARTES_JOUR) return; s.n++; s.dernier = j; s.record = Math.max(s.record, s.n); res.serie = s.n; }
 
+// --- objectif du jour, en minutes ---------------------------------------------------------------------------
+export const OBJECTIF = { min: 1, max: 600, defaut: 20 };
+export const borner = x => Math.min(OBJECTIF.max, Math.max(OBJECTIF.min, Math.round(+x) || OBJECTIF.defaut));
+// Part déjà faite : 1 quand l'objectif est atteint, davantage si l'on continue.
+export const avancee = (e, j) => (e.j[j]?.s ?? 0) / 60 / e.reglages.objectif;
+// Relever l'objectif au-dessus du temps déjà fait le remet en jeu pour la journée.
+export function fixerObjectif(e, j, minutes) { e.reglages.objectif = borner(minutes); if (e.j[j]?.fini && avancee(e, j) < 1) delete e.j[j].fini; return e.reglages.objectif; }
+// Vrai une seule fois, quand l'objectif vient d'être franchi.
+export function franchir(e, j) { if (avancee(e, j) < 1 || e.j[j].fini) return false; e.j[j].fini = true; return true; }
+
 // --- événements entre deux cartes ---------------------------------------------------------------------------
 export function evenement(e, C, r, res, maintenant) {
   const j = jourDe(maintenant), jour = aujourdhui(e, j), ouvertes = Object.keys(e.n).filter(id => !e.n[id].neuf).length, sem = semaineDe(j);
-  if (jour.s >= e.reglages.objectif * 60 && !jour.fini) { jour.fini = true; return 'objectif'; }
   if (e.no >= e.ev.coffre && res.juste) { e.ev.coffre = e.no + r.ent(5, 14); return 'coffre'; }
   if (e.no >= e.ev.quitte && e.combo >= 4) { e.ev.quitte = e.no + r.ent(18, 34); return 'quitte'; }
   if (e.no >= e.ev.eclair && ouvertes >= 5) { e.ev.eclair = e.no + r.ent(28, 48); return 'eclair'; }
