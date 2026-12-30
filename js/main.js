@@ -43,6 +43,16 @@ function aller() {
   app.entete(); scrollTo({ top: 0, behavior: 'instant' }); courante = VUES[nom](app, vue, param ? decodeURIComponent(param) : '');
 }
 
+// Un navigateur peut refuser le mode hors ligne (navigation privée, réglages) : le jeu doit marcher quand même.
+async function horsLigne() {
+  if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  const reg = await navigator.serviceWorker.register('sw.js'); let recharge = false;
+  const proposer = w => app.avis('Nouvelle version prête.', { t: 'Recharger', f: () => { recharge = true; w.postMessage('maintenant'); } });
+  if (reg.waiting && navigator.serviceWorker.controller) proposer(reg.waiting);
+  reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) proposer(w); }); });
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (recharge) location.reload(); });
+}
+
 async function demarrer() {
   const [cours, missions, eclats] = await Promise.all([Promise.all(ORDRE.map(texte)), texte('missions'), texte('eclats')]);
   app.C = indexer(cours.map(lireCours), lireMissions(missions));
@@ -53,13 +63,7 @@ async function demarrer() {
   boutonSon.addEventListener('click', () => { app.e.reglages.son = !app.e.reglages.son; app.sauver(); reglerSon(app.e.reglages.son); app.appliquerReglages(); son('juste'); });
   addEventListener('pointerdown', () => reglerSon(app.e.reglages.son), { once: true }); addEventListener('keydown', () => reglerSon(app.e.reglages.son), { once: true });
   aller();
-  if ('serviceWorker' in navigator && location.protocol === 'https:') {
-    const reg = await navigator.serviceWorker.register('sw.js'); let recharge = false;
-    const proposer = w => app.avis('Nouvelle version prête.', { t: 'Recharger', f: () => { recharge = true; w.postMessage('maintenant'); } });
-    if (reg.waiting && navigator.serviceWorker.controller) proposer(reg.waiting);
-    reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) proposer(w); }); });
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (recharge) location.reload(); });
-  }
+  horsLigne().catch(err => console.warn('Mode hors ligne indisponible :', err.message));
   navigator.storage?.persist?.();
 }
 demarrer().catch(err => { console.error(err); vue.innerHTML = '<p class="attente">Les cartes ne se chargent pas. Vérifie la connexion, puis recharge la page.</p>'; });
