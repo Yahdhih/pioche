@@ -73,7 +73,7 @@ Les missions sont dans `cours/missions.txt`, les anecdotes des coffres dans `cou
 
 ## Le code
 
-HTML, CSS et JavaScript, sans outil de construction. Pour l'essayer chez soi :
+HTML, CSS et JavaScript, sans outil de construction. Pour l'essayer chez soi, il faut un petit serveur, car un navigateur refuse les modules d'un fichier ouvert depuis le disque (`index.html` renvoie alors vers le site) :
 
 ```bash
 python3 -m http.server 8000
@@ -87,7 +87,9 @@ npm test
 
 Ils vérifient la forme de chaque question et de chaque formule, tirent des centaines de variantes de chaque générateur et simulent trois joueurs pendant 60 jours.
 
-Après toute modification, relancer `npm run version` : il met à jour `sw.js`, qui garde le site hors ligne, et `css/repli.css`, les couleurs pour les navigateurs d'avant 2024.
+Après toute modification, relancer `npm run version` : il met à jour la liste des fichiers dans `index.html`, `sw.js`, qui garde le site hors ligne, et `css/repli.css`, les couleurs pour les navigateurs d'avant 2024.
+
+Si un fichier se perd en route, la garde écrite dans `index.html` recharge la page, puis refait la copie hors ligne, puis dit ce qui bloque. Elle ne touche jamais à la progression.
 
 ## Merci à
 

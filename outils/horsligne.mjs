@@ -1,31 +1,55 @@
-// Écrit css/repli.css, puis sw.js : la liste des fichiers à garder hors ligne et leur empreinte.
+// Écrit css/repli.css, la liste des fichiers du jeu dans index.html, puis sw.js : ce qu'il faut garder hors ligne, avec l'empreinte de chaque fichier.
 // À relancer après chaque modification, sinon les visiteurs gardent l'ancienne version.
-//   node outils/horsligne.mjs             écrit sw.js
-//   node outils/horsligne.mjs --verifier  échoue si sw.js n'est plus à jour
+//   node outils/horsligne.mjs             écrit tout
+//   node outils/horsligne.mjs --verifier  échoue si quelque chose n'est plus à jour
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import './repli.mjs';
 
-const racine = new URL('../', import.meta.url), fichiers = ['index.html', 'manifest.webmanifest'];
+const racine = new URL('../', import.meta.url), fichiers = ['index.html', 'manifest.webmanifest'], verifier = process.argv.includes('--verifier');
+const ecrire = (nom, texte) => {
+  const f = new URL(nom, racine); if (existsSync(f) && readFileSync(f, 'utf8') === texte) return;
+  if (verifier) { console.log(`${nom} n'est plus à jour : lance « npm run version »`); process.exit(1); }
+  writeFileSync(f, texte);
+};
 const parcourir = d => { for (const f of readdirSync(new URL(d, racine), { withFileTypes: true })) { if (f.name.startsWith('.')) continue; f.isDirectory() ? parcourir(d + f.name + '/') : fichiers.push(d + f.name); } };
 ['cours/', 'css/', 'icones/', 'js/', 'lib/katex/', 'polices/'].forEach(parcourir);
 const garder = fichiers.filter(f => !/LICENSE$/.test(f)).sort();
-const h = createHash('sha256'); for (const f of garder) h.update(f).update(readFileSync(new URL(f, racine)));
-const version = h.digest('hex').slice(0, 12);
 
-const sw = `// Fichier écrit par outils/horsligne.mjs : ne pas modifier à la main.
+// Le navigateur demande tous les fichiers d'un coup, et la garde du démarrage sait lesquels vérifier.
+const liens = garder.flatMap(f => f.startsWith('js/') ? `<link rel="modulepreload" href="${f}">` : f.startsWith('cours/') ? `<link rel="preload" href="${f}" as="fetch" crossorigin>` : []);
+const page = readFileSync(new URL('index.html', racine), 'utf8'), bloc = /(<!-- fichiers du jeu[^>]*-->\n)[\s\S]*?(<!-- fin des fichiers du jeu -->)/;
+if (!bloc.test(page)) throw new Error('index.html : la zone « fichiers du jeu » a disparu');
+ecrire('index.html', page.replace(bloc, (_, a, b) => a + liens.join('\n') + '\n' + b));
+
+const lire = f => readFileSync(new URL(f, racine)), h = createHash('sha256'); for (const f of garder) h.update(f).update(lire(f));
+const version = h.digest('hex').slice(0, 12), empreintes = Object.fromEntries(garder.map(f => [f, 'sha256-' + createHash('sha256').update(lire(f)).digest('base64')]));
+
+ecrire('sw.js', `// Fichier écrit par outils/horsligne.mjs : ne pas modifier à la main.
 const VERSION = 'pioche-${version}';
-const FICHIERS = ${JSON.stringify(garder, null, 1).replace(/\n\s*/g, ' ')};
+const FICHIERS = ${JSON.stringify(empreintes, null, 1).replace(/\n\s*/g, ' ')};
 
+// Une page figée ne demandera jamais la mise à jour. On interroge chaque page de Pioche : sans réponse en 3 secondes, elle est figée.
+const figees = async () => {
+  const pages = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).filter(p => p.url.startsWith(registration.scope));
+  const vives = await Promise.all(pages.map(p => new Promise(f => { const m = new MessageChannel(); m.port1.onmessage = () => f(true); setTimeout(f, 3000, false); p.postMessage('en marche ?', [m.port2]); })));
+  return pages.filter((_, i) => !vives[i]);
+};
+let arelancer = [];
+
+// L'empreinte garantit que tous les fichiers viennent de la même version. Sinon l'installation échoue, et le navigateur la refera.
 self.addEventListener('install', ev => ev.waitUntil((async () => {
   const c = await caches.open(VERSION);
-  await Promise.all(FICHIERS.map(async f => { const r = await fetch(f, { cache: 'reload' }); if (!r.ok) throw new Error(f + ' : ' + r.status); await c.put(f, r); }));
+  await Promise.all(Object.entries(FICHIERS).map(async ([f, integrity]) => { const r = await fetch(f, { cache: 'reload', integrity }); if (!r.ok) throw new Error(f + ' : ' + r.status); await c.put(f, r); }));
+  if (registration.active) arelancer = await figees();
+  if (arelancer.length) self.skipWaiting();
 })()));
 
 // On ne touche qu'aux caches de Pioche : d'autres sites partagent la même adresse github.io.
 self.addEventListener('activate', ev => ev.waitUntil((async () => {
   for (const nom of await caches.keys()) if (nom.startsWith('pioche-') && nom !== VERSION) await caches.delete(nom);
   await self.clients.claim();
+  for (const p of arelancer) p.navigate(p.url.split('#')[0]).catch(() => {});   // sans le # : avec lui, le navigateur resterait sur place. Et sans attendre : la page relancée attend elle-même la fin de cette étape
 })()));
 
 self.addEventListener('message', ev => { if (ev.data === 'maintenant') self.skipWaiting(); });
@@ -39,7 +63,5 @@ self.addEventListener('fetch', ev => {
     return await c.match(cle, { ignoreSearch: true }) || fetch(ev.request);
   })());
 });
-`;
-const chemin = new URL('sw.js', racine), avant = existsSync(chemin) ? readFileSync(chemin, 'utf8') : '';
-if (process.argv.includes('--verifier')) { if (avant !== sw) { console.log('sw.js n\'est plus à jour : lance « npm run version »'); process.exit(1); } console.log(`hors ligne : à jour (${garder.length} fichiers, ${version})`); }
-else { writeFileSync(chemin, sw); console.log(`sw.js : ${garder.length} fichiers, version ${version}`); }
+`);
+console.log(verifier ? `hors ligne : à jour (${garder.length} fichiers, ${version})` : `index.html et sw.js : ${garder.length} fichiers, version ${version}`);

@@ -17,7 +17,17 @@ const VUES = { jouer: vueJeu, avancement: vueAvancement, collection: vueCollecti
 const TITRES = { jouer: 'Pioche', avancement: 'Avancement · Pioche', collection: 'Collection · Pioche', missions: 'Missions · Pioche', reglages: 'Réglages · Pioche' };
 const vue = document.getElementById('vue'), avisEl = document.getElementById('avis'), boutonSon = document.getElementById('bouton-son');
 
-const texte = async f => { const r = await fetch(`cours/${f}.txt`); if (!r.ok) throw new Error(`${f} : ${r.status}`); return r.text(); };
+const attendre = ms => new Promise(f => setTimeout(f, ms));
+// Lit un fichier de cours ; abandonne si rien n'arrive pendant 10 secondes, et redemande deux fois avant de renoncer.
+async function lire(url, cache) {
+  const c = new AbortController(); let m; const veiller = () => { clearTimeout(m); m = setTimeout(() => c.abort(), 10000); };
+  try {
+    veiller(); const r = await fetch(url, { signal: c.signal, cache }); if (!r.ok) throw new Error(r.status);
+    const flux = r.body.getReader(), d = new TextDecoder(); let t = '';
+    for (;;) { veiller(); const { done, value } = await flux.read(); if (done) return t + d.decode(); t += d.decode(value, { stream: true }); }
+  } finally { clearTimeout(m); }
+}
+const texte = async f => { for (let essai = 1; ; essai++) try { return await lire(`cours/${f}.txt`, essai > 1 ? 'reload' : 'default'); } catch (err) { if (essai === 3) throw new Error(`cours/${f}.txt : ${err.name === 'AbortError' ? 'pas de réponse' : err.message}`); await attendre(400 * essai); } };
 const app = {
   e: null, C: null, eclats: [], nGen: Object.keys(GEN).length, r: alea(crypto.getRandomValues(new Uint32Array(1))[0]),
   sauver() { if (!sauver(app.e, jourDe(Date.now())) && !app.plein) { app.plein = true; app.avis('Le navigateur refuse d\'enregistrer. Exporte ta progression depuis les réglages.'); } },
@@ -46,15 +56,26 @@ function aller() {
 // Un navigateur peut refuser le mode hors ligne (navigation privée, réglages) : le jeu doit marcher quand même.
 async function horsLigne() {
   if (!('serviceWorker' in navigator) || location.protocol !== 'https:') return;
+  navigator.serviceWorker.addEventListener('message', ev => { if (ev.data === 'en marche ?') ev.ports[0]?.postMessage(true); });   // sans réponse, sw.js croit la page figée et la relance
   const reg = await navigator.serviceWorker.register('sw.js'); let recharge = false;
-  const proposer = w => app.avis('Nouvelle version prête.', { t: 'Recharger', f: () => { recharge = true; w.postMessage('maintenant'); } });
+  const proposer = w => app.avis('Nouvelle version prête.', { t: 'Recharger', f: () => { if (w.state === 'activated') return location.reload(); recharge = true; w.postMessage('maintenant'); } });
   if (reg.waiting && navigator.serviceWorker.controller) proposer(reg.waiting);
   reg.addEventListener('updatefound', () => { const w = reg.installing; w?.addEventListener('statechange', () => { if (w.state === 'installed' && navigator.serviceWorker.controller) proposer(w); }); });
   navigator.serviceWorker.addEventListener('controllerchange', () => { if (recharge) location.reload(); });
 }
 
+// Une version plus récente attend déjà : on la prend avant de poser la première carte.
+async function prendreLaNouvelle() {
+  const sw = navigator.serviceWorker, reg = sw?.controller && await sw.getRegistration(); if (!reg?.waiting) return false;
+  const prise = new Promise(f => sw.addEventListener('controllerchange', () => f(true), { once: true })); reg.waiting.postMessage('maintenant');
+  if (!await Promise.race([prise, attendre(3000)])) return false;
+  location.reload(); return true;
+}
+
 async function demarrer() {
+  const neuve = Promise.race([prendreLaNouvelle(), attendre(4000)]).catch(() => false);
   const [cours, missions, eclats] = await Promise.all([Promise.all(ORDRE.map(texte)), texte('missions'), texte('eclats')]);
+  if (await neuve) return;
   app.C = indexer(cours.map(lireCours), lireMissions(missions));
   app.eclats = eclats.trim().split('\n').map(l => { const i = l.indexOf(' | '); return { c: l.slice(0, i), t: l.slice(i + 3) }; });
   app.e = nettoyer(charger(), app.C); app.appliquerReglages();
@@ -62,8 +83,8 @@ async function demarrer() {
   addEventListener('hashchange', aller); surAutreOnglet(e => { app.e = nettoyer(e, app.C); app.appliquerReglages(); courante?.rafraichir?.(); });
   boutonSon.addEventListener('click', () => { app.e.reglages.son = !app.e.reglages.son; app.sauver(); reglerSon(app.e.reglages.son); app.appliquerReglages(); son('juste'); });
   addEventListener('pointerdown', () => reglerSon(app.e.reglages.son), { once: true }); addEventListener('keydown', () => reglerSon(app.e.reglages.son), { once: true });
-  aller();
+  aller(); window.garde?.pret();
   horsLigne().catch(err => console.warn('Mode hors ligne indisponible :', err.message));
   navigator.storage?.persist?.();
 }
-demarrer().catch(err => { console.error(err); vue.innerHTML = '<p class="attente">Les cartes ne se chargent pas. Vérifie la connexion, puis recharge la page.</p>'; });
+demarrer().catch(err => { console.error(err); if (window.garde) garde.panne(err.message); else vue.innerHTML = '<p class="attente">Les cartes ne se chargent pas. Vérifie la connexion, puis recharge la page.</p>'; });

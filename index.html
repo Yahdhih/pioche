@@ -24,6 +24,126 @@
   // Thème choisi, posé avant le premier affichage.
   try { const t = JSON.parse(localStorage.getItem('pioche:v1'))?.reglages?.theme; if (t && t !== 'auto') document.documentElement.dataset.theme = t; } catch {}
 </script>
+<script>
+  // Garde du démarrage. Un seul fichier perdu empêche le jeu de partir, et le navigateur n'en dit rien.
+  // Premier essai : recharger. Deuxième : vider la copie hors ligne et tout redemander. Ensuite : dire ce qui bloque.
+  // La progression est dans localStorage : la garde n'y touche jamais. Écrit en vieux JavaScript, pour tourner partout.
+  var garde = (function () {
+    var CLE = 'pioche:essais', base = location.href.replace(/[?#].*/, '').replace(/[^/]*$/, ''), fini = false, recus = 0, debut = Date.now(), vu = debut, doute = null;
+    // Ouvert depuis le disque, un navigateur refuse les modules : on va sur le site.
+    if (location.protocol === 'file:') { fini = true; location.replace('https://yahdhih.github.io/pioche/' + location.hash); }
+
+    function essais(n) { try { if (n === undefined) return +sessionStorage.getItem(CLE) || 0; if (n) sessionStorage.setItem(CLE, n); else sessionStorage.removeItem(CLE); } catch (e) { return 2; } }
+    function fichiers() { return [].map.call(document.querySelectorAll('link[rel=stylesheet], link[rel=modulepreload], link[as=fetch], script[src]'), function (x) { return x.href || x.src; }); }
+    function pret() { fini = true; clearInterval(montre); essais(0); }
+
+    function dire(titre, texte, bouton) {
+      fini = true; clearInterval(montre); var v = document.getElementById('vue');
+      if (!v) { document.addEventListener('DOMContentLoaded', function () { dire(titre, texte, bouton); }); return; }
+      v.innerHTML = '<div class="attente"><p class="arret"></p><p></p></div>'; var d = v.firstChild; d.firstChild.textContent = titre; d.lastChild.textContent = texte;
+      if (!bouton) return;
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'bouton'; b.textContent = 'Réparer et relancer';
+      b.onclick = function () { b.disabled = true; b.textContent = 'Réparation…'; reparer(); }; d.appendChild(b);
+    }
+
+    // Redemande tous les fichiers et rend la liste de ceux qui n'arrivent pas en 15 secondes.
+    function controler(mode) {
+      var manque = [], tout = fichiers().map(function (u) {
+        var nom = u.replace(base, ''); manque.push(nom);
+        return fetch(u, { cache: mode }).then(function (r) { return r.ok && r.blob(); }).then(function (b) { if (b) manque.splice(manque.indexOf(nom), 1); }).catch(function () {});
+      });
+      return Promise.race([Promise.all(tout), new Promise(function (f) { setTimeout(f, 15000); })]).then(function () { return manque; });
+    }
+    function reparer() {
+      var rien = function () {};
+      return Promise.all([
+        Promise.resolve().then(function () { return navigator.serviceWorker && navigator.serviceWorker.getRegistration(); }).then(function (g) { return g && g.unregister(); }).catch(rien),
+        Promise.resolve().then(function () { return window.caches ? caches.keys() : []; }).then(function (t) { return Promise.all(t.map(function (n) { return n.indexOf('pioche-') === 0 && caches.delete(n); })); }).catch(rien)
+      ]).then(function () { return controler('reload'); }).then(function () { location.reload(); });
+    }
+
+    // Attend que le site réponde : recharger trop tôt montrerait l'écran d'erreur du navigateur.
+    function reseau() {
+      return Promise.race([fetch(base, { cache: 'no-store' }), new Promise(function (_, non) { setTimeout(non, 8000); })]).then(function (r) { if (!r.ok) throw r.status; }).catch(function () {
+        dire('Le site ne répond pas.', 'Vérifie ta connexion : le jeu partira tout seul dès qu\'elle revient.');
+        return new Promise(function (f) { setTimeout(f, 3000); }).then(reseau);
+      });
+    }
+
+    function panne(cause) {
+      if (fini) return; fini = true; clearInterval(montre);
+      reseau().then(function () {
+        var n = essais(); if (n < 2) { essais(n + 1); return n ? reparer() : location.reload(); }
+        return controler('no-cache').then(function (t) { expliquer(t, cause); });
+      });
+    }
+    function expliquer(t, cause) {
+      dire('Le jeu n\'a pas pu démarrer. Ta progression n\'est pas touchée.', t.length ? (t.length > 3 ? t.length + ' fichiers n\'arrivent pas, dont ' : 'Ce qui n\'arrive pas : ') + t.slice(0, 3).join(', ') + '. Un bloqueur de publicité, un VPN ou une connexion instable peut en être la cause.' : 'Détail : ' + cause, true);
+    }
+
+    addEventListener('error', function (ev) {
+      var t = ev.target;
+      if (t !== window) { if (t.tagName === 'SCRIPT' || t.rel === 'stylesheet') panne((t.src || t.href).replace(base, '')); }
+      else if ((ev.filename || base).indexOf(base) === 0) doute = doute || { c: ev.message, t: Date.now() };   // peut venir d'une extension : on laisse au jeu le temps de partir
+    }, true);
+
+    var montre = setInterval(function () {
+      if (fini) return clearInterval(montre);
+      var la = performance.getEntriesByType('resource').map(function (x) { return x.name; }), tous = fichiers(), t = Date.now(), p = document.querySelector('#vue > .attente');
+      var manque = tous.filter(function (u) { return la.indexOf(u) < 0; }), n = tous.length - manque.length;
+      if (n !== recus) { recus = n; vu = t; }
+      if (doute && t - doute.t > 2500) panne(doute.c);
+      else if (t - vu > 20000) panne('plus rien n\'arrive depuis 20 secondes');
+      else if (t - debut > 4000 && p) p.textContent = 'On bat les cartes… ' + Math.min(99, Math.floor(100 * n / tous.length)) + ' %' + (t - vu > 5000 && manque.length ? '. On attend encore ' + manque[0].replace(base, '') + '.' : '');
+    }, 500);
+    return { pret: pret, panne: panne, dire: dire };
+  })();
+</script>
+<!-- fichiers du jeu : liste écrite par outils/horsligne.mjs -->
+<link rel="preload" href="cours/aoc.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/compil.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/csc.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/cuda.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/dda.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/eclats.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/edp.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/immc.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/ism.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/missions.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/mpna.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/par.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/ppcs.txt" as="fetch" crossorigin>
+<link rel="preload" href="cours/quant.txt" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/avancement.js">
+<link rel="modulepreload" href="js/carte.js">
+<link rel="modulepreload" href="js/collection.js">
+<link rel="modulepreload" href="js/commun.js">
+<link rel="modulepreload" href="js/correction.js">
+<link rel="modulepreload" href="js/etat.js">
+<link rel="modulepreload" href="js/gen/aoc.js">
+<link rel="modulepreload" href="js/gen/compil.js">
+<link rel="modulepreload" href="js/gen/dda.js">
+<link rel="modulepreload" href="js/gen/divers.js">
+<link rel="modulepreload" href="js/gen/index.js">
+<link rel="modulepreload" href="js/gen/ism.js">
+<link rel="modulepreload" href="js/gen/mpna.js">
+<link rel="modulepreload" href="js/gen/outils.js">
+<link rel="modulepreload" href="js/gen/par.js">
+<link rel="modulepreload" href="js/gen/ppcs.js">
+<link rel="modulepreload" href="js/gen/quant.js">
+<link rel="modulepreload" href="js/graphes.js">
+<link rel="modulepreload" href="js/jeu.js">
+<link rel="modulepreload" href="js/main.js">
+<link rel="modulepreload" href="js/missions.js">
+<link rel="modulepreload" href="js/moteur.js">
+<link rel="modulepreload" href="js/parse.js">
+<link rel="modulepreload" href="js/plan.js">
+<link rel="modulepreload" href="js/reglages.js">
+<link rel="modulepreload" href="js/rendu.js">
+<link rel="modulepreload" href="js/saisie.js">
+<link rel="modulepreload" href="js/son.js">
+<link rel="modulepreload" href="js/textes.js">
+<!-- fin des fichiers du jeu -->
 <script defer src="lib/katex/katex.min.js"></script>
 <script type="module" src="js/main.js"></script>
 </head>
@@ -38,5 +158,6 @@
 <main id="vue" tabindex="-1"><p class="attente">On bat les cartes…</p></main>
 <div id="avis" role="status" aria-live="polite"></div>
 <noscript><p class="attente">Pioche a besoin de JavaScript.</p></noscript>
+<script nomodule>garde.dire('Ce navigateur est trop ancien pour Pioche.', 'Mets-le à jour, ou ouvre le site dans un Chrome, un Safari ou un Firefox récent.');</script>
 </body>
 </html>
