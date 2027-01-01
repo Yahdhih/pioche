@@ -1448,7 +1448,7 @@ ref: Calcul quantique, p. 305-311 et 320-322
 
 ? Un graphe a 10 sommets, et son plus grand ensemble indépendant en compte 4. Combien de sommets faut-il au minimum pour toucher toutes les arêtes ?
 = 6
-> Les 6 sommets restants touchent toutes les arêtes, sinon une arête relierait deux des 4 autres (p. 309). MVC et MIS sont duaux.
+> Les 6 sommets restants touchent toutes les arêtes, sinon une arête relierait deux des 4 autres (p. 309). MIS et MVC sont complémentaires ; le cours dit « duaux ».
 
 ? Sur quels graphes Max-Cut se résout-il en temps polynomial ?
 + les graphes planaires
@@ -1515,12 +1515,12 @@ ref: Calcul quantique, p. 312-329
 - $1 - xy$
 > Elle vaut 1 seulement si $x = y = 0$, et 0 dans les trois autres cas (p. 318-319). $xy$ interdirait au contraire de prendre les deux.
 
-? Max-Cut en QUBO : $x_i = 1$ si le sommet $i$ est dans le groupe $E$. Quand le terme $W_{ij}\, x_i (1 - x_j)$ compte-t-il ?
+? Max-Cut en QUBO : $x_i = 1$ si le sommet $i$ est dans le groupe $E$. Pour une arête entre $i$ et $j$, quand le terme $W_{ij}\, x_i (1 - x_j)$ compte-t-il ?
 + quand $i$ est dans $E$ et pas $j$
 - quand $i$ et $j$ sont dans $E$
 - quand ni $i$ ni $j$ n'est dans $E$
-- quand $i$ et $j$ sont voisins
-> Ce sont exactement les arêtes coupées (p. 317). En développant, on trouve bien une forme quadratique plus une forme linéaire.
+- toujours
+> Avec le terme de $j$ vers $i$, on compte exactement les arêtes coupées (p. 317). En développant, on trouve bien une forme quadratique plus une forme linéaire.
 
 ? Dans un QUBO, on veut qu'exactement un des bits $x_1, x_2, x_3$ vaille 1. Quelle pénalité ajouter ?
 + $(1 - x_1 - x_2 - x_3)^2$
@@ -1563,7 +1563,7 @@ ref: Calcul quantique, p. 330-345
 - deux atomes proches sont toujours excités ensemble
 - les atomes proches se collent l'un à l'autre
 - les atomes ne répondent plus au laser
-> Leurs électrons se repoussent trop fort pour que le laser les excite tous les deux (p. 337). Ils se retrouvent intriqués, dans $\frac{1}{\sqrt2}(\ket{01} + \ket{10})$.
+> Excités tous les deux, ils auraient une énergie bien plus haute, hors de portée du laser (p. 337). Avec la bonne impulsion, ils se retrouvent intriqués, dans $\frac{1}{\sqrt2}(\ket{01} + \ket{10})$.
 
 ? Quel problème une machine à atomes neutres résout-elle presque naturellement ?
 + le plus grand ensemble indépendant
@@ -1572,7 +1572,7 @@ ref: Calcul quantique, p. 330-345
 - le voyageur de commerce
 > Les atomes excités n'ont jamais de voisin excité : c'est exactement un ensemble indépendant (p. 337).
 
-? Dans un graphe unitaire, quand deux sommets sont-ils reliés ?
+? Dans un graphe unitaire (*unit disk graph*), quand deux sommets sont-ils reliés ?
 + quand leur distance est inférieure à un rayon fixé
 - quand leur distance vaut exactement 1
 - quand ils ont le même nombre de voisins
@@ -1583,12 +1583,12 @@ ref: Calcul quantique, p. 330-345
 = 64
 > $2^6 = 64$ (p. 339). Avec une chute aussi raide, tout se passe comme s'il y avait un rayon : très fort en dedans, presque rien au-delà.
 
-? Un graphe ne peut pas se dessiner comme un graphe unitaire. Comment le traiter sur une machine à atomes neutres ?
-+ en ajoutant une chaîne paire d'atomes auxiliaires
-- en supprimant les arêtes gênantes
-- en rapprochant tous les atomes
-- en augmentant la puissance des lasers
-> On résout MIS sur le graphe agrandi, puis on oublie les atomes ajoutés (p. 342-345). C'est le cas du graphe de Moser et du pentagramme.
+? Une machine à atomes neutres doit traiter un graphe, mais une arête relie deux atomes trop éloignés. Que faire de cette arête, d'après le cours ?
++ la remplacer par une chaîne paire d'atomes
+- la supprimer, tout simplement
+- la remplacer par un atome plus gros
+- augmenter la puissance des lasers
+> On résout MIS sur le graphe agrandi, puis on retire les atomes ajoutés (p. 342-345). Si les deux bouts de l'arête restent choisis ensemble, on en enlève un.
 
 ! V Au-dessus de la température de Curie, un matériau ferromagnétique perd son aimantation.
 > L'agitation thermique désordonne les spins : il devient paramagnétique (p. 332). C'est une transition de phase.
@@ -1602,18 +1602,18 @@ ref: Calcul quantique, p. 347-359
 
 % quEnergie
 
-? $E_0$ est la plus petite valeur propre de $H$. Que sait-on de $\bra\psi H \ket\psi$, pour un état $\ket\psi$ quelconque ?
+? $E_0$ est la plus petite valeur propre de $H$. Que sait-on de l'énergie $\bra\psi H \ket\psi$, pour un état $\ket\psi$ quelconque ?
 + elle est supérieure ou égale à $E_0$
 - elle est égale à $E_0$
 - elle est inférieure ou égale à $E_0$
 - elle est nulle
 > C'est une moyenne des valeurs propres, qui ne peut pas passer sous la plus petite (p. 348-350). Chercher $E_0$, c'est donc chercher un minimum.
 
-? Récite : pourquoi $\bra\psi H \ket\psi$ est toujours au moins égal à $E_0$ ?
+? Récite : $E_0$ est la plus petite valeur propre de $H$. Pourquoi l'énergie $\bra\psi H \ket\psi$ ne passe-t-elle jamais en dessous ?
 * $H$ est hermitienne : $\ket\psi = \sum_j \alpha_j \ket{\varphi_j}$, sur une base orthonormée de vecteurs propres.
 * Les termes croisés disparaissent : $\bra\psi H \ket\psi = \sum_j |\alpha_j|^2 E_j$.
 * Chaque $E_j \ge E_0$, et $\sum_j |\alpha_j|^2 = 1$.
-* Donc la somme vaut au moins $E_0$, avec égalité quand $\ket\psi$ est l'état fondamental.
+* Donc la somme vaut au moins $E_0$, avec égalité quand $\ket\psi$ est un état fondamental.
 
 ? Dans VQE, quel est le travail de la machine classique ?
 + choisir les angles du prochain circuit
@@ -1764,18 +1764,18 @@ ref: Calcul quantique, p. 374-391
 - $0{,}85 \le 0{,}50$ : elle est violée
 > $\sin^2 45° = 0{,}5$ et $\sin^2 22{,}5° \approx 0{,}146$ (p. 379). Aucune variable cachée locale ne peut expliquer la polarisation.
 
-? Quel circuit fabrique $\frac{1}{\sqrt2}(\ket{00} - \ket{11})$ à partir de $\ket{00}$ ?
-+ $H$, CNOT, puis $Z$ sur un des qubits
-- $H$, puis CNOT
-- CNOT, puis $H$
-- $H$ sur les deux qubits, puis CZ
+? Le premier qubit contrôle la CNOT. Quel circuit fabrique $\frac{1}{\sqrt2}(\ket{00} - \ket{11})$ à partir de $\ket{00}$ ?
++ $H$ sur le premier, CNOT, puis $Z$ sur un des deux
+- $H$ sur le premier, puis CNOT
+- CNOT, puis $H$ sur le premier
+- $H$ sur les deux, puis CZ entre les deux qubits
 > $H$ et CNOT donnent $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$, et $Z$ change le signe de $\ket{11}$ (p. 384). C'est la paire qu'Alice et Bob emportent avec eux.
 
 ! F Grâce à une paire intriquée, Alice peut envoyer un message à Bob instantanément.
 > Quoi qu'Alice fasse, Bob lit 0 ou 1 une fois sur deux. Il faut comparer les deux listes de résultats pour voir l'intrication, et cela passe par un canal classique.
 
-? Récite : pourquoi la stratégie quantique gagne avec la même probabilité dans les quatre cas ?
-* Alice tourne son qubit de $\theta_A = (4x - 1)\pi/16$, Bob de $\theta_B = (4y - 1)\pi/16$.
+? Récite : au jeu CHSH, pourquoi la stratégie quantique gagne-t-elle avec la même probabilité dans les quatre cas ?
+* Ils partagent $\frac{1}{\sqrt2}(\ket{00} - \ket{11})$. Alice applique $R_Y(2\theta_A)$ avec $\theta_A = (4x - 1)\pi/16$, Bob $R_Y(2\theta_B)$ avec $\theta_B = (4y - 1)\pi/16$.
 * Ils lisent deux bits égaux avec la probabilité $\cos^2(\theta_A + \theta_B)$, différents avec $\sin^2(\theta_A + \theta_B)$.
 * Si $x \land y = 0$, il faut $a = b$, et $\theta_A + \theta_B = \pm\pi/8$ : on gagne avec $\cos^2(\pi/8)$.
 * Si $x = y = 1$, il faut $a \ne b$, et $\theta_A + \theta_B = 3\pi/8$ : $\sin^2(3\pi/8) = \cos^2(\pi/8)$.
@@ -1831,7 +1831,7 @@ ref: Calcul quantique, p. 394-420
 - l'ordre n'a pas d'importance
 > On lit de droite à gauche, comme un produit de matrices (p. 418-419) : on intrique, on mesure, on corrige selon le résultat $S_1$.
 
-? Range un pas de calcul dans un cluster state.
+? Range un pas élémentaire du calcul par la mesure (MBQC).
 1) relier le qubit à son voisin avec une CZ
 2) mesurer le qubit selon l'angle choisi
 3) corriger le voisin si le résultat est $-1$

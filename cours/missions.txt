@@ -1451,7 +1451,7 @@ cherche: Pourquoi la difficulté double-t-elle avec chaque qubit ?
 - le biais de chacun des deux qubits
 - la durée totale du recuit
 - la température du processeur
-> Les biais codent la diagonale de $Q$, un qubit à la fois ; les coupleurs codent ce qui lie deux qubits.
+> Dans un QUBO, les biais codent la diagonale de $Q$, un qubit à la fois ; les coupleurs codent ce qui lie deux qubits. La machine le traduit ensuite en spins d'Ising.
 
 # q-pasqal | Des atomes froids au calcul | 69 | video | fr | https://www.youtube.com/watch?v=XzoewucMI2s
 de: Loïc Henriet et Thierry Lahaye, Institut quantique de Sherbrooke
@@ -1521,7 +1521,7 @@ cherche: Qu'est-ce qui change dans le circuit entre les deux problèmes ?
 - le second a deux fois plus de portes $H$
 - le second appelle l'oracle $n$ fois
 - le second se passe d'ancilla
-> Une rangée de $H$, l'oracle, une rangée de $H$. Dans un cas, $f$ est constante ou équilibrée ; dans l'autre, c'est un produit pointé.
+> Une rangée de $H$, l'oracle, une rangée de $H$. Dans un cas, $f$ est constante ou équilibrée ; dans l'autre, c'est un produit pointé, $s \cdot x$ modulo 2.
 
 # q-page-codes | Répéter pour corriger | 15 | page | en | https://quantum.cloud.ibm.com/learning/en/courses/foundations-of-quantum-error-correction/correcting-quantum-errors/repetition-codes
 de: John Watrous, IBM Quantum Learning
@@ -1541,7 +1541,7 @@ cherche: Qu'est-ce qui peut faire quitter l'état fondamental ?
 + un écart très petit entre les deux premiers niveaux
 - un état fondamental trop simple à préparer
 - un trop grand nombre de solutions
-- un hamiltonien de départ mal choisi
+- un nombre de mesures trop petit
 > Plus les deux premiers niveaux d'énergie se frôlent, plus il est facile de sauter de l'un à l'autre. Il faut alors ralentir.
 
 # q-page-pulser | Un QUBO résolu par des atomes | 15 | page | en | https://pulser.readthedocs.io/en/stable/tutorials/qubo.html
@@ -1556,7 +1556,7 @@ cherche: Que gagne-t-on en évoluant plus longtemps ?
 - la couleur de chaque atome
 - le nombre de mesures
 - la durée de l'impulsion
-> L'interaction dépend de la distance : placer les atomes, c'est écrire la matrice $Q$.
+> L'interaction dépend de la distance : placer les atomes, c'est écrire les termes croisés de $Q$. La diagonale, elle, vient du réglage du laser.
 
 # q-page-qaoa | QAOA, avec du code | 15 | page | en | https://pennylane.ai/demos/tutorial_qaoa_intro
 de: PennyLane
