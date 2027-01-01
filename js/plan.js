@@ -9,8 +9,7 @@ export function plan(e, C, j, { vise = null, titre = true } = {}) {
   const col = Math.max(...C.cours.map(c => c.notions.length));
   const compte = Object.keys(e.n).filter(id => !e.n[id].neuf).length, acq = Object.keys(e.n).filter(id => e.n[id].a).length;
   const lignes = C.cours.map((c, i) => {
-    const cases = Array.from({ length: col }, (_, k) => {
-      const n = c.notions[k]; if (!n) return '<span class="case vide"></span>';
+    const cases = c.notions.map(n => {
       const s = statut(e, n.id), x = e.n[n.id];
       if (s === 'fermee' || s === 'neuve') return `<span class="case ferme" aria-hidden="true">${i + 1}</span>`;
       const du = x.du ? ecartJours(j, x.du) : null, h = Math.round(18 + 82 * x.c);

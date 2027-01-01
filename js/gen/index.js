@@ -6,7 +6,7 @@ import quant from './qubits.js';   // surtout pas « quant.js » : les bloqueurs
 import ism from './ism.js';
 import { alea } from './outils.js';
 
-// En réserve avec leurs cours : par.js (par), dda.js (dda), divers.js (cuda, csc, edp, immc).
+// En réserve avec leurs cours : par.js (par), dda.js (dda), divers.js (cuda, csc, edp, immc), qiskit.js (qiskit).
 export const GEN = { ...compil, ...mpna, ...ppcs, ...aoc, ...quant, ...ism };
 
 export function fabriquer(nom, graine, dur = false) {

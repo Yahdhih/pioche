@@ -4,7 +4,7 @@ import { fabriquer } from './gen/index.js';
 
 export const PALIERS = [1, 3, 7, 21, 45];          // rappels, en jours
 export const VERT = 0.8, MIN_REPONSES = 4, FRONT = 3, FRONT_MAX = 8, SURPRISE = 0.08;
-export const PRIORITES = { compil: 3, mpna: 3, ppcs: 3, aoc: 3, quant: 3, ism: 3, cuda: 2, par: 2, csc: 2, edp: 1, dda: 1, immc: 1 };
+export const PRIORITES = { compil: 3, mpna: 3, ppcs: 3, aoc: 3, quant: 3, ism: 3, qiskit: 2, cuda: 2, par: 2, csc: 2, edp: 1, dda: 1, immc: 1 };
 // Les cours en jeu : ceux de la phase 2, dans l'ordre d'affichage. Les autres fichiers de cours/ sont en réserve.
 // Pour en remettre un : ajouter son nom ici, et ses exercices dans gen/index.js.
 export const ORDRE = ['aoc', 'compil', 'mpna', 'ppcs', 'quant', 'ism'];
@@ -42,11 +42,12 @@ export const dues = (e, j) => Object.keys(e.n).filter(id => e.n[id].du && e.n[id
 
 // --- découvrir une notion ------------------------------------------------------------------
 export function choisirNouvelle(e, C, r, seulement) {
-  const cours = C.cours.filter(c => (seulement ? c.id === seulement : e.reglages.priorites[c.id] > 0) && c.notions.some(n => !e.n[n.id]));
+  const reste = c => c.notions.filter(n => !e.n[n.id]), cours = C.cours.filter(c => (seulement ? c.id === seulement : e.reglages.priorites[c.id] > 0) && reste(c).length);
   if (!cours.length) return null;
   const enFront = id => e.front.filter(f => f.startsWith(id + '.')).length;
-  const c = poids(r, cours, x => (e.reglages.priorites[x.id] || 1) ** 1.5 / (1 + 3 * enFront(x.id)));
-  return r.un(c.notions.filter(n => !e.n[n.id]).slice(0, 3)).id;
+  // Un cours sort d'autant plus qu'il lui reste de notions : sinon les longs finiraient bien après les courts.
+  const c = poids(r, cours, x => reste(x).length * (e.reglages.priorites[x.id] || 1) ** 1.5 / (1 + 3 * enFront(x.id)));
+  return r.un(reste(c).slice(0, 3)).id;
 }
 export const resteInconnue = (e, C) => C.cours.some(c => e.reglages.priorites[c.id] > 0 && c.notions.some(n => !e.n[n.id]));   // rien à promettre quand tout est découvert
 export function ouvrir(e, id, j) { e.n[id] = { c: 0, k: 0, b: 0, s: [], p: 0, du: null, v: j, d: null, a: null, neuf: true }; e.front.push(id); }

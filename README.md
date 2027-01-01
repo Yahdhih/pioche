@@ -6,7 +6,7 @@ Une carte à la fois, sans jamais savoir ce qui vient après.
 
 Pioche est un site de révision inspiré de [keybr](https://www.keybr.com) : des tâches de quelques secondes, tirées au hasard, qui s'adaptent à ce que tu sais. Il couvre les six cours de la phase 2 du master de calcul haute performance : optimisation de code (AOC), compilation, méthodes numériques (MPNA), paradigmes de programmation (PPCS), calcul quantique et simulation moléculaire.
 
-110 notions, 619 questions écrites, 88 générateurs d'exercices et 148 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
+126 notions, 708 questions écrites, 125 générateurs d'exercices et 187 missions (vidéos, pages à lire, labos dans le navigateur, passages de cours).
 
 ## Les règles
 
@@ -72,7 +72,9 @@ Les pages citées sont celles du fichier PDF, qui diffèrent parfois du numéro 
 
 ### Choisir les cours en jeu
 
-La liste `ORDRE`, dans `js/moteur.js`, décide des cours en jeu. Six autres cours, déjà écrits, attendent en réserve dans `cours/` : `cuda`, `par`, `csc`, `edp`, `dda` et `immc`. Pour en remettre un, ajouter son nom à `ORDRE` et ses exercices dans `js/gen/index.js`, puis lancer `npm run version`. La progression faite sur un cours en réserve est gardée, et revient avec lui.
+La liste `ORDRE`, dans `js/moteur.js`, décide des cours en jeu. Sept autres cours, déjà écrits, attendent en réserve dans `cours/` : `cuda`, `par`, `csc`, `edp`, `dda`, `immc` et `qiskit`. Pour en remettre un, ajouter son nom à `ORDRE` et ses exercices dans `js/gen/index.js`, puis lancer `npm run version`. La progression faite sur un cours en réserve est gardée, et revient avec lui.
+
+Le calcul quantique suit le cours du master. Jusqu'à fin 2026, il suivait Qiskit : ce contenu est devenu `cours/qiskit.txt`, et la progression faite dessus reste dans la réserve de la sauvegarde sous ses anciens noms, `quant.patron`, `quant.portes`, etc. Pour la reprendre avec ce cours, il faudra y remplacer `quant.` par `qiskit.`.
 
 ### Les autres fichiers
 

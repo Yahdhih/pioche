@@ -89,6 +89,16 @@ for (const [nom, talent, jours, cartes] of [['élève moyen', 0.6, 60, 70], ['é
   assert.ok(retour.front.includes(x.id)); assert.ok(!retour.front.includes(y.id) && !retour.front.includes(z.id));   // l'une était en cours, les autres attendaient leur rappel ou étaient acquises
   assert.deepEqual(retour.err[qx], avant.err[qx]); assert.deepEqual(retour.err['gen:simt'], avant.err['gen:simt']); assert.deepEqual(retour.missions[mx], avant.missions[mx]); assert.deepEqual(retour.reserve, { n: {}, err: {}, missions: {} });
 }
+// le quantique suit maintenant le cours : l'avancement fait sur l'ancien contenu (Qiskit) part en réserve, sans se coller à une notion nouvelle
+{
+  const anciens = 'patron registres portes mesurer composer parametres taille dynamique endian etat operateur visu transpiler modes sampler estimator resultats qasm grover'.split(' ').map(x => 'quant.' + x);
+  for (const id of anciens) assert.ok(!C.notions.has(id), id + ' : nom déjà pris par l\'ancien contenu');
+  const n = c => ({ c, k: 5, b: 3, s: ['2026-12-20'], p: 0, du: null, v: '2026-12-20', d: '2026-12-20', a: null }), aoc = C.parCours.get('aoc').notions[0].id, e = M.etatNeuf();
+  Object.assign(e, { n: { ...Object.fromEntries(anciens.map(id => [id, n(0.7)])), [aoc]: n(0.6) }, front: [anciens[0], aoc, anciens[1]], file: [{ n: anciens[0], q: 'x', a: 9 }], err: { 'gen:quPatron': { n: anciens[0], p: 3, j: '2026-12-20', s: [] } }, missions: { 'q-certif': { e: 'faite' }, 'q-3b1b': { e: 'faite' } }, pts: 900 });
+  const s = nettoyer(e, C); assert.deepEqual(Object.keys(s.n), [aoc]); assert.deepEqual(s.front, [aoc]); assert.deepEqual(s.file, []); assert.deepEqual(s.err, {}); assert.deepEqual(Object.keys(s.missions), ['q-3b1b']); assert.equal(s.pts, 900);
+  assert.deepEqual(Object.keys(s.reserve.n).sort(), [...anciens].sort()); assert.deepEqual(Object.keys(s.reserve.missions), ['q-certif']);
+  const r = alea(12); for (let k = 0, t = new Date(2027, 0, 8, 18).getTime(); k < 300; k++, t += 15000) { const c = M.tirer(s, C, r, t); assert.ok(C.notions.has(c.notion.id)); M.repondre(s, C, c, { part: +(r() < 0.8), pari: 2, ms: 8000 }, r, t); }
+}
 // tout découvert : le jeu continue sans promettre une inconnue
 {
   const petit = contenu(['aoc']), r = alea(21), e = M.etatNeuf(); let t = new Date(2027, 0, 4, 18).getTime(), promis = 0, sues = 0; assert.ok(M.resteInconnue(e, petit));

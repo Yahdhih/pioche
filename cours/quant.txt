@@ -1,714 +1,1846 @@
-@@ quant | QUANT | Quantique | Calcul quantique et Qiskit 2
+@@ quant | QUANT | Quantique | Introduction à l'informatique quantique
 
-# patron | Les 4 étapes d'un programme Qiskit
-une: Traduire le problème en circuit, l'optimiser pour la machine, l'exécuter avec une primitive, lire le résultat.
-casse: Sauter l'étape 2 marche sur un simulateur et échoue sur une vraie machine.
-ref: Doc IBM Quantum, « Qiskit patterns »
+# idee | Ce que le quantique fait, et ne fait pas
+une: Un programme quantique ne donne pas toutes les réponses à la fois : il fait interférer les états pour qu'une propriété globale, comme une période, sorte à la mesure.
+casse: « $2^n$ calculs en même temps » : une mesure ne rend qu'un seul des $2^n$ états.
+ref: Calcul quantique, p. 6-10, 52 et 422-426
 
-? Remets le « Qiskit pattern » dans l'ordre.
-1) traduire le problème en circuit (map)
-2) transpiler pour la machine (optimize)
-3) exécuter avec une primitive (execute)
-4) analyser le résultat (post-process)
-> Les questions d'examen visent surtout les étapes 2 et 4.
+? « Un ordinateur quantique à $n$ qubits fait $2^n$ calculs en même temps. » Que vaut cette phrase ?
++ elle trompe : on ne lit qu'un seul résultat
+- elle est exacte, c'est même sa définition
+- elle est exacte au-delà de cinquante qubits
+- elle est fausse : un qubit n'est jamais superposé
+> La superposition existe bien, mais la mesure ne rend qu'un des $2^n$ états (p. 10 et 52). Tout l'art est de rendre le bon état le plus probable.
 
-? `qc.num_qubits` ou `qc.num_qubits()` ?
-+ `qc.num_qubits` : c'est un attribut
-- `qc.num_qubits()` : c'est une méthode
-- les deux marchent
-- ni l'un ni l'autre
-> `num_qubits`, `num_clbits`, `parameters` : attributs. `depth()`, `size()`, `width()`, `count_ops()` : méthodes.
+? Quels problèmes sont de bons candidats pour un ordinateur quantique ? Coche tout ce qui convient.
++ trouver la période d'une fonction entière
++ chercher l'optimum d'une forme quadratique
++ chercher un sommet précis dans un immense graphe
+- recopier un très gros fichier
+- additionner deux grandes listes de nombres
+> Shor trouve la période, un QUBO code l'optimum, une marche quantique explore le graphe. On cherche une propriété globale du problème, pas la valeur de chaque case (p. 10). Lire ou écrire beaucoup de données, au contraire, est son point faible.
 
-? Quel import ne marche plus en Qiskit 2 ?
-+ `from qiskit import execute`
-- `from qiskit import QuantumCircuit`
-- `from qiskit.primitives import StatevectorSampler`
-- `from qiskit.quantum_info import Statevector`
-> `execute` a disparu : on transpile soi-même puis on passe par une primitive.
+? Associe chaque époque du calcul quantique à ce qui la définit.
+& NISQ => des qubits bruités, en nombre moyen
+& FTQC => un calcul qui tolère ses propres erreurs
+& LSQ => des machines à très grande échelle
+> *Noisy Intermediate Scale Quantum*, *Fault Tolerant Quantum Computing*, *Large Scale Quantum*. Nous sommes encore dans la première (p. 9).
 
-? Quelle étape lit `result[0].data.meas.get_counts()` ?
-+ le post-traitement
-- la traduction du problème
-- la transpilation
-- l'exécution
-> Un résultat par PUB, un registre par champ de `data`.
+! F D'après le cours, les processeurs quantiques vont remplacer les supercalculateurs.
+> Il les présente comme un accélérateur de plus, à côté des GPU : une arme nouvelle dans l'arsenal du calcul haute performance (p. 10).
 
-# registres | Circuits et registres
-une: `QuantumCircuit(n, m)` crée $n$ qubits et $m$ bits classiques dans un registre nommé `c` ; ce nom sert ensuite à lire les résultats.
-casse: Le nom du registre classique devient un attribut du résultat : se tromper de nom lève une erreur.
-ref: Qiskit, « Construct circuits »
+? Range ces événements du plus ancien au plus récent.
+1) une première conférence sur le sujet, au MIT
+2) l'algorithme de Shor
+3) l'algorithme de Grover
+4) le prix Nobel d'Alain Aspect
+> 1981, 1994, 1996 et 2022 (p. 6 et 49). La théorie est ancienne ; ce sont les machines qui sont récentes.
 
-? `qc = QuantumCircuit(2, 2)`. Comment s'appelle le registre classique ?
-~ c | "c" | 'c'
-> On lira donc `result[0].data.c`.
+? Quel phénomène permet de renforcer la bonne réponse et d'effacer les mauvaises avant la mesure ?
++ les interférences
+- la décohérence
+- l'effondrement
+- la normalisation
+> La superposition explore, l'intrication couple les qubits, les interférences font sortir le résultat (p. 7). Deux chemins de signes opposés s'annulent.
 
-? `cr = ClassicalRegister(3, "out")` : comment lire les comptes ensuite ?
-+ `result[0].data.out.get_counts()`
-- `result[0].data.c.get_counts()`
-- `result[0].data.meas.get_counts()`
-- `result.out`
-> Le nom donné au registre est le nom de l'attribut.
+? Programmer une machine quantique à portes, c'est construire…
++ un opérateur unitaire
+- une matrice de probabilités
+- une matrice triangulaire
+- une suite de tests `if`
+> On le choisit pour que l'état mesuré, ou le plus probablement mesuré, représente la solution (p. 52).
 
-? Combien de bits classiques a `QuantumCircuit(3)` ?
-= 0
-> Un seul argument : seulement des qubits. `measure_all()` en ajoutera.
+? Lesquels peuvent porter un qubit ? Coche tout ce qui convient.
++ un atome neutre
++ un ion piégé
++ un photon
++ une boucle supraconductrice
+- une diode électroluminescente
+- un panneau solaire
+> Il y a aussi les qubits de chat et les qubits topologiques, et personne ne sait encore quelle technologie va s'imposer (p. 423). Les LED et les panneaux solaires viennent de la première révolution quantique : ils ne calculent rien (p. 8).
 
-? Dans quel état démarre chaque qubit ?
-+ $|0\rangle$
-- $|1\rangle$
-- $|+\rangle$
-- un état aléatoire
-> D'où `x` pour préparer $|1\rangle$ et `h` pour $|+\rangle$.
+# hermitienne | Hermitienne ou unitaire
+une: Hermitienne : $A^\dagger = A$, valeurs propres réelles. Unitaire : $U^\dagger = U^{-1}$, valeurs propres de module 1.
+casse: Les deux ne s'excluent pas : la porte de Hadamard et les portes de Pauli sont l'une et l'autre.
+ref: Calcul quantique, p. 13-18 et 35-40
 
-# portes | Les portes à connaître
-une: X inverse, H crée une superposition, Z change le signe de $|1\rangle$, CX inverse la cible si le contrôle vaut 1.
-casse: Pour les rotations, l'angle vient avant le qubit : `qc.rx(theta, 0)`.
-ref: Qiskit, « Construct circuits »
+% quHermite
 
-? `qc.cx(0, 1)` : quel qubit est le contrôle ?
-+ le qubit 0
-- le qubit 1
-- les deux
-- cela dépend du dessin
-> Le premier argument est toujours le contrôle.
+? Comment obtient-on l'adjointe d'une matrice ?
++ on transpose, puis on conjugue
+- on transpose, sans rien d'autre
+- on inverse, puis on transpose
+- on change le signe de chaque case
+> $A^\dagger = \overline{A}^{\,t}$ (p. 17). Oublier la conjugaison ne se voit pas sur une matrice réelle, et fausse tout dès qu'un $i$ apparaît.
 
-? Que vaut $HZH$ ?
+? Que sait-on des valeurs propres d'une matrice unitaire ?
++ elles ont toutes un module égal à 1
+- elles sont toutes réelles
+- elles valent toutes $1$ ou $-1$
+- leur somme vaut 1
+> Elles s'écrivent $e^{i\theta}$ (p. 39). Les valeurs propres toujours réelles, ce sont celles des matrices hermitiennes (p. 38).
+
+! V Une matrice peut être à la fois hermitienne et unitaire.
+> C'est le cas de $X$, $Y$, $Z$ et de la porte de Hadamard (p. 37). Alors $A^2 = A A^\dagger = I$ : appliquer la porte deux fois ne fait rien.
+
+? $U$ est unitaire. Pourquoi conserve-t-elle le produit scalaire de deux vecteurs ?
++ parce que $U^\dagger U = I$
+- parce que $U^\dagger = U$
+- parce que $\det U = 1$
+- parce que $\operatorname{Tr} U = 0$
+> $(Ux)^\dagger (Uy) = x^\dagger U^\dagger U y = x^\dagger y$ (p. 40). Les normes et les angles ne bougent pas : un état normé le reste.
+
+? $A$ est hermitienne. Que peut-on dire de $e^{iA}$ ?
++ elle est unitaire
+- elle est hermitienne
+- elle est diagonale
+- elle est nulle
+> Et toute matrice unitaire peut s'écrire $e^{iA}$ avec $A$ hermitienne (p. 39). C'est le lien entre l'énergie d'un système et son évolution.
+
+? Associe chaque égalité au nom des matrices qui la vérifient.
+& $A^\dagger = A$ => hermitienne
+& $A^\dagger A = I$ => unitaire
+& $A^\dagger = -A$ => anti-hermitienne
+& $A^\dagger A = A A^\dagger$ => normale
+> Une matrice unitaire est toujours normale : le produit vaut $I$ dans les deux sens (p. 39). Et si $A$ est hermitienne, $iA$ est anti-hermitienne.
+
+? On te donne une matrice et on prétend que c'est une porte quantique. Que doivent former ses colonnes ?
++ une base orthonormale
+- une base, sans autre condition
+- des vecteurs à coefficients réels
+- des vecteurs de somme nulle
+> C'est une caractérisation des matrices unitaires (p. 39). Deux colonnes non orthogonales, ou une colonne de norme différente de 1 : ce n'est pas une porte.
+
+? Un espace vectoriel a un produit scalaire. Que lui faut-il encore pour être un espace de Hilbert ?
++ que toute suite de Cauchy y converge
+- que sa dimension soit finie
+- que ses vecteurs soient tous de norme 1
+- que ses coordonnées soient réelles
+> On dit alors qu'il est complet (p. 13-14). En dimension finie, c'est automatique : l'espace de $n$ qubits, de dimension $2^n$, est un espace de Hilbert.
+
+? La trace de $A$ vaut 3, et $P$ est inversible. Que vaut la trace de $PAP^{-1}$ ?
+= 3
+> $\operatorname{Tr}(AB) = \operatorname{Tr}(BA)$, donc $P$ et $P^{-1}$ se rejoignent et s'annulent (p. 18). Changer de base ne change pas la trace.
+
+# kronecker | Le produit tensoriel
+une: $A \otimes B$ : chaque case $a_{ij}$ de $A$ est remplacée par le bloc $a_{ij}B$, et les tailles se multiplient.
+casse: Il n'est pas commutatif, et $\otimes$ n'est pas $\oplus$, le « ou exclusif ».
+ref: Calcul quantique, p. 20-26 et 57-58
+
+% quKron
+
+? $A$ est une matrice 2 × 3 et $B$ une matrice 4 × 5. Quelle est la taille de $A \otimes B$ ?
++ 8 × 15
+- 6 × 20
+- 2 × 5
+- 12 × 10
+> Lignes fois lignes, colonnes fois colonnes : $mp \times nq$ (p. 20). Contrairement au produit usuel, aucune condition sur les tailles.
+
+? Que vaut $(A \otimes B)(C \otimes D)$, quand les tailles conviennent ?
++ $AC \otimes BD$
+- $AD \otimes BC$
+- $AB \otimes CD$
+- $CA \otimes DB$
+> Chaque facteur se calcule de son côté (p. 23). C'est ce qui permet de suivre un circuit qubit par qubit.
+
+? $E$ est de dimension 2 et $F$ de dimension 8. Quelle est la dimension de $E \otimes F$ ?
+= 16
+> $\dim(E \otimes F) = \dim E \times \dim F$ (p. 25). Pour la somme directe $E \oplus F$, on aurait additionné : 10.
+
+? Combien de composantes complexes a le vecteur d'état de 10 qubits ?
+= 1024
+> On tensorise dix espaces de dimension 2 : $2^{10}$ (p. 58). C'est pour cela qu'on ne sait plus simuler une machine d'une cinquantaine de qubits.
+
+? Dans la base $\ket{00}, \ket{01}, \ket{10}, \ket{11}$, quel vecteur représente $\ket{10}$ ?
++ $(0, 0, 1, 0)$
+- $(0, 1, 0, 0)$
+- $(1, 0, 0, 0)$
+- $(0, 0, 0, 1)$
+> « 10 » se lit 2 en binaire, et on compte à partir de 0 (p. 58). Même résultat par le calcul : $(0,1) \otimes (1,0)$.
+
+! F Pour toutes matrices, $A \otimes B = B \otimes A$.
+> Les mêmes nombres, mais rangés autrement (p. 20). $X \otimes I$ agit sur le qubit de gauche, $I \otimes X$ sur celui de droite.
+
+? Que désigne $\oplus$ dans l'écriture $\ket{y \oplus f(x)}$ ?
++ un « ou exclusif » entre deux bits
+- un produit tensoriel d'états
+- une somme d'amplitudes
+- un « ou » logique ordinaire
+> Il ne faut pas le confondre avec $\otimes$ (p. 26). $1 \oplus 1 = 0$, alors que le « ou » ordinaire donnerait 1.
+
+# exponentielle | L'exponentielle d'une matrice
+une: $e^A = \sum_n A^n / n!$ : un vecteur propre de $A$ le reste, et sa valeur propre $\lambda$ devient $e^\lambda$.
+casse: $e^{A+B} = e^A e^B$ n'est garanti que si $A$ et $B$ commutent.
+ref: Calcul quantique, p. 28-33
+
+% quExpo
+
+? Quelle condition garantit que $e^{A+B} = e^A e^B$ ?
++ $AB = BA$
+- $A$ et $B$ inversibles
+- $A$ et $B$ hermitiennes
+- $A$ et $B$ de même trace
+> Sinon il faut des termes correctifs en $[A, B] = AB - BA$ : formules de Glauber ou de Zassenhaus (p. 32). C'est pour cela qu'on découpe en petits pas l'évolution adiabatique dont QAOA s'inspire.
+
+? $v$ est un vecteur propre de $A$, de valeur propre $\lambda$. Que vaut $e^A v$ ?
++ $e^{\lambda} v$
+- $\lambda v$
+- $\lambda e^{v}$
+- $v / \lambda$
+> Dans la série, chaque terme $A^n v$ vaut $\lambda^n v$ : la somme donne $e^\lambda v$. Les vecteurs propres restent, les valeurs propres passent à l'exponentielle (p. 31).
+
+? Que vaut l'exponentielle de la matrice nulle ?
++ la matrice identité
+- la matrice nulle
+- le nombre 1
+- une matrice pleine de 1
+> Dans la série, seul le terme $n = 0$ survit, et $A^0 = I$ (p. 33).
+
+? La matrice $M$ a une trace nulle. Que vaut $\det(e^M)$ ?
+= 1
+> $\det(e^M) = e^{\operatorname{Tr}(M)} = e^0$ (p. 33). C'est le cas des trois matrices de Pauli : leurs rotations ont un déterminant égal à 1.
+
+? Que vaut $e^{i\pi/2}$ ?
++ $i$
+- $-1$
+- $1$
+- $-i$
+> $\cos\frac{\pi}{2} + i \sin\frac{\pi}{2} = i$ (p. 28). C'est exactement la phase de la porte S.
+
+? Calcule $e^A$ pour $A = \begin{pmatrix} 0 & 0 \\ 0 & i\pi \end{pmatrix}$.
++ $\begin{pmatrix} 1 & 0 \\ 0 & -1 \end{pmatrix}$
+- $\begin{pmatrix} 0 & 0 \\ 0 & -1 \end{pmatrix}$
+- $\begin{pmatrix} 1 & 0 \\ 0 & 1 \end{pmatrix}$
+- $\begin{pmatrix} 1 & 1 \\ 1 & -1 \end{pmatrix}$
+> Une matrice diagonale s'exponentie sur sa diagonale : $e^0 = 1$ et $e^{i\pi} = -1$. On trouve la porte $Z$. Le piège : laisser un 0 en haut à gauche.
+
+? Récite : on connaît $A = PDP^{-1}$, avec $D$ diagonale. Comment en tire-t-on $e^A$ ?
+* On passe aux puissances : $A^n = PD^nP^{-1}$, car les $P^{-1}P$ du milieu disparaissent.
+* Dans la série, $P$ et $P^{-1}$ se mettent en facteur : $e^A = P e^D P^{-1}$.
+* $e^D$ reste diagonale, avec $e^\lambda$ à la place de chaque $\lambda$ : la base de vecteurs propres n'a pas bougé.
+
+# mesure | Mesurer un état superposé
+une: Mesurer $\alpha\ket0 + \beta\ket1$ donne 0 avec la probabilité $|\alpha|^2$ ; ensuite l'état reste figé sur ce qu'on a lu.
+casse: Une seule mesure ne dit presque rien des amplitudes : il faut reproduire l'état et mesurer de nombreuses fois.
+ref: Calcul quantique, p. 44-50
+
+% quProba
+
+? On mesure un qubit et on lit 1. On le mesure aussitôt une deuxième fois, de la même façon. Que lit-on ?
++ 1, à coup sûr
+- 0, à coup sûr
+- 0 ou 1, à égalité
+- cela dépend de l'état de départ
+> L'état s'est effondré sur $\ket1$ et il y reste, comme s'il avait choisi son camp (p. 46).
+
+? Un qubit vaut $0{,}6\ket0 + \beta\ket1$. Que vaut $|\beta|^2$ ?
+= 0,64 ; tol=0.01
+> Les probabilités font 1 en tout : $1 - 0{,}6^2 = 0{,}64$ (p. 47).
+
+? L'amplitude devant $\ket1$ est $\dfrac{i}{\sqrt2}$. Quelle est la probabilité de lire 1 ?
++ $1/2$
+- $-1/2$
+- $i/2$
+- $1/\sqrt2$
+> On prend le **module**, puis le carré (p. 47). Une amplitude peut être négative ou complexe ; une probabilité, jamais.
+
+! F Une seule mesure suffit pour connaître $|\alpha|^2$ et $|\beta|^2$.
+> Elle rend 0 ou 1, rien de plus. Pour estimer les probabilités, il faut savoir refabriquer l'état et le mesurer un grand nombre de fois (p. 47).
+
+? Deux qubits sont intriqués et on n'en mesure qu'un. Que se passe-t-il ?
++ l'état entier s'effondre
+- l'autre qubit ne change pas
+- les deux reviennent à $\ket0$
+- rien, avant la seconde mesure
+> Des objets intriqués forment un seul système : observer l'un, c'est agir sur l'ensemble (p. 50).
+
+? Quelle expérience a tranché le débat ouvert par Einstein, Podolsky et Rosen sur l'intrication ?
++ celle d'Alain Aspect, en 1982
+- celle de Peter Shor, en 1994
+- celle de Max Born, en 1928
+- celle de Lov Grover, en 1996
+> Elle lui a valu le prix Nobel de physique en 2022 (p. 49), et des tests encore plus stricts l'ont confirmée en 2015. Shor et Grover ont écrit des algorithmes, pas mené d'expérience.
+
+# bloch | La sphère de Bloch
+une: Un qubit s'écrit $\cos\frac\theta2\ket0 + e^{i\varphi}\sin\frac\theta2\ket1$ : un point sur une sphère, $\ket0$ au pôle nord, $\ket1$ au pôle sud.
+casse: Une phase globale ne se voit jamais. La phase relative $\varphi$, elle, compte, même si la mesure dans la base $\ket0, \ket1$ ne la montre pas.
+ref: Calcul quantique, p. 53-56 et 64-70
+
+% quBloch
+
+? Un état s'écrit $\cos\frac\theta2\ket0 + e^{i\varphi}\sin\frac\theta2\ket1$. Où est-il sur la sphère de Bloch quand $\theta = \pi$ ?
++ au pôle sud, en $\ket1$
+- au pôle nord, en $\ket0$
+- sur l'équateur
+- au centre de la sphère
+> $\cos\frac\pi2 = 0$ : il ne reste que $\ket1$ (p. 70). L'angle est divisé par deux dans la formule, donc deux états orthogonaux sont aux antipodes.
+
+? Un qubit est quelque part sur l'équateur de la sphère de Bloch. Quelle est la probabilité de lire 1 dans la base $\ket0, \ket1$ ?
++ 50 %, toujours
+- 50 %, mais seulement si $\varphi = 0$
+- 0 %, toujours
+- entre 0 et 100 %, selon $\varphi$
+> $\theta = \pi/2$, donc $\sin^2\frac\pi4 = \frac12$ (p. 70). L'angle $\varphi$ ne se voit pas ici ; il se voit en mesurant selon X.
+
+? Lequel de ces états est physiquement le même que $\ket+$ ?
++ $-\ket+$
+- $\ket-$
+- $\ket0$
+- $\frac{1}{\sqrt2}(\ket0 + i\ket1)$
+> Un facteur commun à tout l'état est une phase **globale** : aucune mesure ne la voit (p. 69). Dans $\ket-$, le signe ne touche que $\ket1$ : c'est un autre état.
+
+! F $\ket0$ est le vecteur nul.
+> $\ket0 = (1, 0)$, un vecteur de norme 1 (p. 56). Le vecteur nul ne décrit aucun qubit : ses probabilités ne font pas 1.
+
+? Combien d'angles faut-il pour placer l'état d'un qubit sur la sphère de Bloch ?
+= 2
+> $\alpha$ et $\beta$ font quatre nombres réels. La normalisation en retire un, la phase globale un autre : restent $\theta$ et $\varphi$ (p. 69-70).
+
+? $\ket\varphi = \alpha\ket0 + \beta\ket1$. Que désigne $\bra\varphi$ ?
++ la ligne $(\overline\alpha, \overline\beta)$
+- la ligne $(\alpha, \beta)$
+- la colonne $(\overline\alpha, \overline\beta)$
+- le nombre $|\alpha|^2 + |\beta|^2$
+> Le « bra » est l'adjoint du « ket » : on transpose **et** on conjugue (p. 53). Le produit $\braket{\varphi|\varphi}$ vaut alors $|\alpha|^2 + |\beta|^2 = 1$.
+
+# pauli | X, Y, Z et Hadamard
+une: $X$ échange $\ket0$ et $\ket1$, $Z$ change le signe de $\ket1$, $H$ fait passer de la base $\ket0, \ket1$ à la base $\ket+, \ket-$.
+casse: Deux $H$ de suite ne font pas « plus de hasard » : $H^2 = I$, on revient au départ.
+ref: Calcul quantique, p. 71-76
+
+% quPorte
+
+? Associe chaque porte à ce qu'elle fait.
+& $X$ => échange $\ket0$ et $\ket1$
+& $Z$ => change le signe de $\ket1$
+& $H$ => envoie $\ket0$ sur $\ket+$
+& $Y$ => envoie $\ket0$ sur $i\ket1$
+> $X$ est le *bit flip*, $Z$ le *phase flip*, et $Y$ fait les deux, à une phase près (p. 71-75).
+
+? Que vaut $Z\ket+$ ?
++ $\ket-$
+- $\ket+$
+- $-\ket+$
+- $\ket1$
+> Seul le signe de $\ket1$ change : $\frac{1}{\sqrt2}(\ket0 - \ket1)$ (p. 72 et 74). Vue dans la base $\ket+, \ket-$, la porte $Z$ joue le rôle du NOT.
+
+? À quelle porte est égal le produit $HZH$ ?
 + $X$
 - $Z$
 - $Y$
-- l'identité
-> H échange les axes X et Z : $HZH = X$ et $HXH = Z$.
+- $I$
+> $H$ change de base à l'aller et au retour : le changement de signe devient un échange (p. 279). Dans l'autre sens, $HXH = Z$.
 
-? Associe chaque porte à son action.
-& X => |0⟩ ↔ |1⟩
-& Z => change le signe de |1⟩
-& H => |0⟩ → |+⟩
-& S => ajoute une phase π/2 à |1⟩
-& T => ajoute une phase π/4 à |1⟩
-> $T^2 = S$ et $S^2 = Z$.
+? Laquelle de ces égalités est juste ?
++ $Y = iXZ$
+- $Y = X + Z$
+- $Y = XZ$
+- $Y = X \otimes Z$
+> Un *bit flip*, un *phase flip* et une phase globale (p. 73). $X + Z$, divisé par $\sqrt2$, c'est la porte de Hadamard (p. 75).
 
-? Quelle ligne applique une rotation Ry de π/2 au qubit 0 ?
-+ `qc.ry(pi/2, 0)`
-- `qc.ry(0, pi/2)`
-- `qc.ry([0], pi/2)`
-- `qc.ry(qubit=0)`
-> L'angle d'abord, le qubit ensuite.
+? Quelles portes sont leur propre inverse ? Coche tout ce qui convient.
++ $X$
++ $Y$
++ $H$
+- $S$
+- $T$
+> Elles sont hermitiennes et unitaires, donc leur carré vaut $I$ (p. 37). Mais $S^2 = Z$ et $T^2 = S$ (p. 140).
 
-? Combien de fois faut-il appliquer $T$ pour retrouver l'identité ?
-= 8
-> $T$ ajoute $\pi/4$ : $8 \times \pi/4 = 2\pi$.
+? On part de $\ket0$, on applique $H$ deux fois, puis on mesure. Que lit-on ?
++ 0, à coup sûr
+- 1, à coup sûr
+- 0 ou 1, à égalité
+- 0 trois fois sur quatre
+> $H\ket0 = \ket+$ et $H\ket+ = \ket0$ (p. 75). Les deux chemins vers $\ket1$ ont des signes opposés et s'annulent : c'est une interférence.
 
-% qRotation
+? Sur la sphère de Bloch, quel mouvement fait la porte $X$ ?
++ un demi-tour autour de l'axe x
+- un quart de tour autour de l'axe x
+- un demi-tour autour de l'axe z
+- une symétrie par rapport au centre
+> Chaque porte de Pauli est une rotation d'angle $\pi$ autour de l'axe qui porte son nom (p. 71-73).
 
-# mesurer | Mesurer, réinitialiser, séparer
-une: `measure(q, c)` écrit dans un bit existant ; `measure_all()` ajoute une barrière et un registre tout neuf nommé `meas`.
-casse: `measure_all()` sur un circuit qui a déjà un registre `c` ne le réutilise pas : on se retrouve avec deux registres.
-ref: Qiskit, « Construct circuits »
+# controle | Les portes à plusieurs qubits
+une: CNOT inverse le second qubit quand le premier vaut 1 : $\ket{x, y}$ devient $\ket{x, x \oplus y}$.
+casse: Avec un contrôle superposé et une cible à $\ket0$, CNOT ne recopie rien : elle intrique les deux qubits.
+ref: Calcul quantique, p. 79-89
 
-? Après `qc.measure_all()`, comment lire les comptes ?
-+ `result[0].data.meas.get_counts()`
-- `result[0].data.c.get_counts()`
-- `result.get_counts()`
-- `result[0].get_counts("meas")`
-> `measure_all` crée le registre `meas`. À savoir par cœur.
+% quTable
 
-? Comment demander à `measure_all` de réutiliser les bits déjà présents ?
-+ `qc.measure_all(add_bits=False)`
-- `qc.measure_all(inplace=True)`
-- `qc.measure(all=True)`
-- c'est impossible
-> Il faut alors au moins autant de bits classiques que de qubits.
+? La porte de Toffoli reçoit $\ket{x, y, z}$ et ne modifie que le dernier qubit. Que devient $z$ ?
++ $z \oplus (x \wedge y)$
+- $z \oplus (x \vee y)$
+- $z \oplus x \oplus y$
+- $z \wedge x \wedge y$
+> C'est un NOT à double contrôle : $z$ n'est inversé que si $x$ et $y$ valent 1 (p. 83). En partant de $z = 0$, elle calcule un ET réversible.
 
-? Que fait `barrier()` ?
-+ il sépare des portes, sans effet physique
-- il mesure tous les qubits avant de continuer
-- il remet tous les qubits à l'état $|0\rangle$
-- il fait attendre la machine un temps fixé
-> Le transpileur ne fusionne pas des portes de part et d'autre. La barrière ne compte pas dans `size()`, mais peut augmenter `depth()` : deux portes séparées par la barrière ne partagent plus la même couche.
+? $\ket0\bra0 \otimes A + \ket1\bra1 \otimes B$ applique $U$ au second qubit quand le premier vaut 1, et rien sinon. Que valent $A$ et $B$ ?
++ $A = I$ et $B = U$
+- $A = U$ et $B = I$
+- $A = U$ et $B = U^\dagger$
+- $A = 0$ et $B = U$
+> En blocs, la matrice est $\begin{pmatrix} I & 0 \\ 0 & U \end{pmatrix}$ (p. 80-81). Avec $A = 0$, elle ne serait plus unitaire.
 
-? Que fait `qc.reset(0)` ?
-+ il remet le qubit 0 dans l'état $|0\rangle$
-- il efface le circuit
-- il supprime le qubit
-- il annule la dernière porte
-> Utile pour réutiliser un qubit au milieu d'un circuit.
+? Combien de portes CNOT faut-il, au minimum, pour échanger deux qubits ?
+= 3
+> CNOT, puis CNOT tête-bêche, puis CNOT (p. 85). C'est l'échange de deux variables à coups de « ou exclusif », sans variable temporaire.
 
-# composer | Assembler des circuits
-une: `compose` rend un nouveau circuit, `append` modifie sur place ; `to_gate` transforme un circuit en boîte, `inverse` le renverse.
-casse: Écrire `qc.compose(autre)` seul ne fait rien : il faut garder le résultat ou passer `inplace=True`.
-ref: Qiskit, « Construct circuits »
+? La porte de Fredkin échange les deux derniers qubits quand le premier vaut 1. Que donne-t-elle sur $\ket{101}$ ?
++ $\ket{110}$
+- $\ket{101}$
+- $\ket{011}$
+- $\ket{111}$
+> Le contrôle vaut 1, donc 0 et 1 s'échangent (p. 86). Sur les états de base, elle ne bouge que $\ket{101}$ et $\ket{110}$.
 
-? Que vaut `qc.size()` à la fin ?
-```python
-bell = QuantumCircuit(2)
-bell.h(0); bell.cx(0, 1)
-qc = QuantumCircuit(2)
-qc.compose(bell)
-```
-= 0
-> `compose` rend un nouveau circuit, ici perdu. `qc` est toujours vide.
+? Quelle est la taille de la matrice d'une porte de Toffoli ?
++ 8 × 8
+- 6 × 6
+- 3 × 3
+- 16 × 16
+> Trois qubits, donc $2^3$ états de base (p. 83). Elle ressemble à l'identité, sauf dans les deux dernières lignes, qui sont échangées.
 
-? Quelle méthode modifie le circuit sur place par défaut ?
-+ `append`
-- `compose`
-- `inverse`
-- `assign_parameters`
-> `append` accepte une porte, une instruction ou un circuit (il est converti). `to_gate()` sert à nommer le bloc, à le contrôler ou à l'inverser.
+? On applique CNOT à $\ket+ \otimes \ket0$, contrôle à gauche. Qu'obtient-on ?
++ $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$
+- $\ket+ \otimes \ket+$
+- $\ket+ \otimes \ket0$
+- $\frac{1}{\sqrt2}(\ket{01} + \ket{10})$
+> $\ket{00}$ ne bouge pas et $\ket{10}$ devient $\ket{11}$ (p. 92). Ce ne sont pas deux copies de $\ket+$ : c'est une paire intriquée.
 
-? `bell.inverse()` avec `bell` = H(0) puis CX(0,1) donne…
-+ CX(0,1) puis H(0)
-- H(0) puis CX(0,1)
-- CX(1,0) puis H(1)
-- une erreur
-> On inverse l'ordre et chaque porte ; H et CX sont leur propre inverse.
+? SWAP est faite de trois CNOT, celle du milieu étant tête-bêche. Comment obtient-on sa racine carrée ?
++ on remplace celle du milieu par sa racine carrée
+- on remplace les trois par leur racine carrée
+- on supprime celle du milieu
+- on n'en garde qu'une sur les trois
+> Au carré, les deux CNOT du centre s'annulent et les deux racines redonnent la porte du milieu (p. 88). Le même truc marche pour toute forme $A\,B\,A^{-1}$.
 
-? À quoi sert `front=True` dans `a.compose(b, front=True)` ?
-+ à placer `b` avant `a`
-- à dessiner `b` devant
-- à mettre `b` sur le qubit 0
-- à inverser `b`
-> Par défaut : `a` puis `b`.
+# bell | Les états de Bell
+une: H puis CNOT transforme les quatre états $\ket{00}, \ket{01}, \ket{10}, \ket{11}$ en quatre paires intriquées : la base de Bell.
+casse: Un état superposé n'est pas forcément intriqué : $\ket+\ket-$ se factorise, $\ket{00} + \ket{11}$ jamais.
+ref: Calcul quantique, p. 78 et 91-92
 
-# parametres | Circuits paramétrés
-une: Un `Parameter` est un symbole : on construit et on transpile une fois, puis on exécute avec mille valeurs.
-casse: Une simple liste de valeurs suit l'ordre alphabétique des noms de paramètres, pas l'ordre d'écriture.
-ref: Qiskit, « Construct circuits »
+% quBell
 
-? Quelle méthode remplace les paramètres par des nombres ?
-+ `assign_parameters`
-- `bind_parameters`
-- `set_parameters`
-- `evaluate`
-> `bind_parameters` a été supprimée.
+% quIntrique
 
-? Où passe-t-on normalement les valeurs pour un balayage de paramètres ?
-+ dans le PUB, à côté du circuit
-- en recréant un circuit par valeur
-- dans `transpile`
-- dans `draw`
-> Un seul circuit transpilé, un tableau de valeurs : beaucoup plus rapide.
+? À la normalisation près, lequel de ces états est intriqué ?
++ $\ket{00} + \ket{11}$
+- $\ket{00} + \ket{01}$
+- $\ket{10} + \ket{11}$
+- $\ket{00} + \ket{01} + \ket{10} + \ket{11}$
+> Les autres se factorisent : $\ket0(\ket0 + \ket1)$, $\ket1(\ket0 + \ket1)$ et $(\ket0 + \ket1)(\ket0 + \ket1)$ (p. 78).
 
-? `real_amplitudes(3, reps=1)` : combien de paramètres ?
-= 6
-> Une rotation RY par qubit et par couche : $(1 + 1) \times 3 = 6$.
+? Factorise $\frac12(\ket{00} - \ket{01} + \ket{10} - \ket{11})$.
++ $\ket+ \otimes \ket-$
+- $\ket- \otimes \ket+$
+- $\ket- \otimes \ket-$
+- impossible, il est intriqué
+> Le signe ne dépend que du **second** bit : c'est donc le second qubit qui vaut $\ket-$ (p. 78).
 
-% realAmplitudes
+? Quel test dit si $a\ket{00} + b\ket{01} + c\ket{10} + d\ket{11}$ se factorise ?
++ $ad = bc$
+- $ab = cd$
+- $a + d = b + c$
+- $a = d$ et $b = c$
+> En développant $(p\ket0 + q\ket1)(r\ket0 + s\ket1)$, on trouve $a = pr$, $b = ps$, $c = qr$ et $d = qs$. Pour la paire EPR, $ad = \frac12$ et $bc = 0$ : elle ne se factorise pas.
 
-? Un circuit utilise `b` puis `a` (deux `Parameter`). Tu passes `[0.1, 0.2]`. Quelle valeur reçoit `a` ?
-= 0.1
-> `qc.parameters` est trié par nom : `a` d'abord.
-
-# taille | Taille, profondeur, largeur
-une: `size` compte les opérations, `depth` les couches qui s'exécutent l'une après l'autre, `width` les qubits plus les bits classiques.
-casse: Deux portes sur des qubits différents partagent la même couche : la profondeur n'est pas le nombre de portes.
-ref: Qiskit, « Construct circuits »
-
-% qProfondeur
-
-% qProfondeur
-
-? `QuantumCircuit(3, 3)` vide : que vaut `width()` ?
-= 6
-> 3 qubits + 3 bits classiques.
-
-? Pourquoi veut-on une faible profondeur sur une vraie machine ?
-+ l'état se dégrade avec le temps
-- la mémoire du processeur classique est limitée
-- Qiskit limite la profondeur à 100 couches
-- un circuit court se dessine plus facilement
-> C'est la décohérence, et chaque porte ajoute son erreur. Les portes à deux qubits sont de loin les plus bruitées.
-
-? Trois `h` sur trois qubits différents : que valent `depth()` et `size()` ?
-+ profondeur 1, taille 3
-- profondeur 3, taille 3
-- profondeur 3, taille 1
-- profondeur 1, taille 1
-> Trois portes, une seule couche.
-
-? `QuantumCircuit(2, 2)` puis `measure_all()`. Combien de bits classiques au total ?
-= 4
-> `measure_all()` crée son propre registre `meas`. Pour réutiliser les tiens : `add_bits=False`.
-
-? `h(0)`, puis `barrier()`, puis `h(1)`. Quelle profondeur ?
-= 2
-> La barrière n'est pas une porte, mais elle interdit de ranger les deux `h` dans la même couche.
-
-? Quelle méthode rend le nombre de portes de chaque type ?
-~ count_ops | count_ops() | qc.count_ops() | qc.count_ops
-> Par exemple `{'h': 3, 'cx': 1}`.
-
-# dynamique | Circuits dynamiques
-une: On mesure au milieu du circuit et on décide de la suite avec `if_test`.
-casse: `c_if` n'existe plus en Qiskit 2 : toutes les anciennes réponses qui l'utilisent sont fausses.
-ref: Guide de migration Qiskit 2.0
-
-? Quelle syntaxe est correcte en Qiskit 2 ?
-+ `with qc.if_test((c[0], 1)):`
-- `qc.x(1).c_if(c, 1)`
-- `if c[0] == 1: qc.x(1)`
-- `qc.when(c[0], 1)`
-> Un `if` Python s'évalue à la construction du circuit, pas à l'exécution.
-
-? Circuit dynamique : après un bloc `qc.if_test(…)`, comment écrire l'autre branche ?
-+ `with else_:`
-- `else:`
-- `qc.else_test()`
-- `with qc.if_test(not cond):`
-> On ouvre le test avec `with qc.if_test(cond) as else_:` : `else_` est un gestionnaire de contexte rendu par `if_test`.
-
-? Quel protocole célèbre a besoin de portes conditionnées par une mesure ?
-+ la téléportation quantique
-- l'algorithme de Grover
-- la transformée de Fourier quantique
-- la préparation d'un état de Bell
-> Bob corrige avec X et Z selon les deux bits envoyés par Alice.
-
-? Quelle ligne échoue avec Qiskit 2 ?
-| qc = QuantumCircuit(2, 2)
-| qc.h(0)
-| qc.measure(0, 0)
-|> qc.x(1).c_if(0, 1)
-| qc.measure(1, 1)
-> `c_if` a disparu. On écrit `with qc.if_test((qc.clbits[0], 1)):`, puis `qc.x(1)` dans le bloc.
-
-? À quoi sert `qc.reset(0)` au milieu d'un circuit ?
-+ à remettre le qubit 0 dans $|0\rangle$ pour le réutiliser
-- à effacer tout le circuit
-- à annuler la dernière porte
-- à remettre les bits classiques à zéro
-> Avec peu de qubits, les recycler est précieux.
-
-? Associe chaque instruction de contrôle à son usage.
-& `if_test` => agir selon un résultat de mesure
-& `for_loop` => répéter un nombre fixé de fois
-& `while_loop` => répéter tant qu'une condition tient
-& `switch` => choisir entre plusieurs valeurs
-> Tout se décide pendant l'exécution, pas à la construction.
-
-# endian | Le petit-boutiste de Qiskit
-une: Dans une chaîne de bits, le qubit 0 est le caractère le plus à droite : `q2 q1 q0`.
-casse: Beaucoup de livres font l'inverse. Une réponse `'100'` pour un X sur le qubit 0 est le piège classique.
-ref: Qiskit, « Bit-ordering »
-
-% qEndian
-
-% qEndian
-
-? `Pauli('XIZ')` : quelle porte agit sur le qubit 0 ?
-+ Z
-- X
-- I
-- les trois
-> Comme les états, l'étiquette se lit de droite à gauche.
-
-? `Statevector.from_label('0+')` : dans quel état est le qubit 0 ?
-+ $|+\rangle$
-- $|0\rangle$
-- $|1\rangle$
-- intriqué avec le qubit 1
-> Le caractère de droite est le qubit 0.
-
-? Circuit à 3 qubits : un seul `qc.x(2)`, puis une mesure. Quelle chaîne obtient-on ?
-~ 100 | '100' | "100"
-> Le qubit 2 est à gauche, le qubit 0 à droite.
-
-? Sur quel qubit agit le Z de `SparsePauliOp('ZI')` ?
-+ le qubit 1
-- le qubit 0
-- les deux
-- aucun
-> L'étiquette se lit q1 q0.
-
-? `Statevector.from_int(6, 8)` : quels qubits sont à 1 ?
-+ les qubits 1 et 2
-- les qubits 0 et 1
-- les qubits 0 et 2
-- les trois
-> $6 = 110_2$, et le chiffre de droite est le qubit 0.
-
-? Porte $A$ sur le qubit 1, porte $B$ sur le qubit 0. Quelle matrice pour l'ensemble ?
-+ $A \otimes B$
-- $B \otimes A$
-- $A\,B$
-- $A + B$
-> Le plus grand numéro est à gauche, dans les chaînes comme dans les produits tensoriels.
-
-# etat | États et intrication
-une: H puis CX prépare $(|00\rangle + |11\rangle)/\sqrt2$ : deux qubits parfaitement corrélés, chacun totalement aléatoire.
-casse: Regardé seul, un qubit d'une paire de Bell est un mélange pur hasard : toute l'information est dans la corrélation.
-ref: Qiskit, « quantum_info »
-
-% qEtats
-
-% qEtats
-
-? `partial_trace` d'un état de Bell sur un qubit. Que vaut la pureté du reste ?
-= 0.5
-> $\mathrm{Tr}(\rho^2) = 1/2$ : l'état maximalement mélangé d'un qubit.
-
-? `Statevector(qc)` lève une erreur. Cause probable ?
-+ le circuit contient des mesures
-- le circuit a trop de portes
-- il manque un backend
-- il faut transpiler
-> `qc.remove_final_measurements()` d'abord.
-
-? Deux qubits sont dans l'état $(|00\rangle+|11\rangle)/\sqrt2$. On mesure 1 sur le premier. Et le second ?
+? On partage $\frac{1}{\sqrt2}(\ket{01} + \ket{10})$. Le premier qubit est mesuré et donne 0. Que donnera le second ?
 + 1, à coup sûr
 - 0, à coup sûr
-- 0 ou 1, au hasard
-- impossible à dire
-> C'est la corrélation parfaite de l'intrication.
+- 0 ou 1, à égalité
+- on ne peut pas le savoir
+> Seul $\ket{01}$ est compatible avec un premier 0 (p. 91). Chaque résultat, pris seul, est pourtant parfaitement aléatoire.
 
-? Quelle suite prépare l'état GHZ $(|000\rangle + |111\rangle)/\sqrt2$ ?
-+ `h(0)`, `cx(0,1)`, `cx(1,2)`
-- `h(0)`, `h(1)`, `h(2)`
-- `x(0)`, `cx(0,1)`, `cx(1,2)`
-- `h(0)`, `swap(0,1)`, `swap(1,2)`
-> Une superposition sur le qubit 0, puis des CX qui intriquent les autres de proche en proche. Rien n'est copié : copier un état inconnu est impossible.
+? On fabrique une paire EPR avec deux qubits à 0, puis on mesure le premier. Range les états traversés.
+1) $\ket{00}$
+2) $\frac{1}{\sqrt2}(\ket{00} + \ket{10})$
+3) $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$
+4) $\ket{00}$ ou $\ket{11}$, au hasard
+> H sur le premier qubit, puis CNOT change $\ket{10}$ en $\ket{11}$ (p. 92). Mesurer le premier fixe aussi le second.
 
-? État $(|0\rangle + i\,|1\rangle)/\sqrt2$ : quelle est la probabilité de mesurer 1 ?
-= 0.5
-> $|i/\sqrt2|^2$. La phase est invisible dans cette base.
+? Circuit : H sur le premier qubit, puis CNOT. Associe chaque entrée à la sortie.
+& $\ket{00}$ => $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$
+& $\ket{01}$ => $\frac{1}{\sqrt2}(\ket{01} + \ket{10})$
+& $\ket{10}$ => $\frac{1}{\sqrt2}(\ket{00} - \ket{11})$
+& $\ket{11}$ => $\frac{1}{\sqrt2}(\ket{01} - \ket{10})$
+> $\ket{00}$ donne $\Phi^+$, $\ket{01}$ donne $\Psi^+$, $\ket{10}$ donne $\Phi^-$ et $\ket{11}$ donne $\Psi^-$ (p. 91). Le premier bit choisit le signe, le second choisit entre bits égaux et bits différents.
 
-! F L'état $|{+}\rangle|{+}\rangle$ est intriqué.
-> C'est un produit : chaque qubit a son propre état.
+# matrice | Un circuit est une matrice
+une: Un circuit à $n$ qubits est une matrice $2^n \times 2^n$ : $\otimes$ entre les lignes d'une même étape, puis produit des étapes.
+casse: Le dessin se lit de gauche à droite, le produit de droite à gauche : H puis CNOT s'écrit $\mathrm{CNOT} \times (H \otimes I)$.
+ref: Calcul quantique, p. 60-63 et 93-96
 
-? `state_fidelity(a, b)` pour deux états purs, c'est…
-+ $|\langle a|b\rangle|^2$
-- $\langle a|b\rangle$
-- $\lVert a - b\rVert$
-- 1 si les circuits sont identiques, 0 sinon
-> 1 : même état. 0 : états orthogonaux.
+% quEtapes
 
-# operateur | Opérateurs et observables
-une: `SparsePauliOp` écrit une observable comme une somme pondérée de chaînes de Pauli ; c'est l'entrée de l'Estimator.
-casse: Entre deux `Operator`, `equiv` ignore la phase globale, `==` non : deux circuits physiquement identiques peuvent être « différents ».
-ref: Qiskit, « quantum_info »
+? Sur deux qubits, on applique d'abord H au premier, puis CNOT. Quelle matrice décrit le circuit ?
++ $\mathrm{CNOT} \times (H \otimes I)$
+- $(H \otimes I) \times \mathrm{CNOT}$
+- $\mathrm{CNOT} \times (I \otimes H)$
+- $\mathrm{CNOT} \otimes H$
+> Les matrices se composent comme les fonctions : celle qui agit d'abord est à droite (p. 94).
 
-% qPauliValeur
+? Que contient la troisième colonne de la matrice d'un circuit à deux qubits ?
++ l'image de $\ket{10}$
+- l'image de $\ket{11}$
+- la probabilité de lire $\ket{10}$
+- l'état du troisième qubit
+> Les colonnes sont les images des vecteurs de la base, dans l'ordre $\ket{00}, \ket{01}, \ket{10}, \ket{11}$ (p. 95). C'est le moyen le plus rapide d'écrire la matrice d'un circuit.
 
-? `A.tensor(B)` : sur quel qubit agit `B` ?
-+ le qubit 0
-- le qubit 1
-- les deux
-- aucun
-> $A \otimes B$ : l'opérateur de droite est sur le qubit de poids faible. `expand` fait l'inverse.
+? À quoi est égal $(I \otimes X)(H \otimes I)$ ?
++ $H \otimes X$
+- $X \otimes H$
+- $HX \otimes I$
+- $I \otimes XH$
+> $(I \otimes X)(H \otimes I) = (IH) \otimes (XI)$ (p. 96). Deux portes posées sur des qubits différents peuvent se faire en une seule étape.
 
-? `SparsePauliOp.from_sparse_list([("ZX", [0, 3], 1.0)], num_qubits=4)` : quelle chaîne ?
-~ XIIZ
-> Z sur le qubit 0 (à droite), X sur le qubit 3 (à gauche).
+? Combien de lignes a la matrice d'un circuit à 5 qubits ?
+= 32
+> $2^5 = 32$, donc 1 024 cases (p. 60). Le dessin, lui, tient sur cinq fils : voilà pourquoi on dessine des circuits.
 
-? Deux circuits diffèrent d'une phase globale $e^{i\pi/4}$. On compare leurs `Operator` : que donnent `==` et `equiv` ?
-+ `==` faux, `equiv` vrai
-- les deux vrais
-- les deux faux
-- `==` vrai, `equiv` faux
-> Une phase globale n'est jamais observable.
+? Un calcul à la main : on part de $\ket{10}$, on applique H au premier qubit, puis CNOT. Quelle ligne est fausse ?
+| départ : |1⟩ ⊗ |0⟩
+| H|1⟩ = (|0⟩ − |1⟩)/√2
+| après H : (|00⟩ − |10⟩)/√2
+|> CNOT change |00⟩ en |01⟩
+| à la fin : (|00⟩ − |11⟩)/√2
+> CNOT n'agit que si le premier qubit vaut 1 : elle laisse $\ket{00}$ et change $\ket{10}$ en $\ket{11}$ (p. 92).
 
-? Quelle est la valeur moyenne de $Z$ dans l'état $|+\rangle$ ?
-= 0
-> 0 et 1 sont équiprobables : $(+1) \cdot \frac12 + (-1) \cdot \frac12 = 0$.
+! F H sur le premier qubit puis X sur le second donne un autre résultat que X puis H, chacun sur le même qubit qu'avant.
+> $H \otimes I$ et $I \otimes X$ commutent : leur produit vaut $H \otimes X$ dans les deux ordres (p. 96). L'ordre ne compte que pour des portes qui partagent un qubit.
 
-# visu | Dessiner circuits et résultats
-une: Une fonction par objet : comptes → histogramme, état → Bloch, city, qsphere, hinton ; circuit → `draw`.
-casse: Les fonctions `plot_state_*` prennent un état, pas des comptes.
-ref: Qiskit, « Visualize results »
+# observable | Mesurer selon une observable
+une: On mesure selon une matrice hermitienne : on lit l'une de ses valeurs propres, et l'état tombe sur le vecteur propre associé.
+casse: Le même état peut être certain pour une observable et aléatoire pour une autre : $\ket+$ donne toujours $+1$ selon X, et $\pm1$ au hasard selon Z.
+ref: Calcul quantique, p. 98-101
 
-? Associe chaque fonction à son image.
-& `plot_histogram` => barres des comptes
-& `plot_bloch_multivector` => une sphère par qubit
-& `plot_state_city` => tours en 3D
-& `plot_state_qsphere` => une sphère à points colorés
-& `plot_state_hinton` => carrés blancs et noirs
-> L'examen montre une image et demande quelle fonction l'a dessinée.
+% quObservable
 
-? Comment mettre le qubit 0 en bas du dessin ?
-+ `qc.draw(reverse_bits=True)`
-- `qc.draw(flip=True)`
-- `qc.reverse()`
-- `qc.draw(order="desc")`
-> `reverse_bits=True` : le qubit de poids fort passe en haut.
+? Pourquoi demande-t-on à une observable d'être hermitienne ?
++ pour que ses valeurs propres soient réelles
+- pour que ses valeurs propres soient positives
+- pour qu'elle soit toujours inversible
+- pour qu'elle ne contienne que des réels
+> Ce qu'on lit sur un appareil est un nombre réel : une valeur propre de l'observable (p. 98). En prime, ses vecteurs propres forment une base orthonormée.
 
-? Une paire de Bell avec `plot_bloch_multivector` : que voit-on ?
-+ deux sphères avec un vecteur nul
-- deux flèches vers le haut
-- deux flèches opposées
-- une seule sphère
-> Chaque qubit seul est maximalement mélangé : sa flèche a une longueur nulle.
+? On mesure $\ket-$ selon l'observable $X$. Que lit-on ?
++ $-1$, à coup sûr
+- $+1$, à coup sûr
+- $+1$ ou $-1$, à égalité
+- 0, à coup sûr
+> $X\ket- = \frac{1}{\sqrt2}(\ket1 - \ket0) = -\ket-$ : c'est un vecteur propre, de valeur propre $-1$ (p. 100).
 
-? Quel format demander pour une figure matplotlib ?
-+ `qc.draw("mpl")`
-- `qc.draw("text")`
-- `qc.draw("png")`
-- `qc.plot()`
-> `text` est la sortie par défaut dans un script, `latex` existe aussi.
+? Associe chaque observable aux deux états sur lesquels elle projette.
+& $Z$ => $\ket0$ et $\ket1$
+& $X$ => $\ket+$ et $\ket-$
+& $Y$ => $\frac{1}{\sqrt2}(\ket0 \pm i\ket1)$
+> Ce sont leurs vecteurs propres, pour les valeurs propres $+1$ et $-1$ (p. 99-101).
 
-# transpiler | Du circuit à la machine
-une: Transpiler, c'est placer les qubits, ajouter des SWAP là où ils ne sont pas reliés, traduire en portes natives et simplifier : le résultat est un circuit ISA.
-casse: Les primitives d'IBM refusent un circuit non transpilé.
-ref: Qiskit, « Transpiler stages »
+? Un qubit vaut $0{,}6\ket0 + 0{,}8\ket1$. On le prépare et on le mesure selon $Z$ des milliers de fois. Vers quel nombre tend la moyenne ?
+= -0,28 ; tol=0.02
+> On lit $+1$ avec la probabilité 0,36 et $-1$ avec 0,64 : la moyenne est $0{,}36 - 0{,}64$. C'est aussi $\bra\psi Z \ket\psi$, la quantité que mesure VQE.
 
-? Remets les étapes du transpileur dans l'ordre.
-1) init
-2) layout
-3) routing
-4) translation
-5) optimization
-6) scheduling
-> On choisit les qubits physiques *avant* d'insérer les SWAP, et on traduit *après*.
+! V La porte de Hadamard peut servir d'observable.
+> Elle est hermitienne, puisqu'elle vaut $\frac{1}{\sqrt2}(X + Z)$ (p. 101). On s'en sert rarement.
 
-? Quel est le niveau d'optimisation par défaut dans Qiskit 2 ?
+? On veut mesurer selon $X$, mais la machine ne sait mesurer que selon $Z$. Quelle porte applique-t-on juste avant ?
++ $H$
+- $X$
+- $S$
+- aucune, c'est impossible
+> $H$ envoie $\ket+$ sur $\ket0$ et $\ket-$ sur $\ket1$ (p. 75 et 353). On lit alors 0 pour $+1$ et 1 pour $-1$.
+
+# deutsch | Deutsch-Jozsa : un seul appel
+une: Un seul appel à l'oracle dit si $f$ est constante : on lit 0 si $f(0) = f(1)$, et 1 sinon.
+casse: On apprend si $f$ est constante, pas la valeur de $f(0)$ : ce qu'on lit est une propriété globale.
+ref: Calcul quantique, p. 104-112
+
+% quDeutsch
+
+? Quel est l'effet d'un oracle $O_f$ sur $\ket x \ket y$ ?
++ il donne $\ket x \ket{y \oplus f(x)}$
+- il donne $\ket{f(x)} \ket y$
+- il donne $\ket x \ket{f(x)}$
+- il donne $\ket{x \oplus f(y)} \ket y$
+> L'argument reste intact, le résultat s'ajoute au second qubit (p. 106). Remplacer $y$ par $f(x)$ effacerait de l'information : ce ne serait plus inversible.
+
+! V Appliquer deux fois de suite l'oracle $O_f$ redonne l'état de départ.
+> $y \oplus f(x) \oplus f(x) = y$ (p. 106). L'oracle ne fait que permuter les états de base : il est donc unitaire, et c'est son propre inverse.
+
+? Avant l'oracle, on prépare le second qubit dans l'état $\ket-$. À quoi cela sert-il ?
++ $f(x)$ devient un signe devant $\ket x$
+- $f(x)$ est recopié dans le second qubit
+- l'oracle calcule $f$ deux fois
+- la mesure devient réversible
+> $O_f \ket x \ket- = (-1)^{f(x)} \ket x \ket-$ (p. 108-109). Le résultat est passé dans les phases, et les phases savent interférer.
+
+? Quelles portes changent $\ket0$ en $\ket-$ ?
++ $X$, puis $H$
+- $H$, puis $X$
+- $H$ seulement
+- $Z$, puis $H$
+> $X\ket0 = \ket1$, puis $H\ket1 = \ket-$ (p. 107). Dans l'autre ordre, on resterait sur $\ket+$, que $X$ ne change pas.
+
+? $f$ va de $\{0, 1\}$ dans $\{0, 1\}$. Combien d'appels faut-il pour savoir si elle est constante, sur une machine classique, puis quantique ?
++ 2, puis 1
+- 4, puis 1
+- 2, puis 2
+- 4, puis 2
+> Classiquement, il faut $f(0)$ et $f(1)$ (p. 105). L'algorithme quantique n'appelle l'oracle qu'une fois (p. 112).
+
+? Range les étapes du circuit de Deutsch-Jozsa à deux qubits.
+1) $X$ sur le second qubit
+2) $H$ sur les deux qubits
+3) l'oracle
+4) $H$ sur le premier qubit
+5) la mesure du premier qubit
+> Le second qubit n'est jamais mesuré (p. 107) : il sert seulement à mettre $f$ dans le signe.
+
+? Dans Deutsch-Jozsa, juste avant la dernière porte $H$, le premier qubit vaut $\ket-$. Que sait-on de $f$ ?
++ $f(0) \ne f(1)$
+- $f(0) = f(1)$
+- $f(0) = 1$
+- $f(1) = 0$
+> À une phase globale près, il vaut $\frac{1}{\sqrt2}\left(\ket0 + (-1)^{f(0) + f(1)}\ket1\right)$ (p. 110-111). La porte $H$ le change alors en $\ket1$ : on lit 1.
+
+# bernstein | Bernstein-Vazirani : un secret en un tir
+une: Quand $f(x) = s \cdot x \bmod 2$, le circuit de Deutsch-Jozsa étendu à $n$ qubits rend le secret $s$ en une seule exécution.
+casse: Il faut que $f$ soit un produit pointé, c'est-à-dire un produit scalaire modulo 2. Pour une autre fonction, la mesure n'est plus certaine.
+ref: Calcul quantique, p. 114-128
+
+% quBernstein
+
+% quPointe
+
+? Que vaut $H^{\otimes n}$ appliqué à $\ket{00\cdots0}$ ?
++ la somme de tous les $\ket x$, sur $\sqrt{2^n}$
+- la somme de tous les $\ket x$, sur $2^n$
+- l'état $\ket{11\cdots1}$
+- un état de Bell à $n$ qubits
+> C'est la superposition uniforme (p. 115-116) : $2^n$ termes d'amplitude $1/\sqrt{2^n}$, donc des probabilités qui font bien 1.
+
+? On applique $H$ sur chaque qubit de $\ket y$. Quel signe apparaît devant $\ket x$ ?
++ $(-1)^{x \cdot y}$
+- $(-1)^{x + y}$
+- $(-1)^{x}$
+- toujours $+$
+> $x \cdot y$ compte, modulo 2, les positions où les deux bits valent 1 (p. 117). À savoir par cœur : la formule sert aussi dans l'algorithme de Simon.
+
+? Un secret $s$ de 8 bits est caché dans $f(x) = s \cdot x \bmod 2$. Combien d'appels à $f$ pour le trouver, classiquement, puis avec Bernstein-Vazirani ?
++ 8, puis 1
+- 256, puis 1
+- 8, puis 3
+- 128, puis 8
+> Classiquement, on interroge $f$ sur 10000000, 01000000, etc. : un bit de $s$ par appel. Le circuit quantique donne tout d'un coup (p. 128).
+
+? Bernstein-Vazirani n'a pas besoin d'être répété. Pourquoi ?
++ l'amplitude de $\ket s$ vaut 1 à la fin
+- l'amplitude de $\ket s$ dépasse les autres
+- l'oracle écrit $s$ dans l'ancilla
+- la mesure est refaite par l'oracle
+> $\alpha_s = \frac{1}{2^n} \sum_x (-1)^{2(s \cdot x)} = 1$, donc tous les autres coefficients sont nuls (p. 127-128).
+
+? On veut un oracle pour $f(x) = s \cdot x \bmod 2$. Quelles portes pose-t-on ?
++ une CNOT vers l'ancilla par bit de $s$ égal à 1
+- une CNOT vers l'ancilla par bit de $s$ égal à 0
+- une porte $X$ par bit de $s$ égal à 1
+- une porte de Toffoli par paire de bits
+> Chaque CNOT ajoute un $x_i$ à l'ancilla, modulo 2. Il suffit de choisir ceux que $s$ retient : la structure du circuit est le secret lui-même.
+
+? Récite : pourquoi Bernstein-Vazirani trouve $s$ du premier coup ?
+* $X$ puis $H$ sur l'ancilla, $H$ sur les autres qubits : tous les $\ket x$ à égalité, et l'ancilla dans $\ket-$.
+* L'oracle met le signe $(-1)^{s \cdot x}$ devant chaque $\ket x$.
+* $H$ de nouveau sur les $n$ qubits de données : l'amplitude de $\ket y$ devient $\frac{1}{2^n} \sum_x (-1)^{s \cdot x + x \cdot y}$.
+* Pour $y = s$, tous les termes valent 1 : amplitude 1, et 0 pour tous les autres.
+
+# clonage | On ne copie pas un qubit
+une: Aucun opérateur unitaire n'envoie $\ket x \ket0$ sur $\ket x \ket x$ pour tous les états $\ket x$.
+casse: CNOT recopie bien $\ket0$ et $\ket1$. C'est sur une superposition qu'elle intrique au lieu de copier.
+ref: Calcul quantique, p. 130-132
+
+? On applique CNOT à $\ket x \ket0$. Pour quels états $\ket x$ obtient-on vraiment $\ket x \ket x$ ?
++ seulement $\ket0$ et $\ket1$
+- seulement $\ket+$ et $\ket-$
+- tous les états d'un qubit
+- aucun état
+> Sur les états de base, la copie marche (p. 130). Sur $\ket+$, on obtient la paire EPR, pas $\ket+\ket+$.
+
+? Une machine linéaire envoie $\ket{00}$ sur $\ket{00}$ et $\ket{10}$ sur $\ket{11}$. Que fait-elle de $\ket+ \ket0$ ?
++ $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$
+- $\ket+ \ket+$
+- $\ket+ \ket0$
+- $\ket0 \ket+$
+> La linéarité ne laisse pas le choix (p. 131). Une vraie copie donnerait $\ket+\ket+$, un état factorisé : c'est la contradiction qui prouve le théorème.
+
+? Quelle propriété des portes quantiques suffit à rendre la copie impossible ?
++ la linéarité
+- la symétrie
+- la commutativité
+- la périodicité
+> L'image d'une somme est la somme des images (p. 131). Or copier n'est pas linéaire : $(a + b)^2 \ne a^2 + b^2$.
+
+! F On peut sauvegarder un qubit inconnu avant de le mesurer, pour recommencer en cas de doute.
+> Pas de copie, donc pas de sauvegarde (p. 130). Pour refaire une mesure, il faut refabriquer l'état depuis le début.
+
+? Que peut-on faire avec un qubit dont on ignore l'état ? Coche tout ce qui convient.
++ lui appliquer une porte
++ le mesurer une fois
++ le transférer, en détruisant l'original
+- en fabriquer un second exemplaire
+- lire $\alpha$ et $\beta$ d'un seul coup
+> La téléportation déplace un état sans le copier (p. 164). Une mesure, elle, ne donne que 0 ou 1.
+
+? Récite : la preuve du théorème de non-clonage.
+* On suppose qu'une porte $U$ copie tout état : $U \ket x \ket0 = \ket x \ket x$.
+* Elle copie $\ket0$ et $\ket1$ ; par linéarité, $U \ket+ \ket0 = \frac{1}{\sqrt2}(\ket{00} + \ket{11})$, un état intriqué.
+* Elle copie aussi $\ket+$ : $U \ket+ \ket0 = \ket+ \ket+$, un état factorisé.
+* Un même état ne peut pas être intriqué et factorisé : $U$ n'existe pas.
+
+# rotations | Les portes qui tournent
+une: $R_A(\theta) = e^{-i\theta A/2} = \cos\frac\theta2\, I - i \sin\frac\theta2\, A$ : une rotation d'angle $\theta$ autour de l'axe $A$.
+casse: Attention au $\frac12$ : pour un angle $\theta$ sur la sphère, la matrice contient $\cos\frac\theta2$, pas $\cos\theta$.
+ref: Calcul quantique, p. 135-141
+
+% quRotation
+
+% quPhase
+
+? Que vaut $e^{-i\theta X}$ ?
++ $\cos\theta\, I - i \sin\theta\, X$
+- $\cos\frac\theta2\, I - i \sin\frac\theta2\, X$
+- $\cos\theta\, X - i \sin\theta\, I$
+- $e^{-i\theta} X$
+> Comme $X^2 = I$, les puissances paires donnent $I$ et les impaires $X$ (p. 136). C'est donc $R_X(2\theta)$, à cause du $\frac12$ caché dans la définition.
+
+? Quelle est la matrice de $R_Y(\theta)$ ?
++ $\begin{pmatrix} \cos\frac\theta2 & -\sin\frac\theta2 \\ \sin\frac\theta2 & \cos\frac\theta2 \end{pmatrix}$
+- $\begin{pmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{pmatrix}$
+- $\begin{pmatrix} \cos\frac\theta2 & -i\sin\frac\theta2 \\ -i\sin\frac\theta2 & \cos\frac\theta2 \end{pmatrix}$
+- $\begin{pmatrix} e^{-i\theta/2} & 0 \\ 0 & e^{i\theta/2} \end{pmatrix}$
+> $R_Y$ est la seule des trois à n'avoir que des réels (p. 137). Avec les $-i$, c'est $R_X$ ; la diagonale, c'est $R_Z$.
+
+? Associe chaque porte à la phase qu'elle met devant $\ket1$.
+& $Z$ => $e^{i\pi} = -1$
+& $S$ => $e^{i\pi/2} = i$
+& $T$ => $e^{i\pi/4}$
+> Chacune est la racine carrée de celle du dessus : $S^2 = Z$ et $T^2 = S$ (p. 140).
+
+? $R_Z(\varphi)$ et $\begin{pmatrix} 1 & 0 \\ 0 & e^{i\varphi} \end{pmatrix}$ sont-elles la même porte ?
++ oui, à une phase globale près
+- oui, ce sont les mêmes matrices
+- non, elles tournent en sens inverse
+- non, la seconde n'est pas unitaire
+> Elles diffèrent d'un facteur $e^{i\varphi/2}$, qu'aucune mesure ne voit (p. 138). Attention quand on les contrôle : ce facteur cesse alors d'être global.
+
+? Combien de matrices contient le groupe engendré par $X$, $Y$ et $Z$ ?
+= 16
+> $I$, $X$, $Y$ et $Z$, chacune multipliée par $1$, $-1$, $i$ ou $-i$ (p. 139). Ce ne sont que des demi-tours : en partant de $\ket0$, on ne visite que $\ket0$ et $\ket1$, à une phase près.
+
+! F $R_X(\pi)$ est exactement la matrice $X$.
+> $R_X(\pi) = -iX$ (p. 137). C'est la même porte à une phase globale près, donc avec les mêmes mesures.
+
+# universel | Une boîte à outils universelle
+une: Avec $H$, $T$ et CNOT seulement, on approche n'importe quel circuit aussi près qu'on veut.
+casse: Possible ne veut pas dire bon marché : il peut falloir un très grand nombre de portes.
+ref: Calcul quantique, p. 142-154
+
+? D'après le théorème de Solovay-Kitaev, que peut-on faire avec seulement $H$ et $T$ ?
++ approcher toute porte à 1 qubit, d'aussi près qu'on veut
+- fabriquer exactement n'importe quelle porte à 1 qubit, sans erreur
+- fabriquer les portes de Pauli, et rien d'autre
+- approcher aussi toutes les portes à 2 qubits
+> On enchaîne des blocs $THTH$ et $HTHT$ jusqu'à être à moins de $\varepsilon$ du but (p. 143). Le théorème complet dit même que c'est rapide : viser dix fois plus près ne demande que peu de portes en plus.
+
+? Toute porte à un qubit s'écrit $U = e^{i\alpha} A X B X C$. Quelle condition impose-t-on à $A$, $B$ et $C$ ?
++ $ABC = I$
+- $ABC = U$
+- $ABC = X$
+- $A = B = C$
+> Sans les $X$, il ne se passe donc rien ; avec eux, on obtient $U$ (p. 144-149). Pour contrôler $U$, il suffit alors de contrôler les $X$.
+
+? On construit une porte $U$ contrôlée à partir de $U = e^{i\alpha} A X B X C$, avec $ABC = I$. Combien de CNOT faut-il ?
 = 2
-> De 0 (rien) à 3 (le plus poussé).
+> Une par $X$ ; les portes $A$, $B$ et $C$ restent sans contrôle (p. 148-149). La phase $e^{i\alpha}$ devient un déphasage posé sur le qubit de contrôle.
 
-? Que devient une porte H sur une machine IBM à portes `rz`, `sx`, `x`, `cx` ?
-+ une suite `rz`, `sx`, `rz`
-- elle reste H
-- deux `cx`
-- un `x`
-> H n'est pas une porte native.
+? Pour contrôler $U$ par deux qubits, Sleator et Weinfurter utilisent des portes $V$, $V^\dagger$, $V$ à un seul contrôle. Que vaut $V$ ?
++ une racine carrée de $U$
+- une racine quatrième de $U$
+- l'inverse de $U$
+- la porte $U$ elle-même
+> Quand les deux contrôles valent 1, seules les deux portes $V$ agissent : $V^2 = U$ (p. 150-151). La racine quatrième sert au triple contrôle (p. 152).
 
-? Quelle étape insère des SWAP ?
-+ routing
-- layout
-- translation
-- scheduling
-> Quand deux qubits à relier ne sont pas voisins sur la puce.
+? Toffoli s'obtient avec des portes $V$, $V^\dagger$, $V$ contrôlées et deux CNOT. Que faut-il prendre pour $V$ ?
++ $\sqrt X$
+- $X$
+- $\sqrt Z$
+- $H$
+> On veut $V^2 = X$ (p. 76 et 150). Toffoli est une porte $X$ à double contrôle.
 
-? `pm.run(qc)` : que devient `qc` ?
-+ rien : un nouveau circuit est rendu
-- il est modifié sur place, puis rendu
-- il est supprimé une fois transpilé
-- il est mesuré, puis remis à zéro
-> `isa = pm.run(qc)` ; l'oublier est une erreur fréquente.
+? Range la construction de portes de plus en plus grandes, de la brique de base au résultat.
+1) $H$ et $T$ donnent toute porte à 1 qubit, à $\varepsilon$ près
+2) deux CNOT permettent de contrôler une telle porte
+3) les racines carrées ajoutent un deuxième contrôle
+4) par récurrence, on a autant de contrôles qu'on veut
+> C'est le plan de la section, et sa conclusion (p. 154). Il suffit donc de savoir fabriquer physiquement $H$, $T$ et CNOT.
 
-? Un circuit de 3 qubits transpilé pour une machine de 133 qubits en a combien ?
-= 133
-> Il couvre toute la machine : d'où `apply_layout` pour les observables.
+! F Savoir faire $H$, $T$ et CNOT garantit que tout circuit sera court.
+> Le résultat dit que c'est possible, pas que c'est économique : le nombre de portes peut exploser (p. 154).
 
-# modes | Job, batch, session
-une: Job : une requête. Batch : beaucoup de travaux indépendants. Session : accès réservé pour une boucle où chaque job dépend du précédent.
-casse: Ouvrir une session pour des calculs indépendants, c'est payer un accès réservé pour rien.
-ref: IBM Quantum, « Execution modes »
+# teleport | La téléportation
+une: Alice mesure son qubit inconnu avec sa moitié d'une paire EPR ; grâce à deux bits classiques, Bob retrouve l'état sur l'autre moitié.
+casse: Rien ne va plus vite que la lumière : sans les deux bits, Bob ne sait pas quoi corriger. Et l'original est détruit.
+ref: Calcul quantique, p. 157-166
 
-? Tu optimises un VQE : chaque itération dépend du résultat précédent. Quel mode ?
-+ session
-- batch
-- job
-- aucun
-> Boucle variationnelle = session.
+% quTeleport
 
-? Tu as 200 circuits indépendants. Quel mode d'exécution ?
-+ batch
-- session
-- 200 jobs séparés
-- un circuit géant
-> Ils peuvent être préparés en parallèle.
+? Dans une téléportation, avec quelle probabilité Alice obtient-elle chacun des quatre états de Bell ?
+= 25 ; u=%
+> Le même facteur $\frac12$ est devant les quatre termes, et $\left(\frac12\right)^2 = \frac14$ (p. 162-163). Son résultat ne révèle donc rien de l'état transmis.
 
-? Comment récupérer un job lancé hier ?
-+ `service.job(job_id)`
-- `job.result()` sans rien d'autre
-- `service.last()`
-- c'est impossible
-> D'où l'intérêt de noter `job.job_id()`.
+? Alice téléporte un qubit avec une paire $\Phi^+$. Associe l'état de Bell qu'elle mesure à la correction de Bob.
+& $\Phi^+$ => rien
+& $\Phi^-$ => $Z$
+& $\Psi^+$ => $X$
+& $\Psi^-$ => $Z$, puis $X$
+> $\Psi$ au lieu de $\Phi$ : il faut échanger. Le signe $-$ : il faut le corriger (p. 163). Dans l'autre ordre, $X$ puis $Z$, seule la phase globale change.
 
-? Quel appel choisit la machine réelle la moins occupée ?
-+ `service.least_busy(simulator=False)`
-- `service.backend("least_busy", simulator=False)`
-- `Backend.auto(service, simulator=False)`
-- `transpile(qc, backend="least_busy")`
-> On ajoute souvent `operational=True`. Il rend un objet backend, à donner au pass manager.
+? Que faut-il pour téléporter un qubit ? Coche tout ce qui convient.
++ une paire de qubits intriqués
++ deux bits classiques
+- une copie du qubit à envoyer
+- la valeur de $\alpha$ et de $\beta$
+- un lien plus rapide que la lumière
+> Trois qubits en tout, et deux vrais bits envoyés par un canal ordinaire (p. 166). Personne n'a besoin de connaître $\alpha$ et $\beta$.
 
-# sampler | Sampler V2
-une: `Sampler` rend des chaînes de bits mesurées ; on lui donne une *liste* de PUB `(circuit, paramètres, shots)`.
-casse: Sans mesure dans le circuit, le Sampler n'a rien à rendre ; sans crochets autour du circuit, `run` échoue.
-ref: Qiskit, « Primitive inputs and outputs »
+! F La téléportation quantique contredit le théorème de non-clonage.
+> La mesure d'Alice détruit l'état de départ : il n'y en a jamais deux exemplaires (p. 164).
 
-? Quel appel au Sampler V2 est correct ?
-+ `sampler.run([qc], shots=1000)`
-- `sampler.run(qc, shots=1000)`
-- `sampler.execute([qc])`
-- `sampler([qc])`
-> Toujours une liste de PUB, même pour un seul circuit.
+? Après la mesure d'Alice, le qubit de Bob vaut $\alpha\ket1 + \beta\ket0$. Quelle porte lui rend $\alpha\ket0 + \beta\ket1$ ?
++ $X$
+- $Z$
+- $H$
+- aucune, c'est déjà bon
+> Il faut échanger les deux coefficients (p. 163). C'est le cas où Alice a mesuré $\Psi^+$.
 
-? `sampler.run([(a,), (b, None, 50)], shots=200)` : combien de tirs pour `b` ?
-= 50
-> Les tirs écrits dans le PUB l'emportent sur ceux de `run`.
+? Range les étapes d'une téléportation.
+1) Alice et Bob se partagent une paire EPR
+2) Alice mesure le qubit inconnu avec sa moitié de la paire
+3) Alice envoie deux bits classiques à Bob
+4) Bob applique $X$, $Z$, les deux ou rien
+> À l'étape 2, l'état a déjà quitté Alice, mais Bob ne peut rien en faire avant de recevoir les deux bits (p. 158-166).
 
-? Dans un PUB de Sampler, quel est l'ordre des éléments ?
-1) circuit
-2) valeurs des paramètres
-3) nombre de tirs
-> Seul le circuit est obligatoire.
+? Alice doit mesurer deux qubits dans la base de Bell. Que fait-elle juste avant une mesure ordinaire ?
++ CNOT, puis $H$ sur le premier
+- $H$ sur le premier, puis CNOT
+- $H$ sur les deux
+- rien de particulier
+> C'est le circuit qui fabrique les paires EPR, joué à l'envers (p. 165). Il ramène les quatre états de Bell sur $\ket{00}$, $\ket{01}$, $\ket{10}$ et $\ket{11}$.
 
-? Quelle classe exécute localement et exactement ?
-+ `StatevectorSampler`
-- `SamplerV2` de `qiskit_ibm_runtime`
-- `Sampler` (V1)
-- `BackendSampler`
-> Les versions V1 ont été supprimées en Qiskit 2.
+# rsa | RSA, la cible de Shor
+une: $N = pq$ et $ed \equiv 1 \pmod{\varphi(N)}$ : on chiffre avec $e$, on déchiffre avec $d$, et trouver $d$ demande de factoriser $N$.
+casse: Connaître $N$ et $e$ ne suffit pas : sans $p$ et $q$, pas de $\varphi(N)$, donc pas de $d$. C'est cette barrière que Shor fait tomber.
+ref: Calcul quantique, p. 168-174
 
-? Trois jeux de valeurs dans un seul PUB : quelle est la forme de `result[0].data.meas` ?
-+ `(3,)`
-- `(1,)`
-- `(3, 1024)`
-- une liste de trois résultats
-> Un `BitArray` par registre, de la forme du balayage.
+% quRsa
 
-# estimator | Estimator V2
-une: `Estimator` rend des valeurs moyennes $\langle\psi|O|\psi\rangle$ : un circuit *sans* mesure, des observables, une précision visée.
-casse: Après transpilation, l'observable doit être déplacée aussi : `obs.apply_layout(isa.layout)`.
-ref: Qiskit, « Primitive inputs and outputs »
+? $N = pq$, avec $p$ et $q$ premiers et différents. Combien d'entiers entre 1 et $N$ sont premiers avec $N$ ?
++ $(p - 1)(q - 1)$
+- $pq - 1$
+- $pq - p - q$
+- $(p + 1)(q + 1)$
+> C'est l'indicatrice d'Euler $\varphi(N)$ (p. 171). On retire les multiples de $p$ et ceux de $q$, sans compter $N$ deux fois : $pq - p - q + 1$.
 
-? Ordre des éléments d'un PUB d'Estimator ?
-1) circuit
-2) observables
-3) valeurs des paramètres
-4) précision
-> Circuit et observables sont obligatoires.
+? $a$ est premier avec $n$. Que dit le théorème d'Euler ?
++ $a^{\varphi(n)} \equiv 1 \pmod n$
+- $a^{n} \equiv 1 \pmod n$
+- $a^{\varphi(n)} \equiv a \pmod n$
+- $a^{\varphi(n)} \equiv 0 \pmod n$
+> Les puissances de $a$ finissent donc toujours par revenir à 1 (p. 171). C'est cette périodicité que Shor exploite.
 
-? Où sont les valeurs moyennes dans le résultat d'un Estimator V2 ?
-+ `result[0].data.evs`
-- `result[0].data.meas`
-- `result[0].values`
-- `result.evs`
-> Et `data.stds` pour les erreurs types.
+? RSA chiffre par $C = P^e \bmod N$. Comment déchiffre-t-on ?
++ $P = C^d \bmod N$
+- $P = C^e \bmod N$
+- $P = C / e \bmod N$
+- $P = C^d \bmod \varphi(N)$
+> $C^d = P^{ed} = P^{k\varphi(N) + 1} = P$ modulo $N$ (p. 172-173). Tout le monde peut chiffrer, seul le détenteur de $d$ déchiffre.
 
-? État de Bell $(|00\rangle + |11\rangle)/\sqrt2$, observable `SparsePauliOp(["ZZ", "XX", "ZI"])` : que vaut `evs` ?
-= 2
-> $\langle ZZ \rangle = 1$, $\langle XX \rangle = 1$, $\langle ZI \rangle = 0$ : une seule somme.
+? Quelle relation lie l'exposant public $e$ et l'exposant secret $d$ de RSA ?
++ $ed \equiv 1 \pmod{\varphi(N)}$
+- $ed \equiv 1 \pmod N$
+- $e + d = \varphi(N)$
+- $ed = N$
+> Le piège est le module : $\varphi(N)$ et non $N$ (p. 172). Pour passer de $e$ à $d$, il faut connaître $\varphi(N)$.
 
-% qBroadcast
+? On connaît $N$ et $e$. Que faut-il encore savoir calculer pour casser RSA ?
++ les facteurs premiers de $N$
+- la racine carrée de $N$
+- le reste de $N$ divisé par $e$
+- la transformée de Fourier de $e$
+> Avec $p$ et $q$, on a $\varphi(N) = (p-1)(q-1)$, puis $d$ (p. 174). C'est l'étape que l'algorithme de Shor rend rapide.
 
-? Tu veux une précision deux fois plus fine sur une vraie machine. Par combien multiplier le nombre de tirs ?
-+ 4
-- 2
-- 16
-- $\sqrt2$
-> L'erreur statistique décroît en $1/\sqrt{N}$.
+? Range le calcul, modulo $N$, qui montre qu'on retrouve bien le message $P$.
+1) $C^d = P^{ed}$
+2) $P^{ed} = P^{k\varphi(N) + 1}$
+3) $P^{k\varphi(N) + 1} = P \times \left(P^{\varphi(N)}\right)^k$
+4) $P \times 1^k = P$
+> Le théorème d'Euler ne sert qu'à la fin : $P^{\varphi(N)} \equiv 1$ (p. 173). C'est pour lui que cette preuve prend $P$ premier avec $N$.
 
-? Que règle `resilience_level` ?
-+ l'atténuation des erreurs (0, 1 ou 2)
-- la profondeur du circuit
-- le nombre de qubits
-- la correction d'erreurs complète
-> 1 par défaut pour l'Estimator d'IBM.
+# qft | La transformée de Fourier quantique
+une: $\ket k$ devient $\frac{1}{\sqrt N} \sum_j e^{2i\pi kj/N} \ket j$ : une matrice unitaire, faite de portes $H$ et de déphasages contrôlés.
+casse: On ne lit pas un spectre : les coefficients sont dans les amplitudes, et la mesure ne rend qu'un seul indice $j$.
+ref: Calcul quantique, p. 176-193
 
-# resultats | Lire un résultat
-une: `PrimitiveResult` → un `PubResult` par PUB → `.data` (un `DataBin`) → un `BitArray` par registre classique.
-casse: Deux registres donnent deux `BitArray` séparés : la corrélation entre eux ne se voit pas dans les deux `get_counts()`.
-ref: Qiskit, « Primitive inputs and outputs »
+% quFourier
 
-? Écris le chemin pour lire les comptes après `measure_all()`, à partir de `result`.
-~ result[0].data.meas.get_counts() | result[0].data.meas.get_counts | [0].data.meas.get_counts()
-> Un crochet pour le PUB, `.data`, le nom du registre, puis `get_counts()`.
+? À quelle porte se réduit la transformée de Fourier quantique sur un seul qubit ?
++ $H$
+- $X$
+- $Z$
+- $S$
+> Pour $N = 2$, les coefficients sont $1$ et $e^{i\pi} = -1$, divisés par $\sqrt2$ (p. 179 et 187).
 
-? Que donne chacun de ces appels, sur un `BitArray` ?
-& `get_counts()` => dictionnaire chaîne → nombre
-& `get_int_counts()` => dictionnaire entier → nombre
-& `get_bitstrings()` => une chaîne par tir
-& `num_shots` => le nombre de tirs
-> `num_shots` s'écrit sans parenthèses : c'est un attribut, pas une méthode.
+? Quelles portes suffisent pour construire le circuit de la QFT ?
++ $H$ et des déphasages contrôlés
+- $X$ et des CNOT
+- $H$ et des Toffoli
+- uniquement des $H$
+> La porte $R_m$ contrôlée ajoute une phase de $2\pi/2^m$ quand ses deux qubits valent 1 (p. 185). Avec des $H$ seules, les qubits ne se parleraient pas. À la fin, ils sont dans l'ordre inverse : on les renomme, ou on ajoute des SWAP.
 
-? Tu lances 5 PUB. Que vaut `len(result)` ?
+? Comment grandit le nombre de portes d'une QFT sur $n$ qubits ?
++ comme $n^2$
+- comme $2^n$
+- comme $n$
+- comme $n\,2^n$
+> $n$ portes $H$ et $n(n-1)/2$ déphasages (p. 193), plus $n/2$ SWAP si on remet les qubits dans l'ordre. La transformée de Fourier rapide classique, sur $2^n$ valeurs, demande environ $n\,2^n$ opérations.
+
+! F Une QFT suivie d'une mesure donne les $2^n$ coefficients de la transformée de Fourier.
+> Ils sont bien dans les amplitudes, mais la mesure ne rend qu'un indice (p. 52). La QFT sert à faire sortir une période, pas à tracer un spectre.
+
+? Que donne la transformée de Fourier quantique de $\ket{00\cdots0}$ ?
++ la superposition uniforme
+- $\ket{00\cdots0}$
+- $\ket{11\cdots1}$
+- un état de Bell
+> Avec $k = 0$, toutes les phases valent $e^0 = 1$ (p. 184). C'est le même résultat qu'une porte $H$ sur chaque qubit.
+
+? Au-delà d'un qubit, quelle est la nature de la matrice de la QFT ?
++ unitaire, mais pas hermitienne
+- hermitienne, mais pas unitaire
+- hermitienne et unitaire
+- ni l'une, ni l'autre
+> Elle n'est donc pas son propre inverse (p. 179 et 182). Pour l'inverser, on change le signe dans l'exponentielle.
+
+? La QFT envoie $\ket k$ sur le produit tensoriel des $\frac{1}{\sqrt2}\left(\ket0 + e^{2i\pi k/2^j} \ket1\right)$, pour $j$ de 1 à $n$. Que lit-on sur cette formule ?
++ l'image d'un état de base n'est pas intriquée
+- l'image d'un état de base est intriquée
+- la QFT ne fait que des phases globales
+- la QFT efface la valeur de $k$
+> C'est un qubit par facteur (p. 186). Voilà pourquoi un circuit si court suffit : chaque fil ne reçoit que sa phase.
+
+# simon | Simon : la période cachée
+une: $f(x) = f(x \oplus L)$, sans autre répétition : chaque exécution donne un $y$ avec $y \cdot L = 0$, et quelques équations suffisent pour trouver $L$.
+casse: Un seul tir ne donne pas $L$, seulement une équation. Il en faut $n - 1$ indépendantes.
+ref: Calcul quantique, p. 195-200
+
+% quSimon
+
+? Que cherche l'algorithme de Simon ?
++ $L \ne 0$ tel que $f(x) = f(x \oplus L)$
+- $s$ tel que $f(x) = s \cdot x$
+- $x$ tel que $f(x) = 1$
+- $r$ tel que $a^r \equiv 1 \pmod N$
+> C'est une période, mais au sens du « ou exclusif » (p. 195). Le produit pointé, c'est Bernstein-Vazirani ; $f(x) = 1$, c'est Grover ; $a^r \equiv 1$, c'est Shor.
+
+? Algorithme de Simon, avec une période $L$ non nulle : on mesure les ancillas et on lit $f(a)$. Que contient alors l'autre registre ?
++ $\frac{1}{\sqrt2}\left(\ket a + \ket{a \oplus L}\right)$
+- $\ket a$
+- $\ket L$
+- la superposition de tous les $\ket x$
+> Seuls $a$ et $a \oplus L$ donnent cette valeur (p. 197). L'effondrement a fait le tri, sans dire qui est $a$.
+
+? Quels mots $y$ peut-on lire à la fin de l'algorithme de Simon, si la période cachée $L$ n'est pas nulle ?
++ ceux où $y \cdot L = 0$ modulo 2
+- ceux où $y \cdot L = 1$ modulo 2
+- seulement $y = L$
+- tous, avec la même probabilité
+> L'amplitude de $\ket y$ contient $1 + (-1)^{L \cdot y}$, nul quand $L \cdot y = 1$ (p. 198-199).
+
+? $f$ a une période $L \ne 0$ pour $\oplus$, sur $n$ bits, et aucune autre répétition. Dans le pire cas, combien d'essais faut-il à une machine classique pour voir deux fois la même valeur ?
++ $2^{n-1} + 1$
+- $2^n + 1$
+- $n + 1$
+- $2n$
+> $f$ prend chaque valeur exactement deux fois : après $2^{n-1}$ valeurs différentes, la suivante est forcément une répétition (p. 195).
+
+? $L$ est un mot de 6 bits, non nul. Combien d'équations indépendantes $y \cdot L = 0$ faut-il pour le trouver ?
 = 5
-> Un résultat par PUB, dans l'ordre.
+> $n - 1$ : il reste alors deux solutions, $000000$ et $L$ (p. 200). En pratique, on fait quelques tirs de plus, car certaines équations se déduisent des précédentes.
 
-? Pour voir la corrélation entre deux qubits, il faut…
-+ les mesurer dans le même registre classique
-- deux registres différents
-- deux circuits
-- `plot_histogram` sur chaque registre
-> Ou recombiner les deux `BitArray`, mais c'est plus long.
+? Quelle idée de Simon l'algorithme de Shor réutilise-t-il ?
++ mesurer les ancillas pour trier les états
+- cacher un secret dans un produit pointé
+- renverser les amplitudes autour de leur moyenne
+- partager une paire de qubits intriqués
+> Ensuite, une transformée fait sortir la période : des portes $H$ chez Simon, une QFT inverse chez Shor (p. 202 et 210-211).
 
-# qasm | OpenQASM 3
-une: Un format texte pour les circuits : `OPENQASM 3.0;`, `qubit[2] q;`, `bit[2] c;`, `c[0] = measure q[0];`.
-casse: `qreg`, `creg` et la flèche `->` sont de la version 2.
-ref: Qiskit, « OpenQASM 3 »
+# shor | Shor : de la période aux facteurs
+une: On cherche la période $r$ de $a^x \bmod N$ ; si $r$ est paire, $\mathrm{pgcd}(a^{r/2} \pm 1, N)$ donne des facteurs de $N$.
+casse: Si $r$ est impaire, ou si $a^{r/2} \equiv -1$, on n'apprend rien : on recommence avec un autre $a$.
+ref: Calcul quantique, p. 202-216
 
-? Quelle ligne utilise la nouvelle écriture, celle d'OpenQASM 3 ?
-+ `c[0] = measure q[0];`
-- `measure q[0] -> c[0];`
-- `creg c[2];`
-- `include "qelib1.inc";`
-> En version 3 : `=`, `bit[2] c;` et `stdgates.inc`.
+% quPeriode
 
-? Quelle fonction rend une *chaîne* de caractères ?
-+ `qasm3.dumps(qc)`
-- `qasm3.dump(qc, f)`
-- `qasm3.load(chemin)`
-- `qc.qasm()`
-> Le `s` de `dumps` et `loads` veut dire *string*.
+% quFacteurs
 
-? Remets ce programme dans l'ordre.
-1) OPENQASM 3.0;
-2) include "stdgates.inc";
-3) qubit[2] q; bit[2] c;
-4) h q[0]; cx q[0], q[1];
-5) c = measure q;
-> En-tête, bibliothèque, déclarations, portes, mesure.
+? Dans l'algorithme de Shor, quelle étape a besoin d'un ordinateur quantique ?
++ trouver la période de $a^x \bmod N$
+- calculer les PGCD
+- choisir $a$ au hasard
+- vérifier que les facteurs sont bons
+> Le reste va très vite sur une machine classique, avec l'algorithme d'Euclide (p. 204).
 
-? OpenQASM : traduis de la version 2 à la version 3.
-& `qreg q[2];` => `qubit[2] q;`
-& `creg c[2];` => `bit[2] c;`
-& `measure q -> c;` => `c = measure q;`
-& `include "qelib1.inc";` => `include "stdgates.inc";`
-> La version 3 tolère encore `qreg`, `creg` et `measure q -> c`, mais Qiskit écrit toujours les nouvelles formes.
+? On veut factoriser $N$. On tire $a$ au hasard, et on s'aperçoit que $\mathrm{pgcd}(a, N) = 7$. Que fait-on ?
++ on s'arrête : 7 est un facteur de $N$
+- on tire un autre $a$
+- on cherche la période de $7^x$
+- on conclut que $N$ est premier
+> Un coup de chance : le problème est résolu sans circuit (p. 208). On ne lance la recherche de période que si $a$ est premier avec $N$.
 
-? Quelle différence entre `qasm3.dump` et `qasm3.dumps` ?
-+ `dump` écrit dans un fichier, `dumps` rend une chaîne
-- `dump` rend une chaîne, `dumps` écrit dans un fichier
-- `dump` écrit de l'OpenQASM 2, `dumps` de l'OpenQASM 3
-- aucune : `dumps` est seulement l'ancien nom de `dump`
-> La même convention que le module `json` de Python.
+? On factorise $N$ avec l'algorithme de Shor, et la période de $a^x \bmod N$ est impaire. Que fait-on ?
++ on recommence avec un autre $a$
+- on utilise $2r$ à la place de $r$
+- on arrondit $r/2$
+- on conclut que $N$ est premier
+> Il faut pouvoir écrire $a^r - 1 = (a^{r/2} - 1)(a^{r/2} + 1)$ (p. 204). Avec $2r$, on retombe sur $a^r - 1 \equiv 0$ : rien d'utile.
 
-? Tu as un programme OpenQASM 3 dans une chaîne `texte`. Quel appel en fait un circuit ?
-+ `qasm3.loads(texte)`
-- `qasm3.load(texte)`
-- `qasm3.dumps(texte)`
-- `QuantumCircuit.qasm(texte)`
-> `load` attend un nom de fichier. L'import demande le paquet `qiskit-qasm3-import`.
+? Range les étapes de l'algorithme de Shor.
+1) choisir $a$ premier avec $N$
+2) superposer tous les $\ket k$ avec des portes $H$
+3) calculer $a^k \bmod N$ dans les ancillas, puis les mesurer
+4) appliquer la QFT inverse aux autres qubits, puis les mesurer
+5) en déduire $r$, puis les facteurs avec le PGCD
+> C'est le squelette de Simon, avec une QFT inverse à la place des dernières portes $H$ (p. 207-216).
 
-# grover | Grover et Shor, l'essentiel
-une: Grover trouve un élément parmi $N$ en environ $\frac{\pi}{4}\sqrt N$ appels ; Shor factorise en temps polynomial grâce à une recherche de période.
-casse: Trop d'itérations de Grover font *baisser* la probabilité de succès : l'état tourne et dépasse la cible.
-ref: Culture du module
+? Dans l'algorithme de Shor, la période $r$ divise $2^n$. Quelles valeurs peuvent sortir de la QFT inverse ?
++ les multiples de $2^n / r$, et eux seuls
+- toutes les valeurs, à égalité
+- la valeur de $r$, et elle seule
+- les facteurs de $N$, et eux seuls
+> Toutes les autres amplitudes sont des sommes de racines de l'unité, qui s'annulent (p. 213-216). On lit $2^n \ell / r$, avec un $\ell$ au hasard.
 
-% qGrover
+? $7^4 \equiv 1 \pmod{15}$. Quels PGCD donnent les facteurs de 15 ?
++ $\mathrm{pgcd}(50, 15)$ et $\mathrm{pgcd}(48, 15)$
+- $\mathrm{pgcd}(8, 15)$ et $\mathrm{pgcd}(6, 15)$
+- $\mathrm{pgcd}(2402, 15)$ et $\mathrm{pgcd}(2400, 15)$
+- $\mathrm{pgcd}(7, 15)$ et $\mathrm{pgcd}(4, 15)$
+> $7^{4/2} = 49$, et on prend $49 + 1$ et $49 - 1$ : on trouve 5 et 3 (p. 205). Avec $7^4 = 2401$, on oublierait de diviser l'exposant par deux, et on ne trouverait que 1 et 15.
 
-? L'accélération de Grover est…
-+ quadratique
-- exponentielle
-- cubique
-- nulle
-> De $N$ à $\sqrt N$ appels à l'oracle.
+! V Trouver le plus petit $r > 0$ avec $a^r \equiv 1 \pmod N$, c'est trouver la période de $x \mapsto a^x \bmod N$.
+> $a^{r + x} = a^r a^x \equiv a^x$ (p. 203). C'est ce qui change un problème d'arithmétique en un problème de Fourier.
 
-? Sur quoi repose l'algorithme de Shor ?
-+ trouver la période d'une fonction
-- tester tous les diviseurs à la fois
-- chercher un facteur avec Grover
-- factoriser avec un réseau de neurones
-> Avec la transformée de Fourier quantique : la période de $a^x \bmod N$ donne un facteur avec bonne probabilité.
+# fractions | Shor : lire la période
+une: La mesure, divisée par $2^n$, est proche d'une fraction $\ell / r$ ; son développement en fraction continue donne $r$.
+casse: $\ell / r$ peut s'être simplifiée : lire $1/2$ peut venir de $r = 2$, $4$ ou $8$. Il faut plusieurs mesures.
+ref: Calcul quantique, p. 216-222
 
-! F Un ordinateur quantique essaie toutes les solutions en parallèle et lit la bonne.
-> Une mesure ne rend qu'un résultat au hasard : l'algorithme doit d'abord faire interférer les mauvaises réponses.
+% quFraction
 
-? $N = 4$ et une seule solution. Combien d'itérations de Grover pour la trouver à coup sûr ?
+? À la sortie du circuit de Shor, on trouve la fraction $\ell / r = 1/2$. Que sait-on de la période $r$ ?
++ qu'elle est paire, sans plus
+- qu'elle vaut 2
+- qu'elle vaut $2^{n-1}$
+- qu'elle est impaire
+> $1/2$, $2/4$ et $4/8$ donnent la même lecture (p. 217). On relance le circuit pour trancher.
+
+? Trois exécutions du circuit de Shor donnent les fractions $3/8$, $1/2$ et $7/8$. Quelle est la plus petite période possible ?
+= 8
+> C'est le plus petit multiple commun des dénominateurs (p. 217) : $1/2$ n'est que $4/8$ simplifiée. On vérifie ensuite que $a^8 \equiv 1 \pmod N$.
+
+? Dans l'algorithme de Shor, à quoi servent les fractions continues ?
++ à trouver une fraction simple proche de la mesure
+- à calculer $a^x \bmod N$ plus vite
+- à rendre la QFT unitaire
+- à choisir le nombre $a$
+> Quand $r$ ne divise pas $2^n$, la mesure n'est pas exactement un multiple de $2^n / r$ (p. 218-219). La fraction cherchée est la plus simple du voisinage.
+
+? On factorise 21. La mesure donne $427/512$, qu'on approche par $0$, $1$, $5/6$, $211/253$, puis $427/512$. Quelle fraction donne la période ?
++ $5/6$
+- $1$
+- $211/253$
+- $427/512$
+> La période est plus petite que 21 : on garde la dernière approximation dont le dénominateur convient (p. 222). On lit $r = 6$, et en effet $2^6 = 64 \equiv 1 \pmod{21}$.
+
+? Quel nombre s'écrit $[1 ; 1, 1, 1, \ldots]$ en fraction continue ?
++ le nombre d'or
+- $\sqrt2$
+- $\pi$
+- $e$
+> $x = 1 + 1/x$ donne $x^2 = x + 1$ (p. 220). Pour $\sqrt2$, on trouve $[1 ; 2, 2, 2, \ldots]$.
+
+? $\pi = [3 ; 7, 15, 1, 292, \ldots]$. Quelle fraction obtient-on en s'arrêtant à $[3 ; 7]$ ?
++ $22/7$
+- $37/10$
+- $333/106$
+- $10/7$
+> $3 + \frac17 = \frac{22}{7}$ (p. 221). Avec un terme de plus, $3 + \frac{1}{7 + 1/15} = \frac{333}{106}$.
+
+# diffusion | Grover : marquer, puis amplifier
+une: Un tour de Grover : l'oracle change le signe de la solution, puis la diffusion renverse chaque amplitude autour de la moyenne.
+casse: L'oracle seul ne se voit pas : un signe ne change aucune probabilité. C'est la diffusion qui en fait une différence de hauteur.
+ref: Calcul quantique, p. 225-240
+
+% quMoyenne
+
+? Que fait l'opérateur de diffusion de Grover à une amplitude $c$, quand la moyenne des amplitudes est $m$ ?
++ il la remplace par $2m - c$
+- il la remplace par $m - c$
+- il la remplace par $2c - m$
+- il la remplace par $m$
+> C'est un miroir autour de la moyenne (p. 234). La solution, seule négative, est la plus loin de la moyenne : elle remonte le plus haut.
+
+! F Au premier tour de Grover, juste après l'oracle, la solution a déjà plus de chances d'être mesurée que les autres.
+> Son amplitude a seulement changé de signe, et le carré ne le voit pas (p. 230). Il faut la diffusion.
+
+? Comment fabrique-t-on l'opérateur de diffusion de Grover ?
++ $H^{\otimes n} \left(2\ket0\bra0 - I\right) H^{\otimes n}$
+- $H^{\otimes n} \ket0\bra0 H^{\otimes n}$
+- $X^{\otimes n} \left(2\ket0\bra0 - I\right) X^{\otimes n}$
+- $2\ket0\bra0 - I$
+> Entre deux rangées de $H$, la réflexion autour de $\ket0$ devient une réflexion autour de la superposition uniforme (p. 232 et 243).
+
+? Range les étapes de l'algorithme de Grover.
+1) $H$ sur tous les qubits
+2) l'oracle change le signe de la solution
+3) la diffusion renverse autour de la moyenne
+4) on répète l'oracle et la diffusion
+5) on mesure
+> Jusqu'au bon nombre de tours, chaque répétition fait ressortir la solution un peu plus (p. 227). C'est l'amplification d'amplitude.
+
+? On a un oracle ordinaire, qui change $\ket x \ket y$ en $\ket x \ket{y \oplus f(x)}$. Comment lui faire changer le signe de $\ket x$ quand $f(x) = 1$ ?
++ en mettant l'ancilla dans $\ket-$
+- en mettant l'ancilla dans $\ket0$
+- en mesurant l'ancilla
+- en l'appelant deux fois de suite
+> C'est le rebond de phase (p. 229-230) : $\ket-$ devient $-\ket-$ quand on l'inverse, et ce signe s'attache à $\ket x$.
+
+? Sur deux qubits, on applique $X$ partout, puis CZ, puis $X$ partout. Quel est l'effet ?
++ seul $\ket{00}$ change de signe
+- seul $\ket{11}$ change de signe
+- $\ket{00}$ et $\ket{11}$ s'échangent
+- rien ne change
+> CZ change le signe de $\ket{11}$, et les $X$ échangent 0 et 1 avant et après (p. 235-236). C'est $2\ket{00}\bra{00} - I$, à une phase globale près.
+
+# tours | Grover : combien de tours ?
+une: Chaque tour fait tourner l'état de $2\theta$, avec $\sin\theta = 1/\sqrt N$ : on s'arrête après $m \approx \frac\pi4 \sqrt N$ tours.
+casse: Trop tourner fait perdre la solution : passé l'optimum, sa probabilité redescend.
+ref: Calcul quantique, p. 241-253
+
+% quTours
+
+% quGroverProba
+
+? Avec $\sin\theta = 1/\sqrt N$, quelle est la probabilité de lire la solution après $m$ tours de Grover ?
++ $\sin^2\left((2m + 1)\theta\right)$
+- $\cos^2\left((2m + 1)\theta\right)$
+- $\sin^2(m\theta)$
+- $m / N$
+> Pour $m = 0$, on trouve $\sin^2\theta = 1/N$ : un tirage au hasard (p. 246-247). Chaque tour ajoute $2\theta$.
+
+? Avec Grover, sur un très grand nombre de cas, on fait par erreur deux fois plus de tours que l'optimum. Que devient la probabilité de lire la solution ?
++ elle retombe presque à zéro
+- elle reste proche de 1
+- elle tombe à une chance sur deux
+- elle se rapproche encore de 1
+> L'angle passe d'environ $\pi/2$ à environ $\pi$, dont le sinus est nul (p. 247). Il faut mesurer au bon moment.
+
+? Grover sur 2 qubits, avec une seule solution. Combien de tours pour la lire à coup sûr ?
 = 1
-> Cas parfait : une seule rotation amène l'état pile sur la cible.
+> $\sin\theta = 1/\sqrt4$, donc $\theta = 30°$, et $3 \times 30° = 90°$ (p. 242-247). C'est un des rares cas où le résultat est certain.
 
-? Que fait l'oracle de Grover sur la bonne réponse ?
-+ il change le signe de son amplitude
-- il la mesure
-- il l'écrit dans un bit classique
-- il met les autres à zéro
-> Invisible à la mesure, jusqu'à ce que le diffuseur transforme ce signe en probabilité.
+? Il y a $k$ solutions au lieu d'une seule, parmi $N$. Que devient le nombre de tours de Grover ?
++ il est divisé par $\sqrt k$
+- il est divisé par $k$
+- il est multiplié par $k$
+- il ne change pas
+> $\sin\theta = \sqrt{k/N}$, donc $m \approx \frac\pi4 \sqrt{N/k}$ (p. 250). En pratique, le difficile est qu'on ignore souvent $k$.
 
-? Remets Grover dans l'ordre.
-1) mettre tous les qubits en superposition avec des H
-2) appliquer l'oracle, qui marque la solution d'un signe moins
-3) appliquer le diffuseur, qui renverse les amplitudes autour de leur moyenne
-4) recommencer oracle et diffuseur environ $\frac{\pi}{4}\sqrt N$ fois
-5) mesurer
-> Un tour de trop, et la probabilité redescend.
+? Une recherche au hasard teste un cas par seconde et dure une journée. Avec un gain quadratique, on passe à…
++ environ 5 minutes
+- environ 1 heure
+- environ 12 heures
+- environ 1 seconde
+> $\sqrt{86\,400} \approx 294$ essais (p. 251). Le gain est réel, mais il n'est pas exponentiel.
+
+? Pour une recherche sans structure, que sait-on de l'algorithme de Grover ?
++ aucun algorithme quantique ne fait mieux
+- son gain est exponentiel
+- il échoue s'il y a plusieurs solutions
+- il se passe d'oracle
+> Un gain quadratique est démontré optimal (p. 225). Avec plusieurs solutions, il marche aussi, et même plus vite (p. 250).
+
+? Quelles critiques adresse-t-on à l'algorithme de Grover ? Coche tout ce qui convient.
++ construire l'oracle peut coûter autant que résoudre
++ une base de données demanderait une mémoire quantique
++ il faut intriquer un grand nombre de qubits
+- son gain n'a jamais été démontré
+- il ne rend la solution qu'une fois sur deux
+> Les trois premières sont dans le cours (p. 253). Le gain quadratique, lui, ne fait pas débat.
+
+# cles | Distribuer une clé quantique
+une: BB84 : Alice code chaque bit dans une base tirée au hasard ; on ne garde que les bits où Bob a mesuré dans la même base.
+casse: Se tromper de base donne un résultat au hasard, et change le photon. C'est ce qui trahit Eve, et ce qui fait jeter la moitié des bits.
+ref: Calcul quantique, p. 256-267
+
+% quBB84
+
+? Dans BB84, Alice veut envoyer le bit 1 avec la base $(\ket+, \ket-)$. Quel photon émet-elle ?
++ $\ket-$
+- $\ket+$
+- $\ket1$
+- $\ket0$
+> Dans chaque base, le premier état code 0 et le second code 1 (p. 259-260).
+
+? Dans BB84, que révèlent Alice et Bob sur le canal public ?
++ les bases qu'ils ont choisies
+- les bits de la clé finale
+- les états des photons reçus
+- rien du tout
+> Eve l'entend, mais trop tard : les photons sont déjà mesurés (p. 259). Les bits, eux, ne sortent que s'ils sont sacrifiés pour le contrôle.
+
+? Dans BB84, Bob a mesuré un photon dans une autre base qu'Alice. Que fait-on de ce bit ?
++ on le jette
+- on l'inverse
+- on le garde tel quel
+- Alice le renvoie dans l'autre base
+> Bob a lu 0 ou 1 au hasard : ce bit ne dit rien (p. 259-260). En moyenne, on jette ainsi la moitié des photons.
+
+? Range les étapes de BB84.
+1) Alice tire au hasard des bits et des bases
+2) elle envoie un photon par bit
+3) Bob mesure chaque photon dans une base au hasard
+4) ils publient leurs bases
+5) ils jettent les bits où les bases diffèrent
+6) ils sacrifient quelques bits restants pour chercher Eve
+> Le canal public ne sert qu'à partir de la quatrième étape (p. 259-262).
+
+? Dans BB84, Eve mesure chaque photon dans une base au hasard, puis renvoie à Bob ce qu'elle a lu. Alice et Bob comparent un bit pour lequel ils avaient la même base. Quelle est la probabilité qu'il soit faux ?
+= 25 ; u=%
+> Eve se trompe de base une fois sur deux ; Bob lit alors au hasard, donc faux une fois sur deux. Plus on compare de bits, plus elle a de mal à passer inaperçue.
+
+? Dans B92, Alice envoie $\ket0$ pour le bit 0 et $\ket+$ pour le bit 1. Bob détecte $\ket-$. Quel bit Alice a-t-elle envoyé ?
++ 0
+- 1
+- on ne peut pas savoir
+> $\ket+$ ne donne jamais $\ket-$, donc c'était $\ket0$ (p. 263). Chaque détection de Bob exclut un des deux états, et désigne donc l'autre.
+
+? Dans E91, Alice et Bob partagent des paires $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$. Ils mesurent tous les deux dans la base $(\ket+, \ket-)$. Que constatent-ils ?
++ leurs résultats sont toujours égaux
+- leurs résultats sont toujours opposés
+- leurs résultats sont sans rapport
+- ils lisent toujours $\ket+$
+> La même paire s'écrit aussi $\frac{1}{\sqrt2}(\ket{++} + \ket{--})$ (p. 264). Chacun lit au hasard, mais ils lisent la même chose.
+
+? Dans E91, comment Alice et Bob voient-ils qu'Eve a espionné les photons ?
++ un test de Bell échoue
+- les photons arrivent en retard
+- la clé contient trop de 1
+- Eve doit annoncer ses bases
+> En mesurant, Eve détruit l'intrication, et ce sont justement les inégalités de Bell qui la révèlent (p. 267).
+
+# erreurs | Corriger sans regarder
+une: On étale un qubit sur trois : $\alpha\ket{000} + \beta\ket{111}$ ; deux ancillas disent quel qubit a basculé, sans rien dire de $\alpha$ et $\beta$.
+casse: Le code à 3 qubits ne corrige qu'une seule erreur à la fois, et d'un seul type. Contre $X$, $Y$ et $Z$, on empile deux codes : 9 qubits.
+ref: Calcul quantique, p. 268-282
+
+% quSyndrome
+
+% quEchec
+
+? On code $\ket0$ par $\ket{000}$ et $\ket1$ par $\ket{111}$. La mesure donne 010. Quelle valeur garde-t-on ?
++ 0
+- 1
+- 2
+- on recommence
+> On suit la majorité (p. 271) : un seul bit a sans doute basculé.
+
+? Que comparent les deux ancillas du code à trois qubits ?
++ des qubits voisins, deux à deux
+- chaque qubit avec sa valeur de départ
+- $\alpha$ et $\beta$
+- le premier et le dernier qubit, deux fois
+> L'une compare les qubits 1 et 2, l'autre les qubits 2 et 3 (p. 276). Elles répondent « égaux » ou « différents », jamais la valeur elle-même.
+
+? On mesure les ancillas du code à trois qubits. Pourquoi l'état $\alpha\ket{000} + \beta\ket{111}$ survit-il ?
++ la réponse est la même pour ses deux termes
+- les ancillas ne sont pas mesurées pour de vrai
+- $\alpha$ et $\beta$ sont connus d'avance
+- la mesure se fait dans la base de Bell
+> Dans $\ket{000}$ comme dans $\ket{111}$, les voisins sont égaux (p. 276-277). La mesure ne permet pas de choisir entre les deux, donc elle n'effondre rien.
+
+? Chaque qubit physique bascule avec la probabilité $p = 0{,}1$. Quelle est la probabilité que le code à trois qubits se trompe ?
+= 2,8 ; tol=0.03 ; u=%
+> Il se trompe à partir de deux erreurs : $3p^2 - 2p^3 = 0{,}03 - 0{,}002$ (p. 273). Mieux que 10 %, et l'écart se creuse quand $p$ diminue.
+
+? Comment utiliser le code à trois qubits contre des erreurs de phase $Z$ ?
++ en plaçant des portes $H$ avant et après la zone d'erreur
+- en plaçant des portes $X$ avant et après la zone d'erreur
+- en mesurant les trois qubits
+- en retirant une ancilla
+> $HZH = X$ : entre deux rangées de $H$, une erreur de phase se comporte comme un bit flip (p. 278-280).
+
+? Pour protéger un qubit à la fois contre $X$, $Y$ et $Z$, on empile deux codes à trois qubits, l'un contre les bits, l'autre contre les phases. Combien de qubits physiques cela demande-t-il ?
+= 9
+> Chacun des trois qubits du premier code est lui-même codé sur trois (p. 281-282). C'est cher : neuf qubits physiques pour un seul qubit utile.
+
+? Range les étapes d'une correction d'erreur.
+1) coder le qubit sur trois avec deux CNOT
+2) une erreur frappe un des qubits
+3) les ancillas comparent les voisins
+4) on applique $X$ sur le qubit désigné
+5) on décode
+> Coder, erreur, réparer, décoder (p. 270 et 274-277). On répare sans jamais avoir su quel était l'état.
+
+# complexite | P, NP et compagnie
+une: P : on trouve vite. NP : on vérifie vite. NP-complet : dans NP, et tout problème de NP s'y ramène.
+casse: NP ne veut pas dire « non polynomial », mais « polynomial non déterministe ». Tout problème de P est aussi dans NP.
+ref: Calcul quantique, p. 285-292
+
+? Que garantit l'appartenance d'un problème à NP ?
++ une solution proposée se vérifie en temps polynomial
+- aucun algorithme polynomial ne le résout
+- son temps de calcul est exponentiel
+- un ordinateur quantique le résout vite
+> C'est la définition (p. 286). Trouver peut être dur, mais vérifier est facile.
+
+? Pourquoi factoriser un produit de deux nombres premiers est-il un problème de NP ?
++ une multiplication suffit à vérifier la réponse
+- l'algorithme de Shor le résout
+- il faut tester tous les diviseurs
+- les nombres premiers sont en nombre infini
+> $62\,062\,883 = 7\,877 \times 7\,879$ : dur à trouver, immédiat à vérifier (p. 287).
+
+? Un problème est NP-difficile quand…
++ tout problème de NP s'y ramène en temps polynomial
+- il n'a aucune solution
+- il est plus lent que tous les autres
+- on ne sait pas vérifier ses solutions
+> S'il est lui-même dans NP, on dit qu'il est NP-complet (p. 289).
+
+! V Tout problème de P est aussi dans NP.
+> Si on sait trouver la solution en temps polynomial, on sait vérifier une réponse : il suffit de refaire le calcul (p. 286-288).
+
+? On trouve un algorithme polynomial pour un seul problème NP-complet. Que se passe-t-il pour les autres problèmes de NP ?
++ ils deviennent tous polynomiaux
+- rien : chaque problème est à part
+- seuls les problèmes de graphes en profitent
+- ils deviennent impossibles à vérifier
+> Tous s'y ramènent par une transformation elle-même polynomiale (p. 289). On aurait alors P = NP.
+
+? Parmi ces problèmes, pris dans leur version « oui ou non », lesquels sont NP-complets ? Coche tout ce qui convient.
++ SAT
++ le plus grand ensemble indépendant (MIS)
++ QUBO
+- calculer un PGCD
+- inverser une matrice
+- tester si un nombre est premier
+> Les trois derniers sont dans P, même le test de primalité, avec l'algorithme AKS (p. 287 et 289). Trouver la meilleure solution de MIS ou de QUBO, et pas seulement répondre « oui » ou « non », est NP-difficile.
+
+? Associe chaque nom à son apport.
+& Cook, 1971 => il existe des problèmes NP-complets
+& Karp, 1972 => une liste de 21 problèmes NP-complets
+& Shor => factoriser vite avec un ordinateur quantique
+& Grover => chercher parmi $N$ cas en $\sqrt N$ essais
+> Cook ouvre la voie avec SAT, puis Karp montre que 21 problèmes connus se ramènent les uns aux autres (p. 289-292).
+
+? Quelle classe rassemble les problèmes qu'un ordinateur quantique résout efficacement ?
++ BQP
+- NP
+- P
+- NPC
+> Elle contient P, et aussi la factorisation, grâce à Shor (p. 288). On pense qu'elle ne contient pas les problèmes NP-complets, mais personne ne l'a démontré.
+
+# adiabatique | Calculer en douceur
+une: $H(s) = (1 - s) H_B + s H_P$ : si on passe assez lentement de $H_B$ à $H_P$, le système reste dans son état fondamental, celui de plus basse énergie.
+casse: Trop vite, ou avec un écart trop petit entre les niveaux d'énergie, le système quitte l'état fondamental et la réponse est fausse.
+ref: Calcul quantique, p. 293-304
+
+% quNiveau
+
+% quMelange
+
+? Dans l'équation $H\Psi = E\Psi$, que représente $E$ ?
++ une valeur propre de $H$, une énergie
+- l'opérateur d'évolution
+- la probabilité de mesurer $\Psi$
+- la norme de $\Psi$
+> Résoudre l'équation de Schrödinger stationnaire, c'est diagonaliser $H$ (p. 295). La plus petite valeur propre est l'énergie de l'état fondamental.
+
+? Que désigne « l'état de base » d'un hamiltonien, dans le cours ?
++ son état de plus basse énergie
+- l'état $\ket{00\cdots0}$
+- n'importe quel vecteur de la base
+- l'état où l'on prépare les qubits
+> On dit aussi « état fondamental » (p. 302 et 366). À ne pas confondre avec les états de base $\ket{00}$, $\ket{01}$, etc. d'un registre.
+
+? $U(t) = e^{-iHt}$ est unitaire. Pourquoi ?
++ parce que $H$ est hermitienne
+- parce que $H$ est unitaire
+- parce que $t$ est positif
+- parce que $H$ est diagonale
+> $U^\dagger = e^{+iH^\dagger t} = e^{+iHt}$ si $H^\dagger = H$, et le produit donne $I$ (p. 300). C'est pour cela que les portes quantiques sont toutes unitaires.
+
+? Quelles conditions demande le théorème adiabatique ? Coche tout ce qui convient.
++ une évolution assez lente
++ un écart net entre l'énergie fondamentale et les autres
+- un hamiltonien qui ne change jamais
+- un système à très haute température
+- un état de départ choisi au hasard
+> Énoncé par Born et Fock en 1928 (p. 301). Si l'écart se resserre, il faut ralentir encore.
+
+? Range les étapes d'un calcul quantique adiabatique.
+1) coder le problème dans un hamiltonien $H_P$
+2) préparer l'état fondamental d'un hamiltonien simple $H_B$
+3) passer lentement de $H_B$ à $H_P$
+4) mesurer l'état final
+> On ne cherche pas la solution, on y glisse (p. 302). L'état fondamental de $H_P$ code la réponse.
+
+? On passe de $H_B$ à $H_P$ avec $H = (1 - s) H_B + s H_P$. Que vaut $s$ au début et à la fin ?
++ 0, puis 1
+- 1, puis 0
+- 0, puis $2\pi$
+- $-1$, puis 1
+> Au début, seul compte $H_B$, dont on connaît l'état fondamental (p. 304). À la fin, seul reste le problème.
+
+? Sur quelle machine tourne le recuit simulé, inventé en 1983 ?
++ un ordinateur classique
+- un annealer quantique
+- un ordinateur à atomes neutres
+- un four de forgeron
+> C'est un algorithme qui imite la métallurgie : refroidir lentement pour atteindre l'énergie la plus basse (p. 303). Le recuit quantique, lui, demande une machine spéciale, comme celles de D-Wave.
+
+? Range les étapes qui montrent que l'évolution conserve la norme.
+1) $i \frac{d\Psi}{dt} = H\Psi$, avec $H$ hermitienne et constante
+2) donc $\Psi(t) = e^{-iHt}\, \Psi(0)$
+3) l'inverse de $e^{-iHt}$ est $e^{iHt}$, qui est aussi son adjoint
+4) donc $\|\Psi(t)\| = \|\Psi(0)\|$
+> Hermitien pour l'énergie, unitaire pour l'évolution (p. 298-300). Ici, la constante $\hbar$ est cachée dans $H$.
+
+# graphes | Couper, isoler, couvrir
+une: Max-Cut : couper le plus d'arêtes. MIS : le plus grand groupe sans voisins. MVC : le plus petit groupe qui touche toutes les arêtes.
+casse: MIS et MVC sont le même problème vu des deux côtés : les sommets hors d'un MIS forment une couverture minimale.
+ref: Calcul quantique, p. 305-311 et 320-322
+
+% quCoupe
+
+% quMis
+
+? Dans Max-Cut, quand dit-on qu'une arête est coupée ?
++ ses deux bouts sont dans des groupes différents
+- ses deux bouts sont dans le même groupe
+- on l'a retirée du graphe
+- son poids est maximal
+> On partage les sommets en deux groupes, et on additionne le poids des arêtes qui passent de l'un à l'autre (p. 306).
+
+? Qu'est-ce qu'un ensemble indépendant dans un graphe ?
++ des sommets sans aucune arête entre eux
+- des sommets tous reliés entre eux
+- des sommets qui touchent toutes les arêtes
+- des arêtes sans sommet commun
+> MIS cherche le plus grand (p. 308). Des sommets tous reliés entre eux, c'est une clique.
+
+? Un graphe a 10 sommets, et son plus grand ensemble indépendant en compte 4. Combien de sommets faut-il au minimum pour toucher toutes les arêtes ?
+= 6
+> Les 6 sommets restants touchent toutes les arêtes, sinon une arête relierait deux des 4 autres (p. 309). MVC et MIS sont duaux.
+
+? Sur quels graphes Max-Cut se résout-il en temps polynomial ?
++ les graphes planaires
+- tous les graphes
+- les graphes à arêtes pondérées
+- aucun graphe connu
+> Sans croisement d'arêtes, le problème se simplifie (p. 307). En général, sa version « oui ou non » est NP-complète.
+
+? Laquelle de ces formules est en forme normale conjonctive (CNF) ?
++ $(a \lor b) \land (\lnot a \lor c)$
+- $(a \land b) \lor (\lnot a \land c)$
+- $\lnot (a \lor b) \land c$
+- $a \lor (b \land c)$
+> Des « ou » à l'intérieur, des « et » entre les clauses, et la négation seulement sur les variables (p. 310-311).
+
+? Que sait-on de 2-SAT et de 3-SAT ?
++ 2-SAT est dans P, 3-SAT est NP-complet
+- 2-SAT est NP-complet, 3-SAT est dans P
+- tous les deux sont dans P
+- tous les deux sont NP-complets
+> Un seul littéral de plus par clause change tout (p. 311). Et SAT se ramène toujours à 3-SAT.
+
+? On change une formule 3-SAT de $m$ clauses en graphe : un triangle par clause, et une arête entre chaque variable et sa négation. Quand la formule est-elle satisfiable ?
++ quand le plus grand ensemble indépendant a $m$ sommets
+- quand le graphe est planaire
+- quand le graphe n'a pas de triangle
+- quand la coupe maximale vaut $m$
+> Un sommet choisi par triangle, c'est un littéral vrai par clause ; les arêtes $x$ – $\lnot x$ interdisent les contradictions (p. 320-322).
+
+# qubo | Tout ramener à QUBO
+une: QUBO : trouver le vecteur de bits $x$ qui minimise $x^T Q x$ ; les contraintes deviennent des pénalités ajoutées au coût.
+casse: Il n'y a pas de contrainte dans un QUBO : une pénalité trop faible laisse gagner une solution interdite.
+ref: Calcul quantique, p. 312-329
+
+% quQubo
+
+% quPenalite
+
+? Que veut dire le U de QUBO ?
++ sans contrainte
+- unitaire
+- universel
+- uniforme
+> *Quadratic Unconstrained Binary Optimisation* (p. 312). Les contraintes du vrai problème entrent dans la fonction de coût, sous forme de pénalités.
+
+? On multiplie la matrice $Q$ d'un QUBO par 5. Que devient la meilleure solution $x$ ?
++ elle ne change pas
+- elle est multipliée par 5
+- ses bits sont inversés
+- elle devient la pire solution
+> Tous les coûts sont multipliés par 5, donc leur ordre est le même (p. 312). Avec un facteur négatif, le minimum deviendrait un maximum.
+
+? Dans un QUBO, $Q$ est diagonale. Comment choisir le bit $x_i$ pour minimiser le coût ?
++ $x_i = 1$ si $Q_{ii} < 0$, et 0 sinon
+- $x_i = 1$ si $Q_{ii} > 0$, et 0 sinon
+- $x_i = 1$ pour tous les bits
+- $x_i = 0$ pour tous les bits
+> Le coût vaut $\sum_i Q_{ii} x_i$ : on prend les termes négatifs, on laisse les autres (p. 312). Chaque bit se décide seul, sans rien demander aux voisins.
+
+? $x$ et $y$ sont deux bits, et on veut $x + y \ge 1$. Quelle pénalité ajouter au coût ?
++ $1 - x - y + xy$
+- $x + y - 1$
+- $xy$
+- $1 - xy$
+> Elle vaut 1 seulement si $x = y = 0$, et 0 dans les trois autres cas (p. 318-319). $xy$ interdirait au contraire de prendre les deux.
+
+? Max-Cut en QUBO : $x_i = 1$ si le sommet $i$ est dans le groupe $E$. Quand le terme $W_{ij}\, x_i (1 - x_j)$ compte-t-il ?
++ quand $i$ est dans $E$ et pas $j$
+- quand $i$ et $j$ sont dans $E$
+- quand ni $i$ ni $j$ n'est dans $E$
+- quand $i$ et $j$ sont voisins
+> Ce sont exactement les arêtes coupées (p. 317). En développant, on trouve bien une forme quadratique plus une forme linéaire.
+
+? Dans un QUBO, on veut qu'exactement un des bits $x_1, x_2, x_3$ vaille 1. Quelle pénalité ajouter ?
++ $(1 - x_1 - x_2 - x_3)^2$
+- $1 - x_1 - x_2 - x_3$
+- $x_1 x_2 x_3$
+- $(x_1 + x_2 + x_3)^2$
+> Le carré est nul seulement si la somme vaut 1. C'est ainsi que le voyageur de commerce impose un seul départ par ville (p. 326).
+
+? Associe chaque fabricant à la physique de ses qubits.
+& D-Wave => des boucles supraconductrices
+& Pasqal => des atomes froids tenus par des lasers
+& Quandela => des photons
+> D-Wave cherche le minimum d'un QUBO, Pasqal vise plutôt MIS (p. 285 et 329).
+
+# pasqal | Ising et les atomes neutres
+une: Ising : $E = -\sum J_{ij}\, \sigma_i \sigma_j - B \sum \sigma_i$, avec $\sigma = \pm1$. Chez Pasqal, deux atomes proches ne peuvent pas être excités ensemble : c'est MIS.
+casse: La machine ne connaît que les graphes unitaires, où deux sommets sont reliés s'ils sont proches. Pour les autres, il faut ajouter des atomes.
+ref: Calcul quantique, p. 330-345
+
+% quIsing
+
+% quDisque
+
+? Dans le modèle d'Ising, avec $J > 0$ et sans champ, quelle est la configuration la plus basse en énergie pour deux spins voisins ?
++ deux spins égaux
+- deux spins opposés
+- deux spins nuls
+- toutes se valent
+> Le terme $-J \sigma_i \sigma_j$ vaut $-J$ si les spins sont égaux, $+J$ sinon (p. 334). C'est ce qui aimante un matériau, même sans champ extérieur.
+
+? Comment passer d'un spin d'Ising $\sigma \in \{-1, +1\}$ à un bit de QUBO $x \in \{0, 1\}$ ?
++ $x = (1 + \sigma)/2$
+- $x = \sigma^2$
+- $x = |\sigma|$
+- $x = \sigma - 1$
+> Un changement de variable affine garde une forme quadratique : Ising et QUBO sont le même problème sous deux habits (p. 334 et 341).
+
+? Que se passe-t-il avec le blocage de Rydberg ?
++ deux atomes proches ne sont jamais excités ensemble
+- deux atomes proches sont toujours excités ensemble
+- les atomes proches se collent l'un à l'autre
+- les atomes ne répondent plus au laser
+> Leurs électrons se repoussent trop fort pour que le laser les excite tous les deux (p. 337). Ils se retrouvent intriqués, dans $\frac{1}{\sqrt2}(\ket{01} + \ket{10})$.
+
+? Quel problème une machine à atomes neutres résout-elle presque naturellement ?
++ le plus grand ensemble indépendant
+- la factorisation
+- la coupe maximale
+- le voyageur de commerce
+> Les atomes excités n'ont jamais de voisin excité : c'est exactement un ensemble indépendant (p. 337).
+
+? Dans un graphe unitaire, quand deux sommets sont-ils reliés ?
++ quand leur distance est inférieure à un rayon fixé
+- quand leur distance vaut exactement 1
+- quand ils ont le même nombre de voisins
+- quand leurs poids sont égaux
+> Le graphe se lit sur la position des atomes (p. 337-338). On programme donc la machine en choisissant où poser les atomes.
+
+? L'interaction entre deux atomes varie comme $1/d^6$. On double leur distance. Par combien l'interaction est-elle divisée ?
+= 64
+> $2^6 = 64$ (p. 339). Avec une chute aussi raide, tout se passe comme s'il y avait un rayon : très fort en dedans, presque rien au-delà.
+
+? Un graphe ne peut pas se dessiner comme un graphe unitaire. Comment le traiter sur une machine à atomes neutres ?
++ en ajoutant une chaîne paire d'atomes auxiliaires
+- en supprimant les arêtes gênantes
+- en rapprochant tous les atomes
+- en augmentant la puissance des lasers
+> On résout MIS sur le graphe agrandi, puis on oublie les atomes ajoutés (p. 342-345). C'est le cas du graphe de Moser et du pentagramme.
+
+! V Au-dessus de la température de Curie, un matériau ferromagnétique perd son aimantation.
+> L'agitation thermique désordonne les spins : il devient paramagnétique (p. 332). C'est une transition de phase.
+
+# vqe | VQE : descendre vers l'énergie minimale
+une: $\bra\Psi H \ket\Psi \ge E_0$ : un circuit réglable prépare $\ket{\Psi(\theta)}$, on mesure son énergie, et un optimiseur classique change $\theta$.
+casse: Rien ne dit que $E_0$ est atteinte : si le circuit ne sait pas fabriquer l'état fondamental, on s'arrête au-dessus.
+ref: Calcul quantique, p. 347-359
+
+% quPaulis
+
+% quEnergie
+
+? $E_0$ est la plus petite valeur propre de $H$. Que sait-on de $\bra\psi H \ket\psi$, pour un état $\ket\psi$ quelconque ?
++ elle est supérieure ou égale à $E_0$
+- elle est égale à $E_0$
+- elle est inférieure ou égale à $E_0$
+- elle est nulle
+> C'est une moyenne des valeurs propres, qui ne peut pas passer sous la plus petite (p. 348-350). Chercher $E_0$, c'est donc chercher un minimum.
+
+? Récite : pourquoi $\bra\psi H \ket\psi$ est toujours au moins égal à $E_0$ ?
+* $H$ est hermitienne : $\ket\psi = \sum_j \alpha_j \ket{\varphi_j}$, sur une base orthonormée de vecteurs propres.
+* Les termes croisés disparaissent : $\bra\psi H \ket\psi = \sum_j |\alpha_j|^2 E_j$.
+* Chaque $E_j \ge E_0$, et $\sum_j |\alpha_j|^2 = 1$.
+* Donc la somme vaut au moins $E_0$, avec égalité quand $\ket\psi$ est l'état fondamental.
+
+? Dans VQE, quel est le travail de la machine classique ?
++ choisir les angles du prochain circuit
+- préparer l'état $\ket{\Psi(\theta)}$
+- mesurer les qubits
+- diagonaliser $H$
+> L'ordinateur quantique prépare l'état et donne l'énergie, le HPC optimise (p. 355 et 358). C'est l'exemple type d'un algorithme hybride.
+
+? Sous quelle forme écrit-on $H$ pour pouvoir mesurer son énergie ?
++ une somme de produits de matrices de Pauli
+- un produit de portes CNOT et $H$
+- une matrice diagonale
+- une exponentielle de matrice
+> Chaque terme se mesure à part, puis on fait la somme pondérée (p. 351).
+
+? La machine ne mesure qu'en 0 et 1, donc selon $Z$. Que faire juste avant la mesure pour obtenir $\bra\psi Y \ket\psi$ ?
++ appliquer $S^\dagger$, puis $H$
+- appliquer $H$, puis $S^\dagger$
+- appliquer $Y$
+- appliquer $H$ seule
+> $Y = S H Z H S^\dagger$ : on mesure $Z$ sur l'état $H S^\dagger \ket\psi$ (p. 353). Pour $X$, la porte $H$ seule suffit.
+
+? Pourquoi veut-on un ansatz peu profond ?
++ pour limiter le bruit et la décohérence
+- pour avoir plus de paramètres
+- pour se passer d'optimiseur
+- pour que $H$ reste hermitienne
+> Chaque porte de plus ajoute des erreurs (p. 359). Il faut pourtant assez de paramètres pour approcher l'état fondamental : tout est dans le compromis.
+
+? Range un tour de boucle de VQE.
+1) choisir des angles $\theta$
+2) préparer $\ket{\Psi(\theta)}$ avec le circuit
+3) mesurer l'énergie $C(\theta)$
+4) donner cette énergie à l'optimiseur, qui propose d'autres angles
+> On recommence jusqu'à ce que l'énergie ne baisse plus (p. 358).
+
+? Quelle porte se cache derrière $\frac12\left(I \otimes I + Z \otimes I + I \otimes X - Z \otimes X\right)$ ?
++ CNOT
+- CZ
+- SWAP
+- $H \otimes H$
+> $\frac12(I + Z) = \ket0\bra0$ et $\frac12(I - Z) = \ket1\bra1$ : rien si le premier qubit vaut 0, $X$ s'il vaut 1 (p. 351).
+
+# qaoa | QAOA : un annealer en portes
+une: On alterne $e^{-i\beta H_B}$ et $e^{-i\gamma H_P}$, $p$ fois, en partant de $\ket+$ partout ; un optimiseur classique règle les angles.
+casse: Plus $p$ est grand, mieux on suit l'évolution adiabatique, mais plus le circuit est profond et bruité.
+ref: Calcul quantique, p. 361-372
+
+% quQaoa
+
+% quDoubleZ
+
+? Qu'est-ce que QAOA imite, avec des portes ?
++ un annealer adiabatique
+- l'algorithme de Grover
+- une transformée de Fourier
+- un code correcteur
+> On découpe l'évolution de $H_B$ vers $H_P$ en petites tranches, et chaque tranche devient un bout de circuit (p. 361-364).
+
+? $A$ et $B$ ne commutent pas. Par quoi remplace-t-on $e^{i(A + B)t}$ dans QAOA ?
++ $e^{iAt}\, e^{iBt}$, si $t$ est petit
+- $e^{iAt}\, e^{iBt}$, pour tout $t$
+- $e^{iAt} + e^{iBt}$, si $t$ est petit
+- $e^{iABt}$, si $t$ est petit
+> C'est la formule de Trotter, avec une erreur en $t^2$ (p. 364). Si $A$ et $B$ commutaient, elle serait exacte.
+
+? Dans quel état commence le circuit de QAOA ?
++ $\ket+$ sur chaque qubit
+- $\ket0$ sur chaque qubit
+- $\ket1$ sur chaque qubit
+- un état de Bell
+> C'est l'état fondamental de $H_B = -\sum_j X_j$, facile à préparer avec des portes $H$ (p. 365-366). Le recuit part du même endroit.
+
+? Quel circuit réalise $e^{-i\, Z \otimes Z\, t}$ sur deux qubits ?
++ CNOT, $R_Z(2t)$ sur la cible, CNOT
+- CNOT, $R_X(2t)$ sur la cible, CNOT
+- $R_Z(2t)$ sur chacun des deux qubits
+- CZ, $R_Z(t)$ sur la cible, CZ
+> Le premier CNOT calcule $a \oplus b$, la rotation met la phase voulue, le second remet le qubit en place (p. 369).
+
+? Quelle porte réalise $e^{-iXt}$ ?
++ $R_X(2t)$
+- $R_X(t)$
+- $R_X(t/2)$
+- $X$
+> $R_X(\theta) = e^{-i\theta X/2}$, donc $\theta = 2t$ (p. 367). C'est l'éternel facteur 2 des rotations.
+
+? Dans QAOA, $e^{-i\gamma H_P}$ est diagonale. Si on l'appliquait seule, que changerait-elle aux probabilités de mesure ?
++ rien
+- elle ferait sortir la bonne solution
+- elle les rendrait toutes égales
+- elle les inverserait
+> Elle ne touche qu'aux phases. Ce sont les rotations de $e^{-i\beta H_B}$ qui transforment ces phases en probabilités (p. 366-367).
+
+? Quelle quantité l'optimiseur classique de QAOA cherche-t-il à rendre minimale ?
++ l'énergie $\bra\Phi H_P \ket\Phi$
+- l'énergie $\bra\Phi H_B \ket\Phi$
+- le nombre de couches $p$
+- la profondeur du circuit
+> $H_P$ code le problème, et ses basses énergies sont les bonnes solutions (p. 371). $H_B$ ne sert qu'à mélanger.
+
+? On augmente le nombre $p$ de couches de QAOA. Quels effets attend-on ? Coche tout ce qui convient.
++ le circuit est plus profond
++ il y a plus d'angles à régler
++ on suit mieux l'évolution adiabatique
+- il faut plus de qubits
+- on peut se passer d'optimiseur
+> Chaque couche ajoute un angle $\beta$ et un angle $\gamma$, sur les mêmes qubits (p. 366 et 370).
+
+# chsh | Bell et le jeu CHSH
+une: Alice et Bob gagnent si $a \oplus b = x \land y$ : 75 % au mieux sans intrication, $\cos^2(\pi/8) \approx 85$ % avec une paire intriquée.
+casse: L'intrication ne permet pas de communiquer : chacun lit toujours 0 ou 1 une fois sur deux. C'est l'accord entre les deux qui change.
+ref: Calcul quantique, p. 374-391
+
+% quChsh
+
+% quPolariseur
+
+? Au jeu CHSH, l'arbitre donne un bit $x$ à Alice et un bit $y$ à Bob, qui répondent $a$ et $b$. Quand gagnent-ils ?
++ quand $a \oplus b = x \land y$
+- quand $a \land b = x \oplus y$
+- quand $a = x$ et $b = y$
+- quand $a \oplus b = x \oplus y$
+> Ils doivent donc répondre la même chose, sauf quand $x = y = 1$ (p. 383).
+
+? Au jeu CHSH, on gagne si $a \oplus b = x \land y$. Alice et Bob répondent toujours 0, et l'arbitre tire $x$ et $y$ au hasard. Quelle part des parties gagnent-ils ?
+= 75 ; u=%
+> $a \oplus b = 0$ est la bonne réponse, sauf quand $x = y = 1$ : trois cas sur quatre. On démontre qu'aucune stratégie classique ne fait mieux (p. 383).
+
+? Avec une paire intriquée, quelle est la probabilité de gagner au jeu CHSH ?
++ $\cos^2(\pi/8)$, environ 85 %
+- $\cos^2(\pi/4)$, soit 50 %
+- $\cos^2(\pi/6)$, soit 75 %
+- $\cos^2(0)$, soit 100 %
+> C'est mieux que les 75 % classiques, sans être une victoire certaine (p. 391).
+
+? $P(A^+ C^-) \le P(A^+ B^-) + P(B^+ C^-)$ : sur quelle idée repose cette inégalité de Bell ?
++ chaque objet a des propriétés fixées d'avance
+- les deux photons sont intriqués
+- la mesure change l'état mesuré
+- les polariseurs sont tous parallèles
+> C'est vrai pour des enfants avec bonnet, écharpe et lunettes (p. 374-378). Les photons désobéissent : leurs réponses n'étaient pas écrites d'avance.
+
+? Trois polariseurs à 0°, 22,5° et 45° : l'inégalité de Bell exige $\sin^2 45° \le 2 \sin^2 22{,}5°$. Que donne le calcul ?
++ $0{,}50 \le 0{,}29$ : elle est violée
+- $0{,}50 \le 0{,}71$ : elle est respectée
+- $0{,}15 \le 0{,}29$ : elle est respectée
+- $0{,}85 \le 0{,}50$ : elle est violée
+> $\sin^2 45° = 0{,}5$ et $\sin^2 22{,}5° \approx 0{,}146$ (p. 379). Aucune variable cachée locale ne peut expliquer la polarisation.
+
+? Quel circuit fabrique $\frac{1}{\sqrt2}(\ket{00} - \ket{11})$ à partir de $\ket{00}$ ?
++ $H$, CNOT, puis $Z$ sur un des qubits
+- $H$, puis CNOT
+- CNOT, puis $H$
+- $H$ sur les deux qubits, puis CZ
+> $H$ et CNOT donnent $\frac{1}{\sqrt2}(\ket{00} + \ket{11})$, et $Z$ change le signe de $\ket{11}$ (p. 384). C'est la paire qu'Alice et Bob emportent avec eux.
+
+! F Grâce à une paire intriquée, Alice peut envoyer un message à Bob instantanément.
+> Quoi qu'Alice fasse, Bob lit 0 ou 1 une fois sur deux. Il faut comparer les deux listes de résultats pour voir l'intrication, et cela passe par un canal classique.
+
+? Récite : pourquoi la stratégie quantique gagne avec la même probabilité dans les quatre cas ?
+* Alice tourne son qubit de $\theta_A = (4x - 1)\pi/16$, Bob de $\theta_B = (4y - 1)\pi/16$.
+* Ils lisent deux bits égaux avec la probabilité $\cos^2(\theta_A + \theta_B)$, différents avec $\sin^2(\theta_A + \theta_B)$.
+* Si $x \land y = 0$, il faut $a = b$, et $\theta_A + \theta_B = \pm\pi/8$ : on gagne avec $\cos^2(\pi/8)$.
+* Si $x = y = 1$, il faut $a \ne b$, et $\theta_A + \theta_B = 3\pi/8$ : $\sin^2(3\pi/8) = \cos^2(\pi/8)$.
+
+# mbqc | Calculer par la mesure
+une: On part de qubits $\ket+$ reliés par des CZ, et c'est la mesure, qubit après qubit, qui fait avancer le calcul.
+casse: Chaque résultat est aléatoire : sans la correction qui en dépend, l'état obtenu n'est pas toujours celui qu'on voulait.
+ref: Calcul quantique, p. 394-420
+
+% quControlZ
+
+% quAvance
+
+? Dans le calcul par la mesure (MBQC), de quoi part-on ?
++ de qubits $\ket+$ reliés par des CZ
+- de qubits $\ket0$ reliés par des CNOT
+- de qubits $\ket0$ indépendants
+- d'un seul qubit $\ket+$
+> C'est le *cluster state* (p. 411). Toute l'intrication est faite avant de commencer ; ensuite, on ne fait que mesurer et corriger.
+
+? Pourquoi peut-on poser les CZ d'un cluster state dans n'importe quel ordre ?
++ elles sont diagonales, donc elles commutent
+- elles sont hermitiennes
+- elles sont leur propre inverse
+- elles ne partagent aucun qubit
+> Un même qubit reçoit pourtant plusieurs CZ (p. 412). Hermitiennes et leur propre inverse, elles le sont aussi, mais ce n'est pas la raison.
+
+? Dans un cluster state, que fait la mesure d'un qubit selon $Z$ ?
++ elle le détache de ses voisins
+- elle fait avancer l'état d'un qubit
+- elle applique une porte $H$
+- elle relie deux lignes
+> On efface ainsi les liens dont le circuit n'a pas besoin (p. 415). Si on lit 1, il reste une petite correction à faire sur les voisins.
+
+? Sur une ligne d'un cluster state, on mesure selon $X$ deux qubits de suite, et on corrige. Que devient l'état porté par la ligne ?
++ il avance de deux qubits, inchangé
+- il avance de deux qubits, transformé par $H$
+- il reste sur place
+- il est détruit
+> Chaque mesure selon $X$ applique $H$ en déplaçant l'état, et $H^2 = I$ (p. 414). C'est la téléportation.
+
+? $W(\theta) = H \begin{pmatrix} 1 & 0 \\ 0 & e^{i\theta} \end{pmatrix}$. Quelle porte obtient-on pour $\theta = 0$ ?
++ $H$
+- $I$
+- $Z$
+- $X$
+> La matrice de phase devient l'identité (p. 410). Toute porte à un qubit s'écrit, à une phase globale près, $W(0) W(\theta_1) W(\theta_2) W(\theta_3)$.
+
+? Un programme MBQC s'écrit $X_2^{S_1}\, M_1^{\theta}\, E_{1,2}$. Par quoi commence-t-on ?
++ l'intrication $E_{1,2}$
+- la mesure $M_1^\theta$
+- la correction $X_2^{S_1}$
+- l'ordre n'a pas d'importance
+> On lit de droite à gauche, comme un produit de matrices (p. 418-419) : on intrique, on mesure, on corrige selon le résultat $S_1$.
+
+? Range un pas de calcul dans un cluster state.
+1) relier le qubit à son voisin avec une CZ
+2) mesurer le qubit selon l'angle choisi
+3) corriger le voisin si le résultat est $-1$
+4) continuer avec le voisin, qui porte l'état transformé
+> L'angle de la mesure décide de la porte (p. 405-409 et 417). Le qubit mesuré, lui, ne sert plus.
+
+? Pourquoi le résultat d'une mesure décide-t-il parfois d'une porte à appliquer ensuite ?
++ pour finir dans le même état quel que soit le tirage
+- pour remettre le qubit mesuré à $\ket0$
+- pour économiser des qubits
+- pour rendre la mesure moins aléatoire
+> Le tirage reste aléatoire, mais la correction efface son effet (p. 398 et 409). C'est la même idée que dans la téléportation.

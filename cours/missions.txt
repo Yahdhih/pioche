@@ -1110,10 +1110,170 @@ cherche: Cherche `addss` et `addps`.
 - `paddd`, une addition d'entiers
 > Changer l'ordre changerait le résultat. `-Ofast` lève l'interdiction.
 
+# q-pdf-intro | Ce que le quantique n'est pas | 10 | pdf | fr | ~/Downloads/main (1).pdf, p. 5 à 10
+de: Cours d'informatique quantique
+cours: quant
+notions: idee
+cherche: Qu'est-ce qui sépare la première révolution quantique de la deuxième ?
+cherche: Quelles idées reçues la page 10 écarte-t-elle ?
+
+# q-pdf-algebre | L'algèbre du cours, crayon en main | 25 | pdf | fr | ~/Downloads/main (1).pdf, p. 16 à 40
+de: Cours d'informatique quantique
+cours: quant
+notions: hermitienne, kronecker, exponentielle
+cherche: Calcule un petit $A \otimes B$ toi-même avant de regarder la page 22.
+cherche: Pourquoi $e^{A+B}$ n'est-il pas toujours égal à $e^A e^B$ ?
+cherche: Quelles matrices ont des valeurs propres de module 1 ?
+
+# q-pdf-qubit | Un qubit, de la mesure à la sphère | 25 | pdf | fr | ~/Downloads/main (1).pdf, p. 44 à 58 et 64 à 70
+de: Cours d'informatique quantique
+cours: quant
+notions: mesure, bloch, kronecker
+cherche: Que reste-t-il de l'état une fois qu'on l'a mesuré ?
+cherche: Pourquoi une phase globale ne se voit-elle jamais ?
+cherche: Place $\ket0$, $\ket1$, $\ket+$ et $\ket-$ sur la sphère, de mémoire.
+
+# q-pdf-portes | Les portes, de X à Fredkin | 20 | pdf | fr | ~/Downloads/main (1).pdf, p. 71 à 89
+de: Cours d'informatique quantique
+cours: quant
+notions: pauli, controle
+cherche: Refais l'échange de deux qubits avec trois CNOT (p. 85).
+cherche: Comment fabrique-t-on une racine carrée de SWAP ?
+
+# q-pdf-matrices | Du dessin à la matrice | 20 | pdf | fr | ~/Downloads/main (1).pdf, p. 91 à 101
+de: Cours d'informatique quantique
+cours: quant
+notions: bell, matrice, observable
+cherche: Écris la matrice 4 × 4 de « H puis CNOT » sans regarder, puis compare avec la page 95.
+cherche: Que lit-on quand on mesure selon $X$ ?
+
+# q-pdf-dj | Deutsch-Jozsa, ligne par ligne | 15 | pdf | fr | ~/Downloads/main (1).pdf, p. 104 à 112
+de: Cours d'informatique quantique
+cours: quant
+notions: deutsch
+cherche: À quelle ligne $f(x)$ passe-t-elle dans le signe ?
+cherche: Refais la fin du calcul pour $f(x) = x$.
+
+# q-pdf-bv | Bernstein-Vazirani, toute la preuve | 25 | pdf | fr | ~/Downloads/main (1).pdf, p. 114 à 128
+de: Cours d'informatique quantique
+cours: quant
+notions: bernstein
+cherche: Que donne une rangée de $H$ sur $\ket y$ ?
+cherche: Pourquoi l'amplitude de $\ket s$ vaut-elle exactement 1 ?
+
+# q-devoir-bv | Refais le devoir en myQLM | 45 | pdf | fr | ~/Downloads/DM_TD-BV.pdf
+de: Cours d'informatique quantique, devoir
+cours: quant
+notions: bernstein, matrice
+cherche: Programme le circuit de l'énoncé : quel secret lis-tu ?
+cherche: Construis l'oracle d'un autre secret, et vérifie qu'il sort du premier coup.
+
+# q-pdf-tele | Pas de copie, mais un transfert | 20 | pdf | fr | ~/Downloads/main (1).pdf, p. 130 à 132 et 157 à 166
+de: Cours d'informatique quantique
+cours: quant
+notions: clonage, teleport
+cherche: Où est la contradiction dans la preuve du non-clonage ?
+cherche: Développe toi-même l'état à trois qubits de la page 160.
+
+# q-pdf-boite | Fabriquer toutes les portes | 30 | pdf | fr | ~/Downloads/main (1).pdf, p. 135 à 154
+de: Cours d'informatique quantique
+cours: quant
+notions: rotations, universel
+cherche: D'où vient le $\frac12$ de $R_X(\theta)$ ?
+cherche: Suis le circuit de Sleator-Weinfurter pour les quatre valeurs des deux contrôles (p. 150).
+
+# q-pdf-qft | De RSA à la transformée de Fourier | 35 | pdf | fr | ~/Downloads/main (1).pdf, p. 170 à 193
+de: Cours d'informatique quantique
+cours: quant
+notions: rsa, qft
+cherche: Fais tourner RSA à la main avec $p = 3$ et $q = 11$.
+cherche: Redessine de mémoire le circuit de la QFT à trois qubits (p. 192).
+
+# q-pdf-shor | De Simon à Shor | 40 | pdf | fr | ~/Downloads/main (1).pdf, p. 195 à 222
+de: Cours d'informatique quantique
+cours: quant
+notions: simon, shor, fractions
+cherche: À quoi sert la mesure des ancillas dans les deux algorithmes ?
+cherche: Factorise 15 avec $a = 2$, du début à la fin.
+cherche: Comment retrouve-t-on $r$ quand il ne divise pas $2^n$ ?
+
+# q-pdf-grover | Grover, et ses critiques | 30 | pdf | fr | ~/Downloads/main (1).pdf, p. 225 à 253
+de: Cours d'informatique quantique
+cours: quant
+notions: diffusion, tours
+cherche: Fais un tour à la main sur quatre cas : que valent les amplitudes ?
+cherche: Pourquoi faut-il savoir s'arrêter ?
+cherche: Quelle critique de la page 253 te paraît la plus forte ?
+
+# q-pdf-cles | BB84, B92, E91 | 15 | pdf | fr | ~/Downloads/main (1).pdf, p. 256 à 267
+de: Cours d'informatique quantique
+cours: quant
+notions: cles
+cherche: Refais le tableau de la page 260 : quels bits restent ?
+cherche: Comment Eve se trahit-elle dans chaque protocole ?
+
+# q-pdf-codes | Trois qubits pour en sauver un | 20 | pdf | fr | ~/Downloads/main (1).pdf, p. 270 à 282
+de: Cours d'informatique quantique
+cours: quant
+notions: erreurs
+cherche: Retrouve $3p^2 - 2p^3$ en comptant les cas.
+cherche: Où place-t-on les portes $H$ contre les erreurs de phase ?
+
+# q-pdf-energie | P, NP et l'état fondamental | 25 | pdf | fr | ~/Downloads/main (1).pdf, p. 285 à 304
+de: Cours d'informatique quantique
+cours: quant
+notions: complexite, adiabatique
+cherche: Quelle différence entre NP-difficile et NP-complet ?
+cherche: Que demande le théorème adiabatique ?
+
+# q-pdf-qubo | Des graphes au QUBO | 35 | pdf | fr | ~/Downloads/main (1).pdf, p. 306 à 329
+de: Cours d'informatique quantique
+cours: quant
+notions: graphes, qubo
+cherche: Écris Max-Cut sur un triangle comme un QUBO.
+cherche: Quelle pénalité interdit de choisir deux sommets voisins ?
+cherche: Comment 3-SAT devient-il un ensemble indépendant ?
+
+# q-pdf-pasqal | Des atomes qui résolvent un graphe | 20 | pdf | fr | ~/Downloads/main (1).pdf, p. 331 à 345
+de: Cours d'informatique quantique
+cours: quant
+notions: pasqal
+cherche: Qu'est-ce que le blocage de Rydberg interdit ?
+cherche: Pourquoi ajoute-t-on les atomes auxiliaires par deux ?
+
+# q-pdf-vqe | VQE, un angle après l'autre | 25 | pdf | fr | ~/Downloads/main (1).pdf, p. 347 à 359
+de: Cours d'informatique quantique
+cours: quant
+notions: vqe
+cherche: Pourquoi l'énergie mesurée ne passe-t-elle jamais sous $E_0$ ?
+cherche: Comment mesure-t-on $X$ et $Y$ quand la machine ne mesure que $Z$ ?
+
+# q-pdf-qaoa | QAOA, couche par couche | 20 | pdf | fr | ~/Downloads/main (1).pdf, p. 361 à 372
+de: Cours d'informatique quantique
+cours: quant
+notions: qaoa
+cherche: Dessine une couche du circuit pour un triangle.
+cherche: Quel est le rôle de $H_B$, et celui de $H_P$ ?
+
+# q-pdf-bell | Des bonnets, des polariseurs et un jeu | 25 | pdf | fr | ~/Downloads/main (1).pdf, p. 374 à 391
+de: Cours d'informatique quantique
+cours: quant
+notions: chsh
+cherche: Refais l'inégalité de la page 379 avec 0°, 30° et 60°.
+cherche: D'où vient l'angle $\pi/8$ ?
+
+# q-pdf-mbqc | Calculer en mesurant | 35 | pdf | fr | ~/Downloads/main (1).pdf, p. 394 à 420
+de: Cours d'informatique quantique
+cours: quant
+notions: mbqc
+cherche: Que devient l'état après deux mesures selon $X$ ?
+cherche: Pourquoi faut-il corriger après chaque mesure ?
+cherche: Dans quel ordre lit-on $X_2^{S_1} M_1^\theta E_{1,2}$ ?
+
 # q-3b1b | Ce qu'est vraiment le calcul quantique | 37 | video | en | https://www.youtube.com/watch?v=RQWpF2Gb-gU
 de: 3Blue1Brown
 cours: quant
-notions: grover, etat
+notions: idee, diffusion, tours
 cherche: Quelle idée fausse attaque-t-il en premier ?
 cherche: Que devient l'état à chaque itération, géométriquement ?
 
@@ -1121,13 +1281,13 @@ cherche: Que devient l'état à chaque itération, géométriquement ?
 + une petite rotation vers la solution
 - une projection sur la bonne réponse
 - un tirage au sort parmi les états
-- une copie de l'état, puis une comparaison
+- une inversion de tous les qubits
 > Elle est faite de deux symétries. D'où l'effet de dépassement si on continue trop longtemps.
 
 # q-shor | L'algorithme de Shor | 18 | video | en | https://www.youtube.com/watch?v=lvTqbM5Dq4Q
 de: minutephysics
 cours: quant
-notions: grover
+notions: shor
 cherche: Comment une période donne-t-elle un facteur ?
 cherche: Quelle étape est quantique, et laquelle est classique ?
 
@@ -1135,47 +1295,27 @@ cherche: Quelle étape est quantique, et laquelle est classique ?
 + le PGCD de $g^{p/2} \pm 1$ avec $N$
 - la racine carrée de $N$
 - $N / p$
-- une transformée de Fourier de $N$
+- la transformée de Fourier de $p$
 > Car $(g^{p/2}-1)(g^{p/2}+1)$ est un multiple de $N$. Et un PGCD se calcule vite, sans rien de quantique.
 
 # q-verita | D'où vient leur puissance ? | 24 | video | en | https://www.youtube.com/watch?v=-UrdExQW0cs
 de: Veritasium
 cours: quant
-notions: grover
+notions: rsa, shor
 cherche: Pourquoi garde-t-on aujourd'hui des messages qu'on ne sait pas lire ?
 cherche: Combien de qubits faudrait-il ?
 
 # q-watrous | Un seul système | 70 | video | en | https://www.youtube.com/watch?v=3-c4xJa7Flk
 de: John Watrous, IBM Quantum, leçon 1
 cours: quant
-notions: etat, portes
+notions: mesure, hermitienne
 cherche: Quelle différence entre un vecteur de probabilités et un vecteur d'état ?
 cherche: Pourquoi les opérations sont-elles unitaires ?
-
-# q-prim | Les primitives V2 | 44 | video | en | https://www.youtube.com/watch?v=OuYz02clnx4
-de: Chris Wood, Qiskit Summer School 2024
-cours: quant
-notions: sampler, estimator, resultats
-cherche: Que contient un PUB ?
-cherche: Pourquoi le résultat a-t-il la forme d'un tableau ?
-
-# q-lanes | Primitives, en codant | 47 | video | en | https://www.youtube.com/watch?v=35ykEg3fG4c
-de: Qiskit, « Coding with Qiskit 1.x »
-cours: quant
-notions: sampler, estimator
-cherche: Quand choisir Estimator plutôt que Sampler ?
-cherche: Où règle-t-on l'atténuation d'erreurs ?
-
-# q-certif | Préparer la certification | 2 | video | en | https://www.youtube.com/watch?v=FbSvk2krtSk
-de: Qiskit
-cours: quant
-notions: patron
-cherche: Quelles ressources officielles sont citées ?
 
 # q-bell | Les 4 états de Bell | 11 | video | en | https://www.youtube.com/watch?v=F1ZihsaAvfM
 de: Chicken Puck
 cours: quant
-notions: etat, portes
+notions: bell
 cherche: Quelle porte ajoute-t-on pour passer d'un état à l'autre ?
 
 ? En partant de $\lvert\Phi^+\rangle$, quelle porte sur un qubit donne $\lvert\Phi^-\rangle = (\lvert00\rangle - \lvert11\rangle)/\sqrt2$ ?
@@ -1185,10 +1325,42 @@ cherche: Quelle porte ajoute-t-on pour passer d'un état à l'autre ?
 - CX
 > X donnerait $\lvert\Psi^+\rangle$, et les deux ensemble $\lvert\Psi^-\rangle$ à une phase près.
 
+# q-intrication | L'intrication quantique | 19 | video | fr | https://www.youtube.com/watch?v=5R6k2mEacZo
+de: ScienceEtonnante, David Louapre
+cours: quant
+notions: bell, mesure
+cherche: Que reprochaient Einstein, Podolsky et Rosen à la théorie ?
+cherche: Qu'est-ce qu'une théorie à variables cachées ?
+
+# q-aspect | Les expériences d'Alain Aspect | 47 | video | fr | https://www.youtube.com/watch?v=28UN70790Do
+de: ScienceEtonnante, David Louapre
+cours: quant
+notions: chsh, mesure
+cherche: Que prédit la mécanique quantique pour deux polariseurs séparés d'un angle ?
+cherche: Pourquoi aucune variable cachée ne fait-elle aussi bien ?
+
+? Deux photons sont intriqués en polarisation. Pourquoi ne peut-on pas décrire leur état photon par photon ?
++ il ne se factorise pas en un produit
+- il change trop vite pour être mesuré
+- les deux photons sont trop éloignés
+- ils n'ont pas la même énergie
+> C'est la définition même de l'intrication : aucun produit de deux états ne donne l'état du couple.
+
+# q-venn | Trois filtres contre Einstein | 18 | video | en | https://www.youtube.com/watch?v=zcqZHYo7ONs
+de: minutephysics et 3Blue1Brown
+cours: quant
+notions: chsh
+cherche: Que se passe-t-il quand on ajoute un filtre entre deux filtres croisés ?
+cherche: Quels nombres ne rentrent pas dans le diagramme ?
+
+? Deux polariseurs croisés à 90° ne laissent rien passer. On en glisse un troisième entre les deux, à 45°. Quelle part de la lumière sortie du premier traverse les deux autres ?
+= 25 ; u=%
+> $\cos^2 45° = \frac12$ à chaque filtre, donc $\frac12 \times \frac12$. Ajouter un obstacle laisse passer plus de lumière.
+
 # q-tele | La téléportation, vraiment | 15 | video | en | https://www.youtube.com/watch?v=jxqnzltpDdE
 de: Qiskit
 cours: quant
-notions: dynamique
+notions: teleport
 cherche: Combien de bits classiques Alice doit-elle envoyer ?
 cherche: Pourquoi est-ce que rien ne va plus vite que la lumière ?
 
@@ -1199,7 +1371,7 @@ cherche: Pourquoi est-ce que rien ne va plus vite que la lumière ?
 # q-bloch | Les portes sont des rotations | 6 | video | en | https://www.youtube.com/watch?v=jkns7_fezk0
 de: The Quantum Explainer
 cours: quant
-notions: portes
+notions: bloch, pauli
 cherche: Autour de quel axe tourne X ? Et Z ?
 cherche: Où est $\lvert+\rangle$ sur la sphère ?
 
@@ -1207,13 +1379,35 @@ cherche: Où est $\lvert+\rangle$ sur la sphère ?
 + X
 - Y
 - Z
-- H
+- S
 > X est un demi-tour autour de l'axe x, et $\lvert+\rangle$ est sur cet axe. Y échange aussi les pôles, mais envoie $\lvert+\rangle$ sur $\lvert-\rangle$.
+
+# q-qft | La QFT expliquée en musique | 18 | video | en | https://www.youtube.com/watch?v=ha5Fs6l-vGk
+de: Katie McCormick, Qiskit
+cours: quant
+notions: qft
+cherche: Quelles portes composent le circuit ?
+cherche: Dans quel algorithme s'en sert-on ensuite ?
+
+# q-bb84 | La cryptographie quantique | 21 | video | fr | https://www.youtube.com/watch?v=V35v6HjG67U
+de: ScienceEtonnante, David Louapre
+cours: quant
+notions: cles, clonage
+cherche: Que fait-on des photons mesurés dans la mauvaise base ?
+cherche: Quel rôle joue le théorème de non-clonage ?
+cherche: Qu'est-ce qui change avec E91 ?
+
+? Pourquoi le théorème de non-clonage protège-t-il BB84 ?
++ Eve ne peut pas garder une copie du photon
+- Bob ne peut pas mesurer deux fois
+- Alice ne peut pas réutiliser une base
+- le canal public ne peut pas être écouté
+> Avec une copie, elle attendrait l'annonce des bases, puis mesurerait dans la bonne. Sans copie, elle doit choisir tout de suite, et se tromper souvent.
 
 # q-qec | Corriger les erreurs en grossissant | 17 | video | en | https://www.youtube.com/watch?v=dVkLNwSTBU0
 de: Google Quantum AI
 cours: quant
-notions: transpiler, taille
+notions: erreurs
 cherche: Qu'est-ce qu'un qubit logique ?
 cherche: Pourquoi un plus grand code n'est-il pas toujours meilleur ?
 
@@ -1221,20 +1415,90 @@ cherche: Pourquoi un plus grand code n'est-il pas toujours meilleur ?
 + l'erreur physique est sous un certain seuil
 - on a plus de 1000 qubits
 - la température est nulle
-- on n'utilise pas de portes à deux qubits
+- le circuit est assez court
 > Au-dessus du seuil, chaque qubit de plus apporte plus d'erreurs qu'il n'en corrige.
+
+# q-pnp | P = NP ? | 27 | video | fr | https://www.youtube.com/watch?v=AgtOCNCejQ8
+de: ScienceEtonnante, David Louapre
+cours: quant
+notions: complexite
+cherche: Pourquoi SAT occupe-t-il une place à part ?
+cherche: Que changerait une preuve que P = NP ?
+
+? Le voyageur de commerce cherche la tournée la plus courte. Sous quelle forme dit-on que ce problème est NP-complet ?
++ existe-t-il une tournée de moins de $L$ kilomètres ?
+- quelle est la tournée la plus courte ?
+- combien de tournées différentes existe-t-il ?
+- quelle est la ville la plus éloignée ?
+> Une question à laquelle on répond oui ou non : on vérifie vite une tournée proposée. Vérifier qu'elle est la plus courte de toutes, on ne sait pas le faire vite.
+
+# q-npc | Les problèmes NP-complets | 20 | video | fr | https://www.youtube.com/watch?v=x1sFJ_HKEaI
+de: Olivier Bailleux
+cours: quant
+notions: complexite, graphes
+cherche: Qu'est-ce qu'une réduction polynomiale ?
+cherche: Que devient SAT quand on le ramène à un autre problème ?
+
+# q-recuit | Le recuit quantique en six minutes | 6 | video | en | https://www.youtube.com/watch?v=UV_RlCAc5Zs
+de: D-Wave
+cours: quant
+notions: adiabatique, qubo
+cherche: À quoi servent les biais ? Et les coupleurs ?
+cherche: Pourquoi la difficulté double-t-elle avec chaque qubit ?
+
+? Sur un annealer, que règle-t-on pour coder un terme croisé $x_i x_j$ d'un QUBO ?
++ le coupleur entre les deux qubits
+- le biais de chacun des deux qubits
+- la durée totale du recuit
+- la température du processeur
+> Les biais codent la diagonale de $Q$, un qubit à la fois ; les coupleurs codent ce qui lie deux qubits.
+
+# q-pasqal | Des atomes froids au calcul | 69 | video | fr | https://www.youtube.com/watch?v=XzoewucMI2s
+de: Loïc Henriet et Thierry Lahaye, Institut quantique de Sherbrooke
+cours: quant
+notions: pasqal
+cherche: Comment tient-on un atome à une place précise ?
+cherche: Qu'est-ce qui fait interagir deux atomes voisins ?
+
+# q-vqe | VQE, pièce par pièce | 13 | video | en | https://www.youtube.com/watch?v=DUq-0r-Prw0
+de: Qiskit, IBM Quantum
+cours: quant
+notions: vqe
+cherche: Quel est le rôle de l'ansatz ?
+cherche: Qui fait varier les paramètres ?
+
+# q-varia | VQE, QAOA et les plateaux | 15 | video | en | https://www.youtube.com/watch?v=YtepXvx5zdI
+de: Nathan Killoran, PennyLane
+cours: quant
+notions: vqe, qaoa
+cherche: Quels ingrédients VQE et QAOA ont-ils en commun ?
+cherche: Qu'est-ce qu'un *barren plateau* ?
+
+? Dans un algorithme variationnel, qu'est-ce qu'un *barren plateau* ?
++ une zone où le gradient est presque nul partout
+- un minimum global facile à atteindre
+- un circuit sans aucun paramètre
+- une panne du processeur quantique
+> L'optimiseur n'y sent aucune pente, donc il ne sait plus dans quelle direction bouger les angles.
+
+# q-mbqc | Le calcul par la mesure, par son inventeur | 32 | video | en | https://www.youtube.com/watch?v=zBjAoOW3xHk
+de: Robert Raussendorf
+cours: quant
+notions: mbqc
+cherche: Qu'est-ce qu'un *cluster state* ?
+cherche: Que devient l'intrication au fil du calcul ?
 
 # q-fr | Un premier circuit quantique | 8 | video | fr | https://www.youtube.com/watch?v=yGzmA98D0eU
 de: Quantum
 cours: quant
-notions: registres, mesurer
+notions: pauli, mesure
 cherche: Dans quel état partent les qubits ?
 cherche: À quel moment le hasard apparaît-il ?
 
 # q-chat | Chats de Schrödinger et décohérence | 30 | video | fr | https://www.youtube.com/watch?v=1hVm_SyUcwE
 de: ScienceEtonnante, David Louapre
 cours: quant
-notions: etat
+notions: mesure
 cherche: Qui « mesure » un gros objet en permanence ?
 cherche: Pourquoi ne voit-on jamais de superposition à notre échelle ?
 
@@ -1242,37 +1506,90 @@ cherche: Pourquoi ne voit-on jamais de superposition à notre échelle ?
 + la perte de la superposition, à cause de l'environnement
 - une panne du réfrigérateur qui refroidit les qubits
 - un effondrement voulu par la personne qui observe
-- une erreur de calcul dans le programme du circuit, au départ
+- l'intrication de deux qubits par une porte CNOT
 > Le système s'intrique avec ce qui l'entoure. C'est l'ennemi numéro un d'un ordinateur quantique : d'où des circuits courts.
 
-# q-doc-pub | Doc : entrées et sorties des primitives | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/primitive-input-output
-de: IBM Quantum
+# q-page-dj | Deutsch-Jozsa, puis Bernstein-Vazirani | 25 | page | en | https://quantum.cloud.ibm.com/learning/en/courses/fundamentals-of-quantum-algorithms/quantum-query-algorithms/deutsch-jozsa-algorithm
+de: John Watrous, IBM Quantum Learning
 cours: quant
-notions: resultats, sampler, estimator
-cherche: Quelle est la forme du résultat quand on balaie un paramètre ?
-cherche: Comment lit-on deux registres classiques ?
+notions: deutsch, bernstein
+cherche: Que veut dire « équilibrée » pour une fonction de $n$ bits ?
+cherche: Qu'est-ce qui change dans le circuit entre les deux problèmes ?
 
-# q-doc-bits | Doc : l'ordre des bits | 6 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/bit-ordering
-de: IBM Quantum
+? Quelle différence y a-t-il entre le circuit de Deutsch-Jozsa à $n$ bits et celui de Bernstein-Vazirani ?
++ aucune, seule la promesse sur $f$ change
+- le second a deux fois plus de portes $H$
+- le second appelle l'oracle $n$ fois
+- le second se passe d'ancilla
+> Une rangée de $H$, l'oracle, une rangée de $H$. Dans un cas, $f$ est constante ou équilibrée ; dans l'autre, c'est un produit pointé.
+
+# q-page-codes | Répéter pour corriger | 15 | page | en | https://quantum.cloud.ibm.com/learning/en/courses/foundations-of-quantum-error-correction/correcting-quantum-errors/repetition-codes
+de: John Watrous, IBM Quantum Learning
 cours: quant
-notions: endian
-cherche: Où est le qubit 0 dans une chaîne ? Dans un dessin ? Dans une matrice ?
+notions: erreurs
+cherche: Que devient une erreur de phase dans le code à trois qubits ordinaire ?
+cherche: Comment modifie-t-on le code pour la corriger ?
 
-# q-doc-trans | Doc : les étapes du transpileur | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/transpiler-stages
-de: IBM Quantum
+# q-page-recuit | Pourquoi il faut aller lentement | 12 | page | en | https://docs.dwavequantum.com/en/latest/quantum_research/quantum_annealing_intro.html
+de: Documentation de D-Wave
 cours: quant
-notions: transpiler
-cherche: Quelles sont les six étapes ?
-cherche: Pourquoi minimiser les SWAP ?
+notions: adiabatique
+cherche: Qu'appelle-t-on *minimum gap* ?
+cherche: Qu'est-ce qui peut faire quitter l'état fondamental ?
 
-? Un SWAP se décompose en combien de CNOT ?
-= 3
-> D'où l'importance d'un bon placement initial : chaque SWAP évité économise 3 portes bruitées.
+? Pendant un recuit quantique, qu'est-ce qui rend un problème difficile ?
++ un écart très petit entre les deux premiers niveaux
+- un état fondamental trop simple à préparer
+- un trop grand nombre de solutions
+- un hamiltonien de départ mal choisi
+> Plus les deux premiers niveaux d'énergie se frôlent, plus il est facile de sauter de l'un à l'autre. Il faut alors ralentir.
+
+# q-page-pulser | Un QUBO résolu par des atomes | 15 | page | en | https://pulser.readthedocs.io/en/stable/tutorials/qubo.html
+de: Pulser, de Pasqal
+cours: quant
+notions: qubo, pasqal
+cherche: Comment choisit-on la place des atomes ?
+cherche: Que gagne-t-on en évoluant plus longtemps ?
+
+? Avec des atomes neutres, qu'est-ce qui code les termes croisés d'un QUBO ?
++ la distance entre les atomes
+- la couleur de chaque atome
+- le nombre de mesures
+- la durée de l'impulsion
+> L'interaction dépend de la distance : placer les atomes, c'est écrire la matrice $Q$.
+
+# q-page-qaoa | QAOA, avec du code | 15 | page | en | https://pennylane.ai/demos/tutorial_qaoa_intro
+de: PennyLane
+cours: quant
+notions: qaoa, graphes
+cherche: Quel problème de graphe résout-on à la fin ?
+cherche: Quelles réponses ressortent le plus souvent ?
+
+# q-page-mbqc | Le calcul par la mesure, avec du code | 25 | page | en | https://pennylane.ai/demos/tutorial_mbqc
+de: PennyLane
+cours: quant
+notions: mbqc, teleport
+cherche: Comment téléporte-t-on un qubit avec une CZ et une seule mesure ?
+cherche: Comment fait-on une CNOT dans un *cluster state* ?
+
+# q-page-chsh | Le jeu CHSH, cas par cas | 25 | page | en | https://quantum.cloud.ibm.com/learning/en/courses/basics-of-quantum-information/entanglement-in-action/chsh-game
+de: John Watrous, IBM Quantum Learning
+cours: quant
+notions: chsh
+cherche: Pourquoi aucune stratégie classique ne dépasse-t-elle 3/4 ?
+cherche: Retrouve $\cos^2(\pi/8)$ sur le dessin des angles.
+
+# q-page-myqlm | myQLM : écrire un circuit | 10 | page | en | https://myqlm.github.io/02_user_guide/01_write/01_digital_circuit.html
+de: Documentation de myQLM
+cours: quant
+notions: matrice, bell
+cherche: Comment réserve-t-on des qubits dans un programme ?
+cherche: Comment pose-t-on une CNOT ?
 
 # q-labo-quirk | Labo : un circuit dans le navigateur | 10 | labo | en | https://algassert.com/quirk
 de: Quirk, Craig Gidney
 cours: quant
-notions: etat, portes
+notions: bell, pauli
 cherche: Fabrique une paire de Bell : H sur le premier, puis un contrôle.
 cherche: Ajoute un deuxième H : retrouves-tu l'état de départ ?
 
@@ -1280,8 +1597,91 @@ cherche: Ajoute un deuxième H : retrouves-tu l'état de départ ?
 + l'état de départ
 - 0 ou 1, à 50 % chacun
 - toujours $\lvert1\rangle$
-- un état mélangé
-> À coup sûr. En partant de $\lvert0\rangle$, les deux chemins vers $\lvert1\rangle$ s'annulent : c'est l'interférence, ce qu'une pièce lancée deux fois ne fait jamais.
+- un état intriqué
+> H est son propre inverse : $H^2 = I$.
+
+# q-labo-bv | Labo : cache ton propre secret | 10 | labo | en | https://algassert.com/quirk#circuit=%7B%22cols%22:[[1,1,1,1,%22X%22],[%22H%22,%22H%22,%22H%22,%22H%22,%22H%22],[%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22],[1,%22%E2%80%A2%22,1,1,%22X%22],[%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22],[%22H%22,%22H%22,%22H%22,%22H%22]]%7D
+de: Quirk, Craig Gidney
+cours: quant
+notions: bernstein
+cherche: Le circuit cache 0100, qu'on lit à droite de haut en bas. Ajoute des CNOT pour cacher 1011.
+cherche: Enlève la porte ⊕ tout en bas à gauche : que lis-tu maintenant ?
+
+? Dans le circuit de Bernstein-Vazirani, on oublie la porte $X$ qui prépare l'ancilla, juste avant son $H$. Que lit-on ?
++ 0 partout, quel que soit le secret
+- le secret, comme d'habitude
+- le secret, avec tous ses bits inversés
+- un mot différent à chaque exécution
+> L'ancilla reste dans $\ket+$, qu'un NOT ne change pas. Plus de rebond de phase, donc plus de signe, donc plus de secret.
+
+# q-labo-grover | Labo : Grover, tour après tour | 10 | labo | en | https://algassert.com/quirk#circuit=%7B%22cols%22:[[%22H%22,%22H%22,%22H%22],[%22%E2%80%A2%22,%22%E2%80%A2%22,%22Z%22],[%22H%22,%22H%22,%22H%22],[%22X%22,%22X%22,%22X%22],[%22%E2%80%A2%22,%22%E2%80%A2%22,%22Z%22],[%22X%22,%22X%22,%22X%22],[%22H%22,%22H%22,%22H%22],[%22Chance3%22],[%22%E2%80%A2%22,%22%E2%80%A2%22,%22Z%22],[%22H%22,%22H%22,%22H%22],[%22X%22,%22X%22,%22X%22],[%22%E2%80%A2%22,%22%E2%80%A2%22,%22Z%22],[%22X%22,%22X%22,%22X%22],[%22H%22,%22H%22,%22H%22],[%22Chance3%22],[%22%E2%80%A2%22,%22%E2%80%A2%22,%22Z%22],[%22H%22,%22H%22,%22H%22],[%22X%22,%22X%22,%22X%22],[%22%E2%80%A2%22,%22%E2%80%A2%22,%22Z%22],[%22X%22,%22X%22,%22X%22],[%22H%22,%22H%22,%22H%22],[%22Chance3%22]]%7D
+de: Quirk, Craig Gidney
+cours: quant
+notions: diffusion, tours
+cherche: Les colonnes de pourcentages donnent les chances de lire chaque mot après un, deux, puis trois tours. Quand faut-il s'arrêter ?
+cherche: Où est l'oracle dans chaque tour ? Et la diffusion ?
+
+? Grover sur 3 qubits, avec une seule solution. Après combien de tours a-t-on le plus de chances de la lire : 1, 2 ou 3 ?
+= 2
+> 78 % après un tour, 94,5 % après deux, et seulement 33 % après le troisième : on a dépassé la solution.
+
+# q-labo-code | Labo : une erreur, trois qubits | 10 | labo | en | https://algassert.com/quirk#circuit=%7B%22cols%22:[[%22Y%5E%C2%BC%22],[%22%E2%80%A2%22,%22X%22],[%22%E2%80%A2%22,1,%22X%22],[%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22],[1,%22X%22],[%22%E2%80%A6%22,%22%E2%80%A6%22,%22%E2%80%A6%22],[%22%E2%80%A2%22,1,1,%22X%22],[1,%22%E2%80%A2%22,1,%22X%22],[1,%22%E2%80%A2%22,1,1,%22X%22],[1,1,%22%E2%80%A2%22,1,%22X%22],[1,1,1,%22Chance%22,%22Chance%22],[%22X%22,1,1,%22%E2%80%A2%22,%22%E2%97%A6%22],[1,%22X%22,1,%22%E2%80%A2%22,%22%E2%80%A2%22],[1,1,%22X%22,%22%E2%97%A6%22,%22%E2%80%A2%22],[%22%E2%80%A2%22,1,%22X%22],[%22%E2%80%A2%22,%22X%22]]%7D
+de: Quirk, Craig Gidney
+cours: quant
+notions: erreurs
+cherche: L'erreur est la porte ⊕ isolée, sur la deuxième ligne. Déplace-la : que lisent les deux ancillas du bas ?
+cherche: Remplace-la par un Z : que voient les ancillas ?
+
+? Dans le code à trois qubits, une erreur $Z$ frappe à la place d'une erreur $X$. Que lisent les deux ancillas ?
++ 00, comme s'il n'y avait pas d'erreur
+- 11, comme pour le qubit du milieu
+- 01 ou 10, selon le qubit touché
+- un résultat différent à chaque fois
+> $Z$ ne change aucun bit, donc comparer les voisins ne montre rien. Il faut l'autre code, celui avec des portes $H$.
+
+# q-prim | Les primitives V2 | 44 | video | en | https://www.youtube.com/watch?v=OuYz02clnx4
+de: Chris Wood, Qiskit Summer School 2024
+cours: qiskit
+notions: sampler, estimator, resultats
+cherche: Que contient un PUB ?
+cherche: Pourquoi le résultat a-t-il la forme d'un tableau ?
+
+# q-lanes | Primitives, en codant | 47 | video | en | https://www.youtube.com/watch?v=35ykEg3fG4c
+de: Qiskit, « Coding with Qiskit 1.x »
+cours: qiskit
+notions: sampler, estimator
+cherche: Quand choisir Estimator plutôt que Sampler ?
+cherche: Où règle-t-on l'atténuation d'erreurs ?
+
+# q-certif | Préparer la certification | 2 | video | en | https://www.youtube.com/watch?v=FbSvk2krtSk
+de: Qiskit
+cours: qiskit
+notions: patron
+cherche: Quelles ressources officielles sont citées ?
+
+# q-doc-pub | Doc : entrées et sorties des primitives | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/primitive-input-output
+de: IBM Quantum
+cours: qiskit
+notions: resultats, sampler, estimator
+cherche: Quelle est la forme du résultat quand on balaie un paramètre ?
+cherche: Comment lit-on deux registres classiques ?
+
+# q-doc-bits | Doc : l'ordre des bits | 6 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/bit-ordering
+de: IBM Quantum
+cours: qiskit
+notions: endian
+cherche: Où est le qubit 0 dans une chaîne ? Dans un dessin ? Dans une matrice ?
+
+# q-doc-trans | Doc : les étapes du transpileur | 15 | page | en | https://quantum.cloud.ibm.com/docs/en/qiskit/transpiler-stages
+de: IBM Quantum
+cours: qiskit
+notions: transpiler
+cherche: Quelles sont les six étapes ?
+cherche: Pourquoi minimiser les SWAP ?
+
+? Un SWAP se décompose en combien de CNOT ?
+= 3
+> D'où l'importance d'un bon placement initial : chaque SWAP évité économise 3 portes bruitées.
 
 # i-md1 | La dynamique moléculaire, l'essentiel | 12 | video | en | https://www.youtube.com/watch?v=IlwC3PSyZ0Q
 de: The Computational Chemist

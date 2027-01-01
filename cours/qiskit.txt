@@ -1,0 +1,714 @@
+@@ qiskit | QISKIT | Qiskit | Calcul quantique avec Qiskit 2
+
+# patron | Les 4 étapes d'un programme Qiskit
+une: Traduire le problème en circuit, l'optimiser pour la machine, l'exécuter avec une primitive, lire le résultat.
+casse: Sauter l'étape 2 marche sur un simulateur et échoue sur une vraie machine.
+ref: Doc IBM Quantum, « Qiskit patterns »
+
+? Remets le « Qiskit pattern » dans l'ordre.
+1) traduire le problème en circuit (map)
+2) transpiler pour la machine (optimize)
+3) exécuter avec une primitive (execute)
+4) analyser le résultat (post-process)
+> Les questions d'examen visent surtout les étapes 2 et 4.
+
+? `qc.num_qubits` ou `qc.num_qubits()` ?
++ `qc.num_qubits` : c'est un attribut
+- `qc.num_qubits()` : c'est une méthode
+- les deux marchent
+- ni l'un ni l'autre
+> `num_qubits`, `num_clbits`, `parameters` : attributs. `depth()`, `size()`, `width()`, `count_ops()` : méthodes.
+
+? Quel import ne marche plus en Qiskit 2 ?
++ `from qiskit import execute`
+- `from qiskit import QuantumCircuit`
+- `from qiskit.primitives import StatevectorSampler`
+- `from qiskit.quantum_info import Statevector`
+> `execute` a disparu : on transpile soi-même puis on passe par une primitive.
+
+? Quelle étape lit `result[0].data.meas.get_counts()` ?
++ le post-traitement
+- la traduction du problème
+- la transpilation
+- l'exécution
+> Un résultat par PUB, un registre par champ de `data`.
+
+# registres | Circuits et registres
+une: `QuantumCircuit(n, m)` crée $n$ qubits et $m$ bits classiques dans un registre nommé `c` ; ce nom sert ensuite à lire les résultats.
+casse: Le nom du registre classique devient un attribut du résultat : se tromper de nom lève une erreur.
+ref: Qiskit, « Construct circuits »
+
+? `qc = QuantumCircuit(2, 2)`. Comment s'appelle le registre classique ?
+~ c | "c" | 'c'
+> On lira donc `result[0].data.c`.
+
+? `cr = ClassicalRegister(3, "out")` : comment lire les comptes ensuite ?
++ `result[0].data.out.get_counts()`
+- `result[0].data.c.get_counts()`
+- `result[0].data.meas.get_counts()`
+- `result.out`
+> Le nom donné au registre est le nom de l'attribut.
+
+? Combien de bits classiques a `QuantumCircuit(3)` ?
+= 0
+> Un seul argument : seulement des qubits. `measure_all()` en ajoutera.
+
+? Dans quel état démarre chaque qubit ?
++ $|0\rangle$
+- $|1\rangle$
+- $|+\rangle$
+- un état aléatoire
+> D'où `x` pour préparer $|1\rangle$ et `h` pour $|+\rangle$.
+
+# portes | Les portes à connaître
+une: X inverse, H crée une superposition, Z change le signe de $|1\rangle$, CX inverse la cible si le contrôle vaut 1.
+casse: Pour les rotations, l'angle vient avant le qubit : `qc.rx(theta, 0)`.
+ref: Qiskit, « Construct circuits »
+
+? `qc.cx(0, 1)` : quel qubit est le contrôle ?
++ le qubit 0
+- le qubit 1
+- les deux
+- cela dépend du dessin
+> Le premier argument est toujours le contrôle.
+
+? Que vaut $HZH$ ?
++ $X$
+- $Z$
+- $Y$
+- l'identité
+> H échange les axes X et Z : $HZH = X$ et $HXH = Z$.
+
+? Associe chaque porte à son action.
+& X => |0⟩ ↔ |1⟩
+& Z => change le signe de |1⟩
+& H => |0⟩ → |+⟩
+& S => ajoute une phase π/2 à |1⟩
+& T => ajoute une phase π/4 à |1⟩
+> $T^2 = S$ et $S^2 = Z$.
+
+? Quelle ligne applique une rotation Ry de π/2 au qubit 0 ?
++ `qc.ry(pi/2, 0)`
+- `qc.ry(0, pi/2)`
+- `qc.ry([0], pi/2)`
+- `qc.ry(qubit=0)`
+> L'angle d'abord, le qubit ensuite.
+
+? Combien de fois faut-il appliquer $T$ pour retrouver l'identité ?
+= 8
+> $T$ ajoute $\pi/4$ : $8 \times \pi/4 = 2\pi$.
+
+% qRotation
+
+# mesurer | Mesurer, réinitialiser, séparer
+une: `measure(q, c)` écrit dans un bit existant ; `measure_all()` ajoute une barrière et un registre tout neuf nommé `meas`.
+casse: `measure_all()` sur un circuit qui a déjà un registre `c` ne le réutilise pas : on se retrouve avec deux registres.
+ref: Qiskit, « Construct circuits »
+
+? Après `qc.measure_all()`, comment lire les comptes ?
++ `result[0].data.meas.get_counts()`
+- `result[0].data.c.get_counts()`
+- `result.get_counts()`
+- `result[0].get_counts("meas")`
+> `measure_all` crée le registre `meas`. À savoir par cœur.
+
+? Comment demander à `measure_all` de réutiliser les bits déjà présents ?
++ `qc.measure_all(add_bits=False)`
+- `qc.measure_all(inplace=True)`
+- `qc.measure(all=True)`
+- c'est impossible
+> Il faut alors au moins autant de bits classiques que de qubits.
+
+? Que fait `barrier()` ?
++ il sépare des portes, sans effet physique
+- il mesure tous les qubits avant de continuer
+- il remet tous les qubits à l'état $|0\rangle$
+- il fait attendre la machine un temps fixé
+> Le transpileur ne fusionne pas des portes de part et d'autre. La barrière ne compte pas dans `size()`, mais peut augmenter `depth()` : deux portes séparées par la barrière ne partagent plus la même couche.
+
+? Que fait `qc.reset(0)` ?
++ il remet le qubit 0 dans l'état $|0\rangle$
+- il efface le circuit
+- il supprime le qubit
+- il annule la dernière porte
+> Utile pour réutiliser un qubit au milieu d'un circuit.
+
+# composer | Assembler des circuits
+une: `compose` rend un nouveau circuit, `append` modifie sur place ; `to_gate` transforme un circuit en boîte, `inverse` le renverse.
+casse: Écrire `qc.compose(autre)` seul ne fait rien : il faut garder le résultat ou passer `inplace=True`.
+ref: Qiskit, « Construct circuits »
+
+? Que vaut `qc.size()` à la fin ?
+```python
+bell = QuantumCircuit(2)
+bell.h(0); bell.cx(0, 1)
+qc = QuantumCircuit(2)
+qc.compose(bell)
+```
+= 0
+> `compose` rend un nouveau circuit, ici perdu. `qc` est toujours vide.
+
+? Quelle méthode modifie le circuit sur place par défaut ?
++ `append`
+- `compose`
+- `inverse`
+- `assign_parameters`
+> `append` accepte une porte, une instruction ou un circuit (il est converti). `to_gate()` sert à nommer le bloc, à le contrôler ou à l'inverser.
+
+? `bell.inverse()` avec `bell` = H(0) puis CX(0,1) donne…
++ CX(0,1) puis H(0)
+- H(0) puis CX(0,1)
+- CX(1,0) puis H(1)
+- une erreur
+> On inverse l'ordre et chaque porte ; H et CX sont leur propre inverse.
+
+? À quoi sert `front=True` dans `a.compose(b, front=True)` ?
++ à placer `b` avant `a`
+- à dessiner `b` devant
+- à mettre `b` sur le qubit 0
+- à inverser `b`
+> Par défaut : `a` puis `b`.
+
+# parametres | Circuits paramétrés
+une: Un `Parameter` est un symbole : on construit et on transpile une fois, puis on exécute avec mille valeurs.
+casse: Une simple liste de valeurs suit l'ordre alphabétique des noms de paramètres, pas l'ordre d'écriture.
+ref: Qiskit, « Construct circuits »
+
+? Quelle méthode remplace les paramètres par des nombres ?
++ `assign_parameters`
+- `bind_parameters`
+- `set_parameters`
+- `evaluate`
+> `bind_parameters` a été supprimée.
+
+? Où passe-t-on normalement les valeurs pour un balayage de paramètres ?
++ dans le PUB, à côté du circuit
+- en recréant un circuit par valeur
+- dans `transpile`
+- dans `draw`
+> Un seul circuit transpilé, un tableau de valeurs : beaucoup plus rapide.
+
+? `real_amplitudes(3, reps=1)` : combien de paramètres ?
+= 6
+> Une rotation RY par qubit et par couche : $(1 + 1) \times 3 = 6$.
+
+% realAmplitudes
+
+? Un circuit utilise `b` puis `a` (deux `Parameter`). Tu passes `[0.1, 0.2]`. Quelle valeur reçoit `a` ?
+= 0.1
+> `qc.parameters` est trié par nom : `a` d'abord.
+
+# taille | Taille, profondeur, largeur
+une: `size` compte les opérations, `depth` les couches qui s'exécutent l'une après l'autre, `width` les qubits plus les bits classiques.
+casse: Deux portes sur des qubits différents partagent la même couche : la profondeur n'est pas le nombre de portes.
+ref: Qiskit, « Construct circuits »
+
+% qProfondeur
+
+% qProfondeur
+
+? `QuantumCircuit(3, 3)` vide : que vaut `width()` ?
+= 6
+> 3 qubits + 3 bits classiques.
+
+? Pourquoi veut-on une faible profondeur sur une vraie machine ?
++ l'état se dégrade avec le temps
+- la mémoire du processeur classique est limitée
+- Qiskit limite la profondeur à 100 couches
+- un circuit court se dessine plus facilement
+> C'est la décohérence, et chaque porte ajoute son erreur. Les portes à deux qubits sont de loin les plus bruitées.
+
+? Trois `h` sur trois qubits différents : que valent `depth()` et `size()` ?
++ profondeur 1, taille 3
+- profondeur 3, taille 3
+- profondeur 3, taille 1
+- profondeur 1, taille 1
+> Trois portes, une seule couche.
+
+? `QuantumCircuit(2, 2)` puis `measure_all()`. Combien de bits classiques au total ?
+= 4
+> `measure_all()` crée son propre registre `meas`. Pour réutiliser les tiens : `add_bits=False`.
+
+? `h(0)`, puis `barrier()`, puis `h(1)`. Quelle profondeur ?
+= 2
+> La barrière n'est pas une porte, mais elle interdit de ranger les deux `h` dans la même couche.
+
+? Quelle méthode rend le nombre de portes de chaque type ?
+~ count_ops | count_ops() | qc.count_ops() | qc.count_ops
+> Par exemple `{'h': 3, 'cx': 1}`.
+
+# dynamique | Circuits dynamiques
+une: On mesure au milieu du circuit et on décide de la suite avec `if_test`.
+casse: `c_if` n'existe plus en Qiskit 2 : toutes les anciennes réponses qui l'utilisent sont fausses.
+ref: Guide de migration Qiskit 2.0
+
+? Quelle syntaxe est correcte en Qiskit 2 ?
++ `with qc.if_test((c[0], 1)):`
+- `qc.x(1).c_if(c, 1)`
+- `if c[0] == 1: qc.x(1)`
+- `qc.when(c[0], 1)`
+> Un `if` Python s'évalue à la construction du circuit, pas à l'exécution.
+
+? Circuit dynamique : après un bloc `qc.if_test(…)`, comment écrire l'autre branche ?
++ `with else_:`
+- `else:`
+- `qc.else_test()`
+- `with qc.if_test(not cond):`
+> On ouvre le test avec `with qc.if_test(cond) as else_:` : `else_` est un gestionnaire de contexte rendu par `if_test`.
+
+? Quel protocole célèbre a besoin de portes conditionnées par une mesure ?
++ la téléportation quantique
+- l'algorithme de Grover
+- la transformée de Fourier quantique
+- la préparation d'un état de Bell
+> Bob corrige avec X et Z selon les deux bits envoyés par Alice.
+
+? Quelle ligne échoue avec Qiskit 2 ?
+| qc = QuantumCircuit(2, 2)
+| qc.h(0)
+| qc.measure(0, 0)
+|> qc.x(1).c_if(0, 1)
+| qc.measure(1, 1)
+> `c_if` a disparu. On écrit `with qc.if_test((qc.clbits[0], 1)):`, puis `qc.x(1)` dans le bloc.
+
+? À quoi sert `qc.reset(0)` au milieu d'un circuit ?
++ à remettre le qubit 0 dans $|0\rangle$ pour le réutiliser
+- à effacer tout le circuit
+- à annuler la dernière porte
+- à remettre les bits classiques à zéro
+> Avec peu de qubits, les recycler est précieux.
+
+? Associe chaque instruction de contrôle à son usage.
+& `if_test` => agir selon un résultat de mesure
+& `for_loop` => répéter un nombre fixé de fois
+& `while_loop` => répéter tant qu'une condition tient
+& `switch` => choisir entre plusieurs valeurs
+> Tout se décide pendant l'exécution, pas à la construction.
+
+# endian | Le petit-boutiste de Qiskit
+une: Dans une chaîne de bits, le qubit 0 est le caractère le plus à droite : `q2 q1 q0`.
+casse: Beaucoup de livres font l'inverse. Une réponse `'100'` pour un X sur le qubit 0 est le piège classique.
+ref: Qiskit, « Bit-ordering »
+
+% qEndian
+
+% qEndian
+
+? `Pauli('XIZ')` : quelle porte agit sur le qubit 0 ?
++ Z
+- X
+- I
+- les trois
+> Comme les états, l'étiquette se lit de droite à gauche.
+
+? `Statevector.from_label('0+')` : dans quel état est le qubit 0 ?
++ $|+\rangle$
+- $|0\rangle$
+- $|1\rangle$
+- intriqué avec le qubit 1
+> Le caractère de droite est le qubit 0.
+
+? Circuit à 3 qubits : un seul `qc.x(2)`, puis une mesure. Quelle chaîne obtient-on ?
+~ 100 | '100' | "100"
+> Le qubit 2 est à gauche, le qubit 0 à droite.
+
+? Sur quel qubit agit le Z de `SparsePauliOp('ZI')` ?
++ le qubit 1
+- le qubit 0
+- les deux
+- aucun
+> L'étiquette se lit q1 q0.
+
+? `Statevector.from_int(6, 8)` : quels qubits sont à 1 ?
++ les qubits 1 et 2
+- les qubits 0 et 1
+- les qubits 0 et 2
+- les trois
+> $6 = 110_2$, et le chiffre de droite est le qubit 0.
+
+? Porte $A$ sur le qubit 1, porte $B$ sur le qubit 0. Quelle matrice pour l'ensemble ?
++ $A \otimes B$
+- $B \otimes A$
+- $A\,B$
+- $A + B$
+> Le plus grand numéro est à gauche, dans les chaînes comme dans les produits tensoriels.
+
+# etat | États et intrication
+une: H puis CX prépare $(|00\rangle + |11\rangle)/\sqrt2$ : deux qubits parfaitement corrélés, chacun totalement aléatoire.
+casse: Regardé seul, un qubit d'une paire de Bell est un mélange pur hasard : toute l'information est dans la corrélation.
+ref: Qiskit, « quantum_info »
+
+% qEtats
+
+% qEtats
+
+? `partial_trace` d'un état de Bell sur un qubit. Que vaut la pureté du reste ?
+= 0.5
+> $\mathrm{Tr}(\rho^2) = 1/2$ : l'état maximalement mélangé d'un qubit.
+
+? `Statevector(qc)` lève une erreur. Cause probable ?
++ le circuit contient des mesures
+- le circuit a trop de portes
+- il manque un backend
+- il faut transpiler
+> `qc.remove_final_measurements()` d'abord.
+
+? Deux qubits sont dans l'état $(|00\rangle+|11\rangle)/\sqrt2$. On mesure 1 sur le premier. Et le second ?
++ 1, à coup sûr
+- 0, à coup sûr
+- 0 ou 1, au hasard
+- impossible à dire
+> C'est la corrélation parfaite de l'intrication.
+
+? Quelle suite prépare l'état GHZ $(|000\rangle + |111\rangle)/\sqrt2$ ?
++ `h(0)`, `cx(0,1)`, `cx(1,2)`
+- `h(0)`, `h(1)`, `h(2)`
+- `x(0)`, `cx(0,1)`, `cx(1,2)`
+- `h(0)`, `swap(0,1)`, `swap(1,2)`
+> Une superposition sur le qubit 0, puis des CX qui intriquent les autres de proche en proche. Rien n'est copié : copier un état inconnu est impossible.
+
+? État $(|0\rangle + i\,|1\rangle)/\sqrt2$ : quelle est la probabilité de mesurer 1 ?
+= 0.5
+> $|i/\sqrt2|^2$. La phase est invisible dans cette base.
+
+! F L'état $|{+}\rangle|{+}\rangle$ est intriqué.
+> C'est un produit : chaque qubit a son propre état.
+
+? `state_fidelity(a, b)` pour deux états purs, c'est…
++ $|\langle a|b\rangle|^2$
+- $\langle a|b\rangle$
+- $\lVert a - b\rVert$
+- 1 si les circuits sont identiques, 0 sinon
+> 1 : même état. 0 : états orthogonaux.
+
+# operateur | Opérateurs et observables
+une: `SparsePauliOp` écrit une observable comme une somme pondérée de chaînes de Pauli ; c'est l'entrée de l'Estimator.
+casse: Entre deux `Operator`, `equiv` ignore la phase globale, `==` non : deux circuits physiquement identiques peuvent être « différents ».
+ref: Qiskit, « quantum_info »
+
+% qPauliValeur
+
+? `A.tensor(B)` : sur quel qubit agit `B` ?
++ le qubit 0
+- le qubit 1
+- les deux
+- aucun
+> $A \otimes B$ : l'opérateur de droite est sur le qubit de poids faible. `expand` fait l'inverse.
+
+? `SparsePauliOp.from_sparse_list([("ZX", [0, 3], 1.0)], num_qubits=4)` : quelle chaîne ?
+~ XIIZ
+> Z sur le qubit 0 (à droite), X sur le qubit 3 (à gauche).
+
+? Deux circuits diffèrent d'une phase globale $e^{i\pi/4}$. On compare leurs `Operator` : que donnent `==` et `equiv` ?
++ `==` faux, `equiv` vrai
+- les deux vrais
+- les deux faux
+- `==` vrai, `equiv` faux
+> Une phase globale n'est jamais observable.
+
+? Quelle est la valeur moyenne de $Z$ dans l'état $|+\rangle$ ?
+= 0
+> 0 et 1 sont équiprobables : $(+1) \cdot \frac12 + (-1) \cdot \frac12 = 0$.
+
+# visu | Dessiner circuits et résultats
+une: Une fonction par objet : comptes → histogramme, état → Bloch, city, qsphere, hinton ; circuit → `draw`.
+casse: Les fonctions `plot_state_*` prennent un état, pas des comptes.
+ref: Qiskit, « Visualize results »
+
+? Associe chaque fonction à son image.
+& `plot_histogram` => barres des comptes
+& `plot_bloch_multivector` => une sphère par qubit
+& `plot_state_city` => tours en 3D
+& `plot_state_qsphere` => une sphère à points colorés
+& `plot_state_hinton` => carrés blancs et noirs
+> L'examen montre une image et demande quelle fonction l'a dessinée.
+
+? Comment mettre le qubit 0 en bas du dessin ?
++ `qc.draw(reverse_bits=True)`
+- `qc.draw(flip=True)`
+- `qc.reverse()`
+- `qc.draw(order="desc")`
+> `reverse_bits=True` : le qubit de poids fort passe en haut.
+
+? Une paire de Bell avec `plot_bloch_multivector` : que voit-on ?
++ deux sphères avec un vecteur nul
+- deux flèches vers le haut
+- deux flèches opposées
+- une seule sphère
+> Chaque qubit seul est maximalement mélangé : sa flèche a une longueur nulle.
+
+? Quel format demander pour une figure matplotlib ?
++ `qc.draw("mpl")`
+- `qc.draw("text")`
+- `qc.draw("png")`
+- `qc.plot()`
+> `text` est la sortie par défaut dans un script, `latex` existe aussi.
+
+# transpiler | Du circuit à la machine
+une: Transpiler, c'est placer les qubits, ajouter des SWAP là où ils ne sont pas reliés, traduire en portes natives et simplifier : le résultat est un circuit ISA.
+casse: Les primitives d'IBM refusent un circuit non transpilé.
+ref: Qiskit, « Transpiler stages »
+
+? Remets les étapes du transpileur dans l'ordre.
+1) init
+2) layout
+3) routing
+4) translation
+5) optimization
+6) scheduling
+> On choisit les qubits physiques *avant* d'insérer les SWAP, et on traduit *après*.
+
+? Quel est le niveau d'optimisation par défaut dans Qiskit 2 ?
+= 2
+> De 0 (rien) à 3 (le plus poussé).
+
+? Que devient une porte H sur une machine IBM à portes `rz`, `sx`, `x`, `cx` ?
++ une suite `rz`, `sx`, `rz`
+- elle reste H
+- deux `cx`
+- un `x`
+> H n'est pas une porte native.
+
+? Quelle étape insère des SWAP ?
++ routing
+- layout
+- translation
+- scheduling
+> Quand deux qubits à relier ne sont pas voisins sur la puce.
+
+? `pm.run(qc)` : que devient `qc` ?
++ rien : un nouveau circuit est rendu
+- il est modifié sur place, puis rendu
+- il est supprimé une fois transpilé
+- il est mesuré, puis remis à zéro
+> `isa = pm.run(qc)` ; l'oublier est une erreur fréquente.
+
+? Un circuit de 3 qubits transpilé pour une machine de 133 qubits en a combien ?
+= 133
+> Il couvre toute la machine : d'où `apply_layout` pour les observables.
+
+# modes | Job, batch, session
+une: Job : une requête. Batch : beaucoup de travaux indépendants. Session : accès réservé pour une boucle où chaque job dépend du précédent.
+casse: Ouvrir une session pour des calculs indépendants, c'est payer un accès réservé pour rien.
+ref: IBM Quantum, « Execution modes »
+
+? Tu optimises un VQE : chaque itération dépend du résultat précédent. Quel mode ?
++ session
+- batch
+- job
+- aucun
+> Boucle variationnelle = session.
+
+? Tu as 200 circuits indépendants. Quel mode d'exécution ?
++ batch
+- session
+- 200 jobs séparés
+- un circuit géant
+> Ils peuvent être préparés en parallèle.
+
+? Comment récupérer un job lancé hier ?
++ `service.job(job_id)`
+- `job.result()` sans rien d'autre
+- `service.last()`
+- c'est impossible
+> D'où l'intérêt de noter `job.job_id()`.
+
+? Quel appel choisit la machine réelle la moins occupée ?
++ `service.least_busy(simulator=False)`
+- `service.backend("least_busy", simulator=False)`
+- `Backend.auto(service, simulator=False)`
+- `transpile(qc, backend="least_busy")`
+> On ajoute souvent `operational=True`. Il rend un objet backend, à donner au pass manager.
+
+# sampler | Sampler V2
+une: `Sampler` rend des chaînes de bits mesurées ; on lui donne une *liste* de PUB `(circuit, paramètres, shots)`.
+casse: Sans mesure dans le circuit, le Sampler n'a rien à rendre ; sans crochets autour du circuit, `run` échoue.
+ref: Qiskit, « Primitive inputs and outputs »
+
+? Quel appel au Sampler V2 est correct ?
++ `sampler.run([qc], shots=1000)`
+- `sampler.run(qc, shots=1000)`
+- `sampler.execute([qc])`
+- `sampler([qc])`
+> Toujours une liste de PUB, même pour un seul circuit.
+
+? `sampler.run([(a,), (b, None, 50)], shots=200)` : combien de tirs pour `b` ?
+= 50
+> Les tirs écrits dans le PUB l'emportent sur ceux de `run`.
+
+? Dans un PUB de Sampler, quel est l'ordre des éléments ?
+1) circuit
+2) valeurs des paramètres
+3) nombre de tirs
+> Seul le circuit est obligatoire.
+
+? Quelle classe exécute localement et exactement ?
++ `StatevectorSampler`
+- `SamplerV2` de `qiskit_ibm_runtime`
+- `Sampler` (V1)
+- `BackendSampler`
+> Les versions V1 ont été supprimées en Qiskit 2.
+
+? Trois jeux de valeurs dans un seul PUB : quelle est la forme de `result[0].data.meas` ?
++ `(3,)`
+- `(1,)`
+- `(3, 1024)`
+- une liste de trois résultats
+> Un `BitArray` par registre, de la forme du balayage.
+
+# estimator | Estimator V2
+une: `Estimator` rend des valeurs moyennes $\langle\psi|O|\psi\rangle$ : un circuit *sans* mesure, des observables, une précision visée.
+casse: Après transpilation, l'observable doit être déplacée aussi : `obs.apply_layout(isa.layout)`.
+ref: Qiskit, « Primitive inputs and outputs »
+
+? Ordre des éléments d'un PUB d'Estimator ?
+1) circuit
+2) observables
+3) valeurs des paramètres
+4) précision
+> Circuit et observables sont obligatoires.
+
+? Où sont les valeurs moyennes dans le résultat d'un Estimator V2 ?
++ `result[0].data.evs`
+- `result[0].data.meas`
+- `result[0].values`
+- `result.evs`
+> Et `data.stds` pour les erreurs types.
+
+? État de Bell $(|00\rangle + |11\rangle)/\sqrt2$, observable `SparsePauliOp(["ZZ", "XX", "ZI"])` : que vaut `evs` ?
+= 2
+> $\langle ZZ \rangle = 1$, $\langle XX \rangle = 1$, $\langle ZI \rangle = 0$ : une seule somme.
+
+% qBroadcast
+
+? Tu veux une précision deux fois plus fine sur une vraie machine. Par combien multiplier le nombre de tirs ?
++ 4
+- 2
+- 16
+- $\sqrt2$
+> L'erreur statistique décroît en $1/\sqrt{N}$.
+
+? Que règle `resilience_level` ?
++ l'atténuation des erreurs (0, 1 ou 2)
+- la profondeur du circuit
+- le nombre de qubits
+- la correction d'erreurs complète
+> 1 par défaut pour l'Estimator d'IBM.
+
+# resultats | Lire un résultat
+une: `PrimitiveResult` → un `PubResult` par PUB → `.data` (un `DataBin`) → un `BitArray` par registre classique.
+casse: Deux registres donnent deux `BitArray` séparés : la corrélation entre eux ne se voit pas dans les deux `get_counts()`.
+ref: Qiskit, « Primitive inputs and outputs »
+
+? Écris le chemin pour lire les comptes après `measure_all()`, à partir de `result`.
+~ result[0].data.meas.get_counts() | result[0].data.meas.get_counts | [0].data.meas.get_counts()
+> Un crochet pour le PUB, `.data`, le nom du registre, puis `get_counts()`.
+
+? Que donne chacun de ces appels, sur un `BitArray` ?
+& `get_counts()` => dictionnaire chaîne → nombre
+& `get_int_counts()` => dictionnaire entier → nombre
+& `get_bitstrings()` => une chaîne par tir
+& `num_shots` => le nombre de tirs
+> `num_shots` s'écrit sans parenthèses : c'est un attribut, pas une méthode.
+
+? Tu lances 5 PUB. Que vaut `len(result)` ?
+= 5
+> Un résultat par PUB, dans l'ordre.
+
+? Pour voir la corrélation entre deux qubits, il faut…
++ les mesurer dans le même registre classique
+- deux registres différents
+- deux circuits
+- `plot_histogram` sur chaque registre
+> Ou recombiner les deux `BitArray`, mais c'est plus long.
+
+# qasm | OpenQASM 3
+une: Un format texte pour les circuits : `OPENQASM 3.0;`, `qubit[2] q;`, `bit[2] c;`, `c[0] = measure q[0];`.
+casse: `qreg`, `creg` et la flèche `->` sont de la version 2.
+ref: Qiskit, « OpenQASM 3 »
+
+? Quelle ligne utilise la nouvelle écriture, celle d'OpenQASM 3 ?
++ `c[0] = measure q[0];`
+- `measure q[0] -> c[0];`
+- `creg c[2];`
+- `include "qelib1.inc";`
+> En version 3 : `=`, `bit[2] c;` et `stdgates.inc`.
+
+? Quelle fonction rend une *chaîne* de caractères ?
++ `qasm3.dumps(qc)`
+- `qasm3.dump(qc, f)`
+- `qasm3.load(chemin)`
+- `qc.qasm()`
+> Le `s` de `dumps` et `loads` veut dire *string*.
+
+? Remets ce programme dans l'ordre.
+1) OPENQASM 3.0;
+2) include "stdgates.inc";
+3) qubit[2] q; bit[2] c;
+4) h q[0]; cx q[0], q[1];
+5) c = measure q;
+> En-tête, bibliothèque, déclarations, portes, mesure.
+
+? OpenQASM : traduis de la version 2 à la version 3.
+& `qreg q[2];` => `qubit[2] q;`
+& `creg c[2];` => `bit[2] c;`
+& `measure q -> c;` => `c = measure q;`
+& `include "qelib1.inc";` => `include "stdgates.inc";`
+> La version 3 tolère encore `qreg`, `creg` et `measure q -> c`, mais Qiskit écrit toujours les nouvelles formes.
+
+? Quelle différence entre `qasm3.dump` et `qasm3.dumps` ?
++ `dump` écrit dans un fichier, `dumps` rend une chaîne
+- `dump` rend une chaîne, `dumps` écrit dans un fichier
+- `dump` écrit de l'OpenQASM 2, `dumps` de l'OpenQASM 3
+- aucune : `dumps` est seulement l'ancien nom de `dump`
+> La même convention que le module `json` de Python.
+
+? Tu as un programme OpenQASM 3 dans une chaîne `texte`. Quel appel en fait un circuit ?
++ `qasm3.loads(texte)`
+- `qasm3.load(texte)`
+- `qasm3.dumps(texte)`
+- `QuantumCircuit.qasm(texte)`
+> `load` attend un nom de fichier. L'import demande le paquet `qiskit-qasm3-import`.
+
+# grover | Grover et Shor, l'essentiel
+une: Grover trouve un élément parmi $N$ en environ $\frac{\pi}{4}\sqrt N$ appels ; Shor factorise en temps polynomial grâce à une recherche de période.
+casse: Trop d'itérations de Grover font *baisser* la probabilité de succès : l'état tourne et dépasse la cible.
+ref: Culture du module
+
+% qGrover
+
+? L'accélération de Grover est…
++ quadratique
+- exponentielle
+- cubique
+- nulle
+> De $N$ à $\sqrt N$ appels à l'oracle.
+
+? Sur quoi repose l'algorithme de Shor ?
++ trouver la période d'une fonction
+- tester tous les diviseurs à la fois
+- chercher un facteur avec Grover
+- factoriser avec un réseau de neurones
+> Avec la transformée de Fourier quantique : la période de $a^x \bmod N$ donne un facteur avec bonne probabilité.
+
+! F Un ordinateur quantique essaie toutes les solutions en parallèle et lit la bonne.
+> Une mesure ne rend qu'un résultat au hasard : l'algorithme doit d'abord faire interférer les mauvaises réponses.
+
+? $N = 4$ et une seule solution. Combien d'itérations de Grover pour la trouver à coup sûr ?
+= 1
+> Cas parfait : une seule rotation amène l'état pile sur la cible.
+
+? Que fait l'oracle de Grover sur la bonne réponse ?
++ il change le signe de son amplitude
+- il la mesure
+- il l'écrit dans un bit classique
+- il met les autres à zéro
+> Invisible à la mesure, jusqu'à ce que le diffuseur transforme ce signe en probabilité.
+
+? Remets Grover dans l'ordre.
+1) mettre tous les qubits en superposition avec des H
+2) appliquer l'oracle, qui marque la solution d'un signe moins
+3) appliquer le diffuseur, qui renverse les amplitudes autour de leur moyenne
+4) recommencer oracle et diffuseur environ $\frac{\pi}{4}\sqrt N$ fois
+5) mesurer
+> Un tour de trop, et la probabilité redescend.
